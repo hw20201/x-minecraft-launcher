@@ -3,9 +3,10 @@ import chalk from 'chalk'
 import { createHash } from 'crypto'
 import { Configuration, Platform, build as electronBuilder } from 'electron-builder'
 import { BuildOptions, build as esbuild } from 'esbuild'
+import { execFileSync } from 'child_process'
 import { createReadStream, createWriteStream, existsSync } from 'fs'
-import { copy, emptyDir, ensureFile } from 'fs-extra'
-import { copyFile, readdir, stat, unlink, writeFile } from 'fs/promises'
+import { copy, emptyDir, ensureDir, ensureFile } from 'fs-extra'
+import { chmod, copyFile, readdir, stat, unlink, writeFile } from 'fs/promises'
 import path, { join, resolve } from 'path'
 import createPrintPlugin from 'plugins/esbuild.print.plugin'
 import { createGzip } from 'zlib'
@@ -16,6 +17,45 @@ import { config as electronBuilderConfig } from './build/electron-builder.config
 import { resolveKoffiBinary } from './build/koffi'
 import esbuildConfig from './esbuild.config'
 import { version } from './package.json'
+
+async function buildTailscaleRelay(target: { platform: NodeJS.Platform; arch: string | number }) {
+  const targetArch = typeof target.arch === 'number'
+    ? ['ia32', 'x64', 'armv7l', 'arm64', 'universal'][target.arch]
+    : target.arch
+  const goArch = targetArch === 'ia32'
+    ? '386'
+    : targetArch === 'x64'
+      ? 'amd64'
+      : targetArch === 'arm64'
+        ? 'arm64'
+        : undefined
+  if (!goArch) throw new Error(`Unsupported Tailscale relay architecture: ${targetArch}`)
+  const goOs = target.platform === 'win32'
+    ? 'windows'
+    : target.platform === 'darwin'
+      ? 'darwin'
+      : target.platform === 'linux'
+        ? 'linux'
+        : undefined
+  if (!goOs) throw new Error(`Unsupported Tailscale relay platform: ${target.platform}`)
+
+  const outputDirectory = join(__dirname, 'build', 'tailscale-relay', `${target.platform}-${targetArch}`)
+  await ensureDir(outputDirectory)
+  const output = join(outputDirectory, `xmcl-tailscale-relay${goOs === 'windows' ? '.exe' : ''}`)
+  execFileSync('go', [
+    'build',
+    '-trimpath',
+    '-buildvcs=false',
+    '-ldflags=-s -w',
+    '-o', output,
+    '.',
+  ], {
+    cwd: join(__dirname, 'sidecar', 'tailscale-relay'),
+    env: { ...process.env, CGO_ENABLED: '0', GOOS: goOs, GOARCH: goArch },
+    stdio: 'inherit',
+  })
+  return { output, platform: target.platform, arch: targetArch }
+}
 
 /**
  * @returns Hash string
@@ -36,6 +76,7 @@ async function buildMain(
   slient = false,
   target: { platform: NodeJS.Platform; arch: string | number } = { platform: process.platform, arch: process.arch },
 ) {
+  await buildTailscaleRelay(target)
   await emptyDir(path.join(__dirname, './dist'))
   if (!slient) console.log(chalk.bold.underline('Build main process & preload'))
   const startTime = Date.now()
@@ -151,6 +192,25 @@ async function start() {
       console.log(`  ${chalk.blue('•')} compiled main process & preload in ${chalk.blue('time')}=${time}s`)
     },
     async afterPack(context) {
+      const targetArch = context.arch === 0
+        ? 'ia32'
+        : context.arch === 1
+          ? 'x64'
+          : context.arch === 3
+            ? 'arm64'
+            : undefined
+      if (!targetArch) throw new Error(`Unsupported Tailscale relay architecture: ${context.arch}`)
+      const targetPlatform = context.packager.platform.nodeName
+      const executableName = `xmcl-tailscale-relay${targetPlatform === 'win32' ? '.exe' : ''}`
+      const relaySource = join(__dirname, 'build', 'tailscale-relay', `${targetPlatform}-${targetArch}`, executableName)
+      const resourcesDirectory = context.packager.getResourcesDir(context.appOutDir)
+      const relayDestinationDirectory = join(resourcesDirectory, 'tailscale-relay')
+      await ensureDir(relayDestinationDirectory)
+      const relayDestination = join(relayDestinationDirectory, executableName)
+      await copyFile(relaySource, relayDestination)
+      if (targetPlatform !== 'win32') await chmod(relayDestination, 0o755)
+      console.log(`  ${chalk.blue('•')} copied Tailscale relay ${chalk.blue('target')}=${targetPlatform}-${targetArch}`)
+
       const chromiumLicense = join(context.appOutDir, 'LICENSES.chromium.html')
       if (existsSync(chromiumLicense)) {
         await unlink(chromiumLicense)

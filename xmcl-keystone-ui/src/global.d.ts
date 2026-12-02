@@ -40,3 +40,32 @@ interface File {
 }
 
 declare const multiplayerNetworkDiagnostics: import('@xmcl/runtime-api').NetworkDiagnostics
+
+declare const tailscaleRelay: {
+  start(target: { host: string; port: number }): Promise<{
+    active: boolean
+    connecting: boolean
+    host?: string
+    port?: number
+    localPort?: number
+    error?: string
+  }>
+  stop(): Promise<void>
+  status(): Promise<{
+    active: boolean
+    connecting: boolean
+    host?: string
+    port?: number
+    localPort?: number
+    error?: string
+  }>
+  onAuthRequired(listener: (url: string) => void): () => void
+  onState(listener: (status: {
+    active: boolean
+    connecting: boolean
+    host?: string
+    port?: number
+    localPort?: number
+    error?: string
+  }) => void): () => void
+}

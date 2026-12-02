@@ -415,6 +415,10 @@ Refer from [this gist](https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f
 
 ### How To Build
 
+Electron builds compile the bundled Tailscale relay from
+`xmcl-electron-app/sidecar/tailscale-relay`; install Go 1.26.4 or newer before
+building the Electron app.
+
 The current launcher require to run 2 commands to build
 
 First, you need to build the frontend code:
