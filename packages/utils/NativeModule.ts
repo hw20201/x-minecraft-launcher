@@ -20,17 +20,18 @@ export class NativeModuleLoader<T> {
     readonly nodeFileName: string,
     readonly getUrl: () => [string, string],
     readonly loader: (root: string, mod: any) => Promise<T>,
-  ) { }
+  ) {
+    this.#signal.promise.catch(() => {})
+  }
 
   #tryResolve = async (root: string): Promise<void> => {
     try {
-      const nativeModule = getDependencyIfExists(root, this.nodeFileName)
+      const nativeModule = await getDependencyIfExists(root, this.nodeFileName)
       const result = await this.loader(root, nativeModule)
       this.#signal.resolve(result)
     } catch (e) {
       if (this.#retryCount > 3) {
-        this.#signal.reject(new AnyError('NativeInitError', 'Failed to load ' + this.nodeFileName))
-        return
+        throw new AnyError('NativeInitError', 'Failed to load ' + this.nodeFileName, { cause: e })
       }
       await downloadNative(root, ...this.getUrl(), this.nodeFileName)
       this.#retryCount++
@@ -38,9 +39,16 @@ export class NativeModuleLoader<T> {
     }
   }
 
-  init(root: string) {
-    if (this.#initPromise) return this.#initPromise
-    this.#initPromise = this.#tryResolve(root)
+  init(root: string): Promise<void> {
+    if (!this.#initPromise) {
+      this.#initPromise = this.#tryResolve(root).catch((error) => {
+        this.#signal.reject(error)
+        throw error
+      })
+      // The NodeDataChannel caller observes failures through getInstance().
+      this.#initPromise.catch(() => {})
+    }
+    return this.#initPromise
   }
 
   get retryCount() {
@@ -52,16 +60,35 @@ export class NativeModuleLoader<T> {
   }
 }
 
-function getDependencyIfExists(dir: string, fileName: string) {
+async function getDependencyIfExists(dir: string, fileName: string) {
   const dest = join(dir, fileName)
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const mod = require(dest)
     return mod
   } catch {
-    unlink(dest).catch(() => { })
+    await unlink(dest).catch(() => { })
     return undefined
   }
+}
+
+async function extractNative(raw: Buffer, fileName: string): Promise<Buffer> {
+  const stream = extract()
+  const chunks: Buffer[] = []
+  let found = false
+  const result = Promise.withResolvers<Buffer>()
+  stream.on('error', result.reject)
+  stream.on('finish', () => found ? result.resolve(Buffer.concat(chunks)) : result.reject(new AnyError('NativeDownloadError', 'Failed to extract ' + fileName)))
+  stream.on('entry', (header, entry, next) => {
+    if (!found && header.name.endsWith(fileName)) {
+      found = true
+      entry.on('data', chunk => chunks.push(chunk))
+    } else entry.resume()
+    entry.on('error', result.reject)
+    entry.on('end', next)
+  })
+  stream.end(raw)
+  return result.promise
 }
 
 async function downloadNative(dir: string, primary: string, fallback: string, fileName: string) {
@@ -79,27 +106,7 @@ async function downloadNative(dir: string, primary: string, fallback: string, fi
     return download(fallback)
   })
 
-  const raw = gunzipSync(buf)
-
-  const extractStream = extract()
-  const bufs = [] as Buffer[]
-  const singal = Promise.withResolvers<Buffer>()
-  extractStream.on('entry', (header, stream, next) => {
-    if (header.name.endsWith(fileName)) {
-      stream.on('data', (buf) => {
-        bufs.push(buf)
-      })
-      stream.on('end', () => {
-        const buffer = Buffer.concat(bufs)
-        singal.resolve(buffer)
-      })
-    }
-    next()
-  })
-
-  extractStream.end(raw)
-
-  writeFileSync(dest, await singal.promise)
+  writeFileSync(dest, await extractNative(gunzipSync(buf), fileName))
 
   return dest
 }
