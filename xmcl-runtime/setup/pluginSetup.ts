@@ -1,5 +1,5 @@
 import Drive from 'node-disk-info/dist/classes/drive'
-import { join, parse } from 'path'
+import { isAbsolute, join, parse, relative, sep } from 'path'
 import { setTimeout } from 'timers/promises'
 import { isValidPathName } from '~/util/validate'
 import { LauncherAppPlugin } from '../app'
@@ -80,6 +80,7 @@ export const pluginSetup: LauncherAppPlugin = async (app) => {
       }
       return infos
     } catch (e) {
+      if (e instanceof Error) throw e
       throw Object.assign(new Error(), e)
     }
   }
@@ -90,24 +91,30 @@ export const pluginSetup: LauncherAppPlugin = async (app) => {
     const defaultPath = process.env.XMCL_E2E_GAME_DATA || join(app.host.getPath('home'), '.minecraftx')
     const getPath = (driveSymbol: string) => {
       const parsedHome = parse(defaultPath)
-      if (
-        isValidPathName(defaultPath) &&
-        parsedHome.root.toLocaleLowerCase().startsWith(driveSymbol.toLocaleLowerCase())
-      ) {
+      const relativePath = relative(driveSymbol, defaultPath)
+      const isInDrive = process.platform === 'win32'
+        ? parsedHome.root.toLocaleLowerCase().startsWith(driveSymbol.toLocaleLowerCase())
+        : isAbsolute(defaultPath) && relativePath !== '..' && !relativePath.startsWith(`..${sep}`)
+      if (isValidPathName(defaultPath) && isInDrive) {
         return defaultPath
       }
       return join(driveSymbol, '.minecraftx')
     }
     const getAllDrived = async () => {
+      const blockSizeBytes = process.platform === 'win32'
+        ? 1
+        : process.platform === 'darwin'
+          ? 512
+          : process.env.POSIXLY_CORRECT !== undefined ? 512 : 1024
       try {
         const startTime = Date.now()
         const drives = await Promise.race([getDiskInfo(), setTimeout(4000).then(() => [])])
         logger.log(`Get disk info in ${Date.now() - startTime}ms`)
         return drives.filter(isUserDrive).map((d) => ({
           filesystem: d.filesystem,
-          blocks: d.blocks,
-          used: d.used,
-          available: d.available,
+          blocks: d.blocks * blockSizeBytes,
+          used: d.used * blockSizeBytes,
+          available: d.available * blockSizeBytes,
           capacity: d.capacity,
           mounted: d.mounted,
           selectedPath: getPath(d.mounted),
