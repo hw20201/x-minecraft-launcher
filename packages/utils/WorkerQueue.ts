@@ -23,7 +23,7 @@ export class WorkerQueue<T> {
     public workers: number,
     options: WorkerRetryOptions<T> = {},
   ) {
-    this.retryCount = options.retryCount || this.retryCount
+    this.retryCount = options.retryCount ?? this.retryCount
     this.shouldRetry = options.shouldRetry || this.shouldRetry
     this.retryAwait = options.retryAwait || this.retryAwait
     this.isEqual = options.isEqual || this.isEqual

@@ -55,6 +55,18 @@ export class ConcurrencyDispatcher extends Dispatcher {
     this.#telemetry.requests++
     this.#telemetry.minLimit = Math.min(this.#telemetry.minLimit, limit)
     this.#telemetry.maxLimit = Math.max(this.#telemetry.maxLimit, limit)
+    if (typeof handler.onError !== 'function' && typeof handler.onResponseError === 'function') {
+      handler = new Proxy(handler, {
+        get(target, property) {
+          if (property === 'onError') {
+            // No controller exists until the request connects.
+            return (error: Error) => target.onResponseError?.(undefined as unknown as Dispatcher.DispatchController, error)
+          }
+          const value = Reflect.get(target, property, target)
+          return typeof value === 'function' ? value.bind(target) : value
+        },
+      })
+    }
     const request = { options, handler }
     if (this.#active < limit) {
       this.#dispatch(request)
@@ -80,6 +92,15 @@ export class ConcurrencyDispatcher extends Dispatcher {
   destroy(err: Error | null): Promise<void>
   destroy(): Promise<void>
   destroy(errorOrCallback?: Error | null | (() => void), callback?: () => void): void | Promise<void> {
+    this.#closed = true
+    const error = typeof errorOrCallback === 'function' || !errorOrCallback
+      ? new Error('Dispatcher is destroyed')
+      : errorOrCallback
+    for (const request of this.#queue.splice(0)) {
+      this.#removeAbortListener(request)
+      request.handler.onError?.(error)
+    }
+    this.#resolveIdle()
     if (typeof errorOrCallback === 'function') return this.dispatcher.destroy(errorOrCallback)
     if (callback) return this.dispatcher.destroy(errorOrCallback ?? null, callback)
     if (errorOrCallback) return this.dispatcher.destroy(errorOrCallback)

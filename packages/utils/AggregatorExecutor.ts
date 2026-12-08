@@ -11,6 +11,7 @@ export class AggregateExecutor<T, A = T> {
     timeout: number,
   ) {
     this.commit = throttle(() => {
+      if (this.queue.length === 0) return
       const aggregated = aggregator(this.queue)
       this.queue = []
       _flush(aggregated)

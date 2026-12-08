@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { WorkerQueue } from './WorkerQueue'
 
 describe('WorkerQueue', () => {
@@ -30,7 +30,43 @@ describe('WorkerQueue', () => {
     }
   })
 
-  it('retries a failing job up to the retry count then reports it', async () => {
+  it('does not retry a failed job when shouldRetry vetoes it', async () => {
+    const error = new Error('boom')
+    const worker = vi.fn<(job: number) => Promise<void>>().mockRejectedValue(error)
+    const retryAwait = vi.fn(() => 0)
+    const q = new WorkerQueue<number>(worker, 1, { retryCount: 2, shouldRetry: () => false, retryAwait })
+    q.onerror = vi.fn()
+    const idle = new Promise<void>((resolve) => {
+      q.onIdle = resolve
+    })
+    q.push(7)
+    await idle
+    expect(worker).toHaveBeenCalledTimes(1)
+    expect(q.onerror).toHaveBeenCalledTimes(1)
+    expect(q.onerror).toHaveBeenCalledWith(7, error)
+    expect(retryAwait).not.toHaveBeenCalled()
+  })
+
+  it('ignores in-flight failures and further jobs after disposal', async () => {
+    let reject!: (error: Error) => void
+    const worker = vi.fn(() => new Promise<void>((_, rejectWorker) => { reject = rejectWorker }))
+    const shouldRetry = vi.fn(() => false)
+    const q = new WorkerQueue<number>(worker, 1, { shouldRetry })
+    q.onerror = vi.fn()
+    q.onIdle = vi.fn()
+    q.push(1)
+    q.push(2)
+    q.dispose()
+    q.push(3)
+    reject(new Error('disposed worker failed'))
+    await Promise.resolve()
+    expect(worker).toHaveBeenCalledTimes(1)
+    expect(shouldRetry).not.toHaveBeenCalled()
+    expect(q.onerror).not.toHaveBeenCalled()
+    expect(q.onIdle).not.toHaveBeenCalled()
+  })
+
+  it.each([0, 2])('retries a failing job up to the retry count (%s) then reports it', async (retryCount) => {
     const attempts = new Map<number, number>()
     const errored: number[] = []
     const q = new WorkerQueue<number>(
@@ -39,7 +75,7 @@ describe('WorkerQueue', () => {
         if (n === 7) throw new Error('boom')
       },
       4,
-      { retryCount: 2, retryAwait: () => 0, shouldRetry: () => true },
+      { retryCount, retryAwait: () => 0, shouldRetry: () => true },
     )
     q.onerror = (job) => errored.push(job)
 
@@ -49,8 +85,8 @@ describe('WorkerQueue', () => {
     })
 
     expect(errored).toEqual([7])
-    // initial attempt + 2 retries
-    expect(attempts.get(7)).toBe(3)
+    // initial attempt + configured retries
+    expect(attempts.get(7)).toBe(retryCount + 1)
     // every other job ran exactly once
     for (let i = 0; i < 10; i++) {
       if (i === 7) continue
