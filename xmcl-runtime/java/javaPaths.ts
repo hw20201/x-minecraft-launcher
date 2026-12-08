@@ -14,7 +14,7 @@ export async function getMojangJavaPaths(environment = process.env) {
     const nested = runtimes.map(runtime => win32.join(root, runtime, `windows-${arch}`, runtime, 'bin', 'java.exe'))
     const flat = await Promise.all(runtimes.map(async (runtime) => {
       const bin = win32.join(root, runtime, 'bin')
-      const files = await readdir(bin).catch(() => [])
+      const files = await readdir(bin).catch(() => [] as string[])
       const executable = ['java.exe', 'javaw.exe'].find(name => files.includes(name))
       return executable ? [win32.join(bin, executable)] : []
     }))
@@ -102,8 +102,9 @@ export async function getJavaPathsLinux(environment: NodeJS.ProcessEnv = process
 }
 
 export async function getJavaPathsLinuxSDK() {
-  const files = await readdir(`${homedir}/.sdkman/candidates/java`).catch(() => [])
-  return files.map((f) => join(`${homedir}/.sdkman/candidates/java`, f, 'bin', 'java'))
+  const root = join(homedir(), '.sdkman', 'candidates', 'java')
+  const files = await readdir(root).catch(() => [])
+  return files.map((f) => join(root, f, 'bin', 'java'))
 }
 
 export async function getJavaPathsOSX() {

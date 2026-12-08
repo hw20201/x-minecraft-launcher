@@ -126,3 +126,15 @@ describe('getJavaPathsLinux', () => {
     expect(await getJavaPathsLinux({ FLATPAK_ID: 'app.xmcl.voxelum' })).toEqual([])
   })
 })
+
+describe('getJavaPathsLinuxSDK', () => {
+  it('finds SDKMAN JDKs under the current user home directory', async () => {
+    const { homedir } = await import('os')
+    const { getJavaPathsLinuxSDK } = await import('./javaPaths')
+    const root = join(homedir(), '.sdkman', 'candidates', 'java')
+    mockedReaddir.mockReset()
+    mockDirs({ [root]: ['17.0.13-tem'] })
+    expect(await getJavaPathsLinuxSDK()).toEqual([join(root, '17.0.13-tem', 'bin', 'java')])
+    expect(mockedReaddir).toHaveBeenCalledWith(root)
+  })
+})
