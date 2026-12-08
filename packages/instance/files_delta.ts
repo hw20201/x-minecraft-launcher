@@ -52,8 +52,8 @@ export async function computeFileUpdates(
   const supportedAlgorithms = fs.getChecksum
     ? instanceFileChecksumAlgorithms
     : ['sha1', 'crc32'] as const
-  const toAdd: Record<string, InstanceFile> = {}
-  const oldFilesMap: Record<string, InstanceFile> = {}
+  const toAdd: Record<string, InstanceFile> = Object.create(null)
+  const oldFilesMap: Record<string, InstanceFile> = Object.create(null)
   const oldPathsByKey = new Map<string, string>()
 
   for (const f of oldFiles) {

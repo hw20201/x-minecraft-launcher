@@ -1,3 +1,6 @@
+import { mkdtemp, rm, stat, writeFile } from 'fs/promises'
+import { tmpdir } from 'os'
+import { join } from 'path'
 import { describe, it, expect } from 'vitest'
 import { computeFileUpdates } from './files_delta'
 import type { InstanceFile } from './files'
@@ -73,6 +76,23 @@ const file = (path: string, sha1: string, size = 100): InstanceFile => ({
 const INSTANCE = '/inst'
 
 describe('computeFileUpdates', () => {
+  it.each(['constructor', 'toString', '__proto__'])('handles %s absent from either manifest', async (path) => {
+    const instancePath = await mkdtemp(join(tmpdir(), 'xmcl-files-delta-'))
+    try {
+      await writeFile(join(instancePath, path), 'x')
+      const target: InstanceFile = { path, hashes: {}, size: 1 }
+      const fs = {
+        getFile: (path: string) => stat(path).then(({ size, mtimeMs }) => ({ size, mtime: mtimeMs })),
+        async getSha1(): Promise<string> { throw new Error('Unexpected checksum') },
+        async getCrc32(): Promise<number> { throw new Error('Unexpected checksum') },
+      }
+      expect(await computeFileUpdates(instancePath, [target], [], undefined, fs)).toEqual([{ file: target, operation: 'remove' }])
+      expect(await computeFileUpdates(instancePath, [], [target], undefined, fs)).toEqual([{ file: target, operation: 'keep' }])
+    } finally {
+      await rm(instancePath, { recursive: true, force: true })
+    }
+  })
+
   it('marks a missing file as add', async () => {
     const fs = createFs({}, INSTANCE)
     const updates = await computeFileUpdates(

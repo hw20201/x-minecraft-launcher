@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -30,5 +30,23 @@ describe('getFiles', () => {
       'folder/b.nbt',
       'folder/c.nbt',
     ])
+  })
+
+  it('cuts blueprint cycles while retaining directory aliases and resource pack entries', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'xmcl-resource-'))
+    try {
+      const folder = join(directory, 'folder')
+      await mkdir(folder)
+      await writeFile(join(folder, 'a.nbt'), '')
+      const type = process.platform === 'win32' ? 'junction' : 'dir'
+      await symlink(folder, join(folder, 'loop'), type)
+      await symlink(folder, join(directory, 'alias'), type)
+      const blueprints = await getFiles(directory, ResourceDomain.Blueprints)
+      expect(blueprints.map((file) => relative(directory, file.path).replace(/\\/g, '/')).sort()).toEqual(['alias/a.nbt', 'folder/a.nbt'])
+      const resourcePacks = await getFiles(directory, ResourceDomain.ResourcePacks)
+      expect(resourcePacks.map((file) => [file.fileName, file.isDirectory]).sort()).toEqual([['alias', true], ['folder', true]])
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
   })
 })

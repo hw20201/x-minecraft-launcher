@@ -1,4 +1,4 @@
-import { readdir, stat } from 'fs-extra'
+import { readdir, realpath, stat } from 'fs-extra'
 import { basename, join } from 'path'
 import { File } from '../File'
 import { ResourceDomain } from '../ResourceDomain'
@@ -21,6 +21,15 @@ export async function getFile(path: string, fileName = basename(path)) {
 }
 
 export async function getFiles(dir: string, domain?: ResourceDomain): Promise<File[]> {
+  return scanFiles(dir, domain, new Set())
+}
+
+async function scanFiles(dir: string, domain: ResourceDomain | undefined, ancestors: ReadonlySet<string>): Promise<File[]> {
+  if (domain === ResourceDomain.Blueprints) {
+    const realDir = await realpath(dir)
+    if (ancestors.has(realDir)) return []
+    ancestors = new Set([...ancestors, realDir])
+  }
   const files = await readdir(dir)
   const entries: Array<File | File[] | undefined> = await Promise.all(
     files.map(async (file) => {
@@ -31,7 +40,7 @@ export async function getFiles(dir: string, domain?: ResourceDomain): Promise<Fi
       if (!entry) return
       if (shouldIgnoreFile(file, domain, entry.isDirectory)) return
       if (domain === ResourceDomain.Blueprints && entry.isDirectory) {
-        return getFiles(path, domain)
+        return scanFiles(path, domain, ancestors)
       }
       return entry
     }),

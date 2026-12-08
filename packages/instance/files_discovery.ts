@@ -1,4 +1,4 @@
-import { readdir, stat, type Stats } from 'fs-extra'
+import { readdir, realpath, stat, type Stats } from 'fs-extra'
 import { join, relative } from 'path'
 import { InstanceFile } from './files'
 import type { ChecksumWorker, Logger, ResourceManager } from './internal_type'
@@ -87,7 +87,7 @@ export async function getInstanceFiles(
 ): Promise<Array<[InstanceFile, Stats]>> {
   const files: Array<[InstanceFile, Stats]> = []
 
-  const scan = async (dirOrFile: string) => {
+  const scan = async (dirOrFile: string, ancestors: ReadonlySet<string> = new Set<string>()) => {
     // Skip Windows-reserved entries (pagefile.sys, System Volume Information, …).
     // These appear when an instance path resolves to a drive root, are usually
     // kernel-locked (EBUSY on lstat) and never contain Minecraft data.
@@ -111,10 +111,15 @@ export async function getInstanceFiles(
 
     const isDirectory = stats.isDirectory()
     if (isDirectory) {
+      const realDirectory = await realpath(dirOrFile)
+      if (ancestors.has(realDirectory)) {
+        return
+      }
+      const branchAncestors = new Set(ancestors).add(realDirectory)
       const children = await readdir(dirOrFile)
       await Promise.all(
         children.map((child) =>
-          scan(join(dirOrFile, child)).catch((e) => {
+          scan(join(dirOrFile, child), branchAncestors).catch((e) => {
             logger?.warn(new Error('Fail to get manifest data for instance file', { cause: e }))
           }),
         ),

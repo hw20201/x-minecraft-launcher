@@ -1,7 +1,25 @@
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { isSpecialFile, isWindowsReservedName } from './files_discovery'
+import { getInstanceFiles, isSpecialFile, isWindowsReservedName } from './files_discovery'
 
 describe('Instance Discovery Utilities', () => {
+  it('cuts ancestor directory cycles while preserving sibling aliases', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'xmcl-files-discovery-'))
+    const folder = join(root, 'folder')
+    try {
+      await mkdir(folder)
+      await writeFile(join(folder, 'a.nbt'), '')
+      await symlink(folder, join(folder, 'loop'), process.platform === 'win32' ? 'junction' : 'dir')
+      await symlink(folder, join(root, 'alias'), process.platform === 'win32' ? 'junction' : 'dir')
+      const files = await getInstanceFiles(root)
+      expect(files.map(([file]) => file.path).sort()).toEqual(['alias/a.nbt', 'folder/a.nbt'])
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
   describe('isSpecialFile', () => {
     it('should not identify as special', () => {
       expect(isSpecialFile('screenshots/screenshot.png')).toBe(false)
