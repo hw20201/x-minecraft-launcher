@@ -82,22 +82,23 @@ describe('regular DeskGap Windows release workflow', () => {
     expect(xml).toContain('<authenticode-sign />')
   })
 
-  it('requires a regular draft, hashes signed APPX bytes, and publishes without an EXE dependency', () => {
+  it('requires a regular draft, hashes signed APPX bytes, and never publishes', () => {
     const resolveTag = steps.find(step => step.name === 'Resolve release tag')!.run!
     expect(resolveTag).toContain('Only unsigned drafts may be signed')
     expect(resolveTag).toContain('Use a regular v<version> release tag')
     const hashing = steps.find(step => step.name === 'Compute sha256 for signed .appx')!
     const upload = steps.find(step => step.name === 'Upload signed assets to release')!
-    const publish = steps.find(step => step.name === 'Publish release')!
+    // Draft-only policy: signed assets land in the draft and the workflow
+    // never flips it public.
+    expect(steps.some(step => step.name === 'Publish release')).toBe(false)
+    expect(JSON.stringify(steps)).not.toContain('--draft=false')
     expect(steps.indexOf(hashing)).toBeGreaterThan(steps.findIndex(step => step.name === 'Submit APPX signing request'))
     expect(hashing.run).toContain('Get-FileHash')
     expect(hashing.run).toContain('Get-ChildItem signed -Filter *.appx')
     expect(steps.indexOf(upload)).toBeGreaterThan(steps.indexOf(hashing))
     expect(upload.run?.match(/if \(\$LASTEXITCODE -ne 0\)/g)).toHaveLength(2)
     expect(upload.run).not.toContain('-Filter xmcl-deskgap')
-    expect(steps.indexOf(publish)).toBeGreaterThan(steps.indexOf(upload))
-    expect(steps.at(-1)).toBe(publish)
-    expect(publish.run).toContain('--draft=false')
+    expect(steps.at(-1)).toBe(upload)
   })
 
   it('labels the regular release EXE as an unsigned manual-install preview', () => {
@@ -110,13 +111,13 @@ describe('regular DeskGap Windows release workflow', () => {
     expect(release.with?.body).toContain('xmcl-deskgap-${{ steps.prepare_release.outputs.version }}-win32-x64.exe')
   })
 
-  it.skipIf(process.platform !== 'win32').each([false, true])('can hash/upload/publish APPX with unsigned preview present: %s', (withPreview) => {
+  it.skipIf(process.platform !== 'win32').each([false, true])('can hash/upload APPX with unsigned preview present: %s', (withPreview) => {
     const fixture = mkdtempSync(join(tmpdir(), 'xmcl-appx-only-'))
     try {
       mkdirSync(join(fixture, 'signed'))
       writeFileSync(join(fixture, 'signed', 'xmcl.appx'), 'returned SignPath APPX fixture')
       if (withPreview) writeFileSync(join(fixture, 'xmcl-deskgap-0.70.0-win32-x64.exe'), 'unsigned preview fixture')
-      const commands = ['Compute sha256 for signed .appx', 'Upload signed assets to release', 'Publish release']
+      const commands = ['Compute sha256 for signed .appx', 'Upload signed assets to release']
         .map(name => steps.find(step => step.name === name)!.run!.replace(/\$\{\{[\s\S]*?\}\}/g, 'v0.70.0')).join('\n')
       const result = powershell(`
         $ErrorActionPreference = 'Stop'
@@ -133,7 +134,8 @@ describe('regular DeskGap Windows release workflow', () => {
         ${commands}
       `, { APPX_FIXTURE: fixture })
       expect(result.status, result.stderr || String(result.error)).toBe(0)
-      expect(result.stdout).toContain('release edit v0.70.0 --draft=false')
+      expect(result.stdout).toContain('release upload v0.70.0')
+      expect(result.stdout).not.toContain('release edit')
       expect(readFileSync(join(fixture, 'signed', 'xmcl.appx.sha256'), 'utf8')).toMatch(/^[a-f0-9]{64}$/)
       if (withPreview) expect(readFileSync(join(fixture, 'xmcl-deskgap-0.70.0-win32-x64.exe'), 'utf8')).toBe('unsigned preview fixture')
     } finally {

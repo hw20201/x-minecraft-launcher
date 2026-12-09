@@ -18,6 +18,10 @@ on:
 jobs:
   build:
     runs-on: ${{ matrix.os }}
+    # The macOS hosted runner is not available to this fork's account (it
+    # stays queued until the job is cancelled), so skip it here. Upstream
+    # keeps its full matrix.
+    if: ${{ github.repository == 'voxelum/x-minecraft-launcher' || matrix.os != 'macos-latest' }}
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
