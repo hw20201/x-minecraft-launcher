@@ -1,9 +1,12 @@
 import { execFile } from 'child_process'
 import { mkdtemp, rm } from 'fs/promises'
 import { tmpdir } from 'os'
-import { join } from 'path'
+import { join, posix } from 'path'
 import { promisify } from 'util'
+import { generateArgumentsServer } from '@xmcl/core'
 import type { ServerContext } from './context'
+import { buildServerOptions, type StartOptions } from './launch'
+import { normalizeServiceName, renderServiceUnit, renderStartScript } from './service'
 
 const exec = promisify(execFile)
 
@@ -69,6 +72,107 @@ export async function remoteDeploy(
 }
 
 export type RemoteServiceAction = 'start' | 'stop' | 'restart' | 'status' | 'logs'
+
+/**
+ * Rewrite the local instance root inside generated launch arguments to the
+ * remote root. Only complete path segments are rewritten, so `/a/b` never
+ * touches a sibling such as `/a/bc`, and Windows separators left over from a
+ * matched path are normalized to POSIX ones.
+ */
+export function projectArgumentsToRemote(args: string[], localRoot: string, remoteRoot: string): string[] {
+  const local = localRoot.replace(/[\\/]+$/, '')
+  const remote = remoteRoot.replace(/[\\/]+$/, '')
+  const pattern = new RegExp(`${local.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\\\/]|$)`, 'g')
+  return args.map((arg) => {
+    let matched = false
+    const next = arg.replace(pattern, () => {
+      matched = true
+      return remote
+    })
+    return matched ? next.replaceAll('\\', '/') : arg
+  })
+}
+
+/** Write a file on the remote host through base64 so no shell quoting can corrupt it. */
+async function writeRemoteFile(target: string, path: string, content: string, mode?: string): Promise<void> {
+  const encoded = Buffer.from(content, 'utf8').toString('base64')
+  const chmod = mode ? ` && chmod ${mode} ${shQuote(path)}` : ''
+  await ssh(
+    target,
+    `mkdir -p ${shQuote(posix.dirname(path))} && printf %s ${shQuote(encoded)} | base64 -d > ${shQuote(path)}${chmod}`,
+  )
+}
+
+export interface RemoteInstallOptions extends RemoteTarget {
+  name?: string
+  java?: string
+  enableLinger?: boolean
+  start?: StartOptions
+}
+
+/**
+ * Install a systemd --user unit ON the remote host: the start script and the
+ * unit are generated for the remote root (the local ones embed local paths),
+ * written over SSH, then reloaded and enabled.
+ *
+ * Run `remote deploy` first so the libraries and version files exist there.
+ */
+export async function remoteInstallService(
+  ctx: ServerContext,
+  options: RemoteInstallOptions,
+): Promise<void> {
+  const remotePath = assertRemotePath(options.path)
+  const name = normalizeServiceName(options.name)
+  const serverOptions = await buildServerOptions(ctx, options.start ?? {})
+  const remoteArgs = projectArgumentsToRemote(generateArgumentsServer(serverOptions), ctx.root, remotePath)
+  remoteArgs[0] = options.java ?? 'java'
+  const serverDir = posix.join(remotePath, 'server')
+  const scriptPath = posix.join(serverDir, 'start.sh')
+
+  await writeRemoteFile(options.target, scriptPath, renderStartScript(remoteArgs, serverDir), '755')
+  const unit = renderServiceUnit({
+    description: `XMCL Minecraft server (${remotePath})`,
+    workingDirectory: serverDir,
+    execStart: scriptPath,
+  })
+  // $HOME must expand on the remote host, so this path is deliberately not
+  // single-quoted; the unit name itself is already restricted to safe bytes.
+  const unitPath = `$HOME/.config/systemd/user/${name}.service`
+  const encodedUnit = Buffer.from(unit, 'utf8').toString('base64')
+  await ssh(
+    options.target,
+    `mkdir -p "$HOME/.config/systemd/user" && printf %s ${shQuote(encodedUnit)} | base64 -d > "${unitPath}"`,
+  )
+  ctx.log(`installed unit ${name} on ${options.target}: ${unitPath}`)
+
+  try {
+    await ssh(options.target, `systemctl --user daemon-reload && systemctl --user enable ${shQuote(name)}`)
+    ctx.log(`enabled ${name}; start it with: systemctl --user start ${name} (on the remote host)`)
+  } catch (error) {
+    ctx.warn(`unit was written but enabling it failed: ${error instanceof Error ? error.message : String(error)}`)
+    ctx.warn(`enable it from a logged-in user session on the remote: systemctl --user enable ${name}`)
+  }
+  if (options.enableLinger) {
+    await ssh(options.target, 'loginctl enable-linger').catch((error) => {
+      ctx.warn(`could not enable linger: ${error instanceof Error ? error.message : String(error)}`)
+    })
+  }
+}
+
+/** Remove a systemd --user unit from the remote host. */
+export async function remoteUninstallService(
+  ctx: ServerContext,
+  options: RemoteTarget & { name?: string },
+): Promise<void> {
+  const name = normalizeServiceName(options.name)
+  await ssh(
+    options.target,
+    `systemctl --user disable --now ${shQuote(name)} >/dev/null 2>&1 || true; ` +
+    `rm -f "$HOME/.config/systemd/user/${name}.service"; ` +
+    'systemctl --user daemon-reload >/dev/null 2>&1 || true',
+  )
+  ctx.log(`removed unit ${name} on ${options.target}`)
+}
 
 /** Control an existing systemd --user unit on the remote host. */
 export async function remoteService(

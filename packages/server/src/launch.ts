@@ -1,7 +1,7 @@
 import { MinecraftFolder, Version, launchServer, type ServerOptions } from '@xmcl/core'
 import { closeSync, createWriteStream, openSync } from 'fs'
 import { mkdir, readFile, stat } from 'fs/promises'
-import { join } from 'path'
+import { delimiter, isAbsolute, join } from 'path'
 import type { ServerContext } from './context'
 
 export interface StartOptions {
@@ -19,6 +19,66 @@ export interface StopOptions {
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/** JVM options whose next token is a (possibly list of) filesystem path(s). */
+const MODULE_PATH_OPTIONS = new Set(['-p', '--module-path', '--upgrade-module-path'])
+
+function rebasePath(value: string, root: string): string {
+  return isAbsolute(value) ? value : join(root, value)
+}
+
+function rebasePathList(value: string, root: string, pathDelimiter: string): string {
+  return value
+    .split(pathDelimiter)
+    .map((entry) => rebasePath(entry, root))
+    .join(pathDelimiter)
+}
+
+/**
+ * Rebase the relative paths of a server profile's JVM arguments onto the
+ * instance root.
+ *
+ * Forge/NeoForge args files (`unix_args.txt` / `win_args.txt`) are written to
+ * be launched from the Minecraft root, so they reference `libraries/...`
+ * module paths, `-DlibraryDirectory=libraries` and `-DlegacyClassPath=...`
+ * relatively. `xmcl-server` runs the game process from `<root>/server` (world,
+ * configs, logs and mods live there), so the loader would otherwise look for
+ * its libraries under `<root>/server/libraries` and fail to bootstrap.
+ */
+export function resolveServerJvmArguments(
+  jvm: string[],
+  root: string,
+  pathDelimiter: string = delimiter,
+): string[] {
+  const resolved: string[] = []
+  for (let i = 0; i < jvm.length; i++) {
+    const arg = jvm[i]
+    if (MODULE_PATH_OPTIONS.has(arg) && jvm[i + 1] !== undefined) {
+      resolved.push(arg, rebasePathList(jvm[i + 1], root, pathDelimiter))
+      i += 1
+      continue
+    }
+    const libraryDirectory = /^-DlibraryDirectory=(.*)$/.exec(arg)
+    if (libraryDirectory) {
+      resolved.push(`-DlibraryDirectory=${rebasePath(libraryDirectory[1], root)}`)
+      continue
+    }
+    const modulePath = /^(--module-path|--upgrade-module-path)=(.*)$/.exec(arg)
+    if (modulePath) {
+      resolved.push(`${modulePath[1]}=${rebasePathList(modulePath[2], root, pathDelimiter)}`)
+      continue
+    }
+    const legacyClassPath = /^-DlegacyClassPath=(.*)$/.exec(arg)
+    if (legacyClassPath) {
+      resolved.push(
+        `-DlegacyClassPath=${rebasePathList(legacyClassPath[1], root, pathDelimiter)}`,
+      )
+      continue
+    }
+    resolved.push(arg)
+  }
+  return resolved
+}
 
 export function isProcessAlive(pid: number): boolean {
   try {
@@ -55,7 +115,7 @@ export async function buildServerOptions(
       cwd: ctx.serverDir,
       env: { ...process.env },
     },
-    extraJVMArgs: [...version.arguments.jvm, ...(options.vmOptions ?? [])],
+    extraJVMArgs: [...resolveServerJvmArguments(version.arguments.jvm, ctx.root), ...(options.vmOptions ?? [])],
     extraMCArgs: [...version.arguments.game, ...(options.mcOptions ?? [])],
     nogui: options.nogui,
   }

@@ -34,6 +34,8 @@ instance folder keeps working.
 # Install a vanilla server (optionally with a loader)
 pnpm --filter @xmcl/server start -- install 1.21.4
 pnpm --filter @xmcl/server start -- install 1.21.4 --loader fabric --loader-version 0.16.9
+pnpm --filter @xmcl/server start -- install 1.20.1 --loader forge --loader-version 47.3.0
+pnpm --filter @xmcl/server start -- install 1.21.1 --loader neoforge --loader-version 21.1.0
 # Use a BMCLAPI-compatible mirror when downloading
 pnpm --filter @xmcl/server start -- install 1.21.4 --mirror https://bmclapi2.bangbang93.com
 
@@ -58,6 +60,10 @@ pnpm --filter @xmcl/server start -- service start
 
 - `install` writes the vanilla server profile and then installs the selected
   loader through the shared `@xmcl/installer` workflows.
+- Forge/NeoForge installs run the official installer processors (they patch the
+  server jar and extract the loader libraries), so a Java runtime must be on
+  `PATH` while installing. The generated `server.json` launch profile is what
+  `start` runs; no Forge run script is needed.
 - Downloads always keep the official URL as the final fallback after a mirror.
 - `stop` sends `SIGTERM`, which lets the server run its shutdown hook and save
   the world. `--force` sends `SIGKILL`.

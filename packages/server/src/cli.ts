@@ -22,7 +22,7 @@ import {
   startServer,
   stopServer,
 } from './launch'
-import { remoteDeploy, remoteService, type RemoteServiceAction } from './remote'
+import { remoteDeploy, remoteInstallService, remoteService, remoteUninstallService, type RemoteServiceAction } from './remote'
 import { controlService, installService, uninstallService } from './service'
 
 const HELP = `xmcl-server - headless Minecraft dedicated server manager
@@ -34,7 +34,7 @@ Global options:
   --mirror <url>         BMCLAPI-compatible mirror root (e.g. https://bmclapi2.bangbang93.com)
 
 Commands:
-  install <minecraft> [--loader fabric|quilt] [--loader-version <v>]
+  install <minecraft> [--loader fabric|quilt|forge|neoforge] [--loader-version <v>] [--java <path>]
                          Install the server version and optional loader
   start [--detach] [--java <path>] [--min-memory 1G] [--max-memory 4G]
                          Start the server (foreground unless --detach)
@@ -52,8 +52,8 @@ Commands:
                          Inspect or deploy mods into server/mods
   service <install|uninstall|start|stop|restart|status> [--name <unit>]
                          Manage a systemd --user unit for the server
-  remote <deploy|start|stop|restart|status|logs> --target <ssh-host> --remote-path <dir>
-                         Deploy the instance over SSH and control its unit
+  remote <deploy|install|uninstall|start|stop|restart|status|logs> --target <ssh-host> [--remote-path <dir>]
+                         Deploy the instance over SSH, install its unit and control it
 `
 
 function parseMemory(value: string | undefined): number | undefined {
@@ -113,7 +113,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     case 'install': {
       const minecraft = rest[0]
       if (!minecraft) {
-        throw new Error('Usage: xmcl-server install <minecraft> [--loader fabric|quilt] [--loader-version <v>]')
+        throw new Error('Usage: xmcl-server install <minecraft> [--loader fabric|quilt|forge|neoforge] [--loader-version <v>] [--java <path>]')
       }
       if (values.loader && !['fabric', 'quilt', 'forge', 'neoforge'].includes(values.loader)) {
         throw new Error(`Unknown loader: ${values.loader} (expected fabric, quilt, forge or neoforge)`)
@@ -123,6 +123,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
         loader: values.loader as ServerLoader | undefined,
         loaderVersion: values['loader-version'],
         mirror: values.mirror,
+        java: values.java,
       })
       return
     }
@@ -253,10 +254,29 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     case 'remote': {
       const [action] = rest
       if (!values.target) throw new Error('remote requires --target <user@host>')
-      if (!values['remote-path']) throw new Error('remote requires --remote-path <absolute dir>')
-      const target = { target: values.target, path: values['remote-path'] }
+      const remotePath = values['remote-path']
+      if ((action === 'deploy' || action === 'install') && !remotePath) {
+        throw new Error(`remote ${action} requires --remote-path <absolute dir>`)
+      }
+      const target = { target: values.target, path: remotePath ?? '' }
       if (action === 'deploy') {
         await remoteDeploy(ctx, { ...target, delete: values.delete })
+      } else if (action === 'install') {
+        await remoteInstallService(ctx, {
+          ...target,
+          name: values.name,
+          java: values.java,
+          enableLinger: values['enable-linger'],
+          start: {
+            java: values.java,
+            minMemory: parseMemory(values['min-memory']),
+            maxMemory: parseMemory(values['max-memory']),
+            vmOptions: values.vm,
+            mcOptions: values.mc,
+          },
+        })
+      } else if (action === 'uninstall') {
+        await remoteUninstallService(ctx, { ...target, name: values.name })
       } else if (['start', 'stop', 'restart', 'status', 'logs'].includes(action)) {
         console.log(await remoteService({ ...target, action: action as RemoteServiceAction, name: values.name }))
       } else {

@@ -9,7 +9,16 @@ import { buildServerOptions, type StartOptions } from './launch'
 
 const exec = promisify(execFile)
 
-const DEFAULT_SERVICE_NAME = 'xmcl-minecraft'
+export const DEFAULT_SERVICE_NAME = 'xmcl-minecraft'
+
+/** Validate a unit name so it can never escape the unit directory or the shell. */
+export function normalizeServiceName(name?: string): string {
+  const value = name ?? DEFAULT_SERVICE_NAME
+  if (!/^[a-zA-Z0-9_.@-]+$/.test(value)) {
+    throw new Error(`Invalid service name: ${value}`)
+  }
+  return value
+}
 
 function unitDirectory(): string {
   return join(homedir(), '.config', 'systemd', 'user')
@@ -19,26 +28,60 @@ function quote(value: string): string {
   return `'${value.replaceAll("'", `'\\''`)}'`
 }
 
+/** POSIX shell script that starts the server; shared by local and remote units. */
+export function renderStartScript(args: string[], cwd: string): string {
+  return [
+    '#!/bin/sh',
+    `cd ${quote(cwd)} || exit 1`,
+    `exec ${args.map((arg) => quote(arg)).join(' ')}`,
+    '',
+  ].join('\n')
+}
+
+/** Windows counterpart of `renderStartScript`, written next to start.sh. */
+export function renderStartBat(args: string[], cwd: string): string {
+  return [
+    '@echo off',
+    `cd /d "${cwd}"`,
+    args.map((arg) => (arg.includes(' ') ? `"${arg}"` : arg)).join(' '),
+    '',
+  ].join('\r\n')
+}
+
+export interface ServiceUnitOptions {
+  description: string
+  workingDirectory: string
+  execStart: string
+}
+
+/** systemd --user unit text; only the unit file name is not part of it. */
+export function renderServiceUnit(options: ServiceUnitOptions): string {
+  return `[Unit]
+Description=${options.description}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=${options.workingDirectory}
+ExecStart=${options.execStart}
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=default.target
+`
+}
+
 /** Write `server/start.sh` (+ `start.bat` on Windows) for the configured server. */
 export async function writeStartScript(ctx: ServerContext, options: StartOptions): Promise<string> {
   const serverOptions = await buildServerOptions(ctx, options)
   const args = generateArgumentsServer(serverOptions)
   const scriptPath = join(ctx.serverDir, 'start.sh')
-  const script = [
-    '#!/bin/sh',
-    `cd ${quote(ctx.serverDir)} || exit 1`,
-    `exec ${args.map((arg) => quote(arg)).join(' ')}`,
-    '',
-  ].join('\n')
-  await writeFile(scriptPath, script, { mode: 0o755 })
+  await writeFile(scriptPath, renderStartScript(args, ctx.serverDir), { mode: 0o755 })
   const batPath = join(ctx.serverDir, 'start.bat')
-  const bat = [
-    '@echo off',
-    `cd /d "${ctx.serverDir}"`,
-    args.map((arg) => (arg.includes(' ') ? `"${arg}"` : arg)).join(' '),
-    '',
-  ].join('\r\n')
-  await writeFile(batPath, bat)
+  await writeFile(batPath, renderStartBat(args, ctx.serverDir))
   return scriptPath
 }
 
@@ -51,30 +94,15 @@ export async function installService(ctx: ServerContext, options: ServiceOptions
   if (process.platform !== 'linux') {
     throw new Error('Systemd user services are only supported on Linux')
   }
-  const name = options.name ?? DEFAULT_SERVICE_NAME
-  if (!/^[a-zA-Z0-9_.@-]+$/.test(name)) {
-    throw new Error(`Invalid service name: ${name}`)
-  }
+  const name = normalizeServiceName(options.name)
   const script = await writeStartScript(ctx, options)
-  const unit = `[Unit]
-Description=XMCL Minecraft server (${ctx.root})
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-WorkingDirectory=${ctx.serverDir}
-ExecStart=${script}
-Restart=on-failure
-RestartSec=5
-SuccessExitStatus=143
-
-[Install]
-WantedBy=default.target
-`
   const path = join(unitDirectory(), `${name}.service`)
   await mkdir(unitDirectory(), { recursive: true })
-  await writeFile(path, unit)
+  await writeFile(path, renderServiceUnit({
+    description: `XMCL Minecraft server (${ctx.root})`,
+    workingDirectory: ctx.serverDir,
+    execStart: script,
+  }))
   await exec('systemctl', ['--user', 'daemon-reload'])
   await exec('systemctl', ['--user', 'enable', name])
   ctx.log(`installed systemd user unit: ${path}`)
@@ -104,8 +132,9 @@ export async function controlService(
 }
 
 export async function uninstallService(ctx: ServerContext, name = DEFAULT_SERVICE_NAME): Promise<void> {
-  await exec('systemctl', ['--user', 'disable', '--now', name]).catch(() => undefined)
-  const path = join(unitDirectory(), `${name}.service`)
+  const unit = normalizeServiceName(name)
+  await exec('systemctl', ['--user', 'disable', '--now', unit]).catch(() => undefined)
+  const path = join(unitDirectory(), `${unit}.service`)
   const existing = await readFile(path, 'utf8').catch(() => undefined)
   if (existing === undefined) {
     ctx.log(`no unit installed at ${path}`)
