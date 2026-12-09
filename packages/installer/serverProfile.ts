@@ -40,12 +40,20 @@ export async function resolveForgeServerProfileTasks(options: {
     libraries: [],
     arguments: { game: [], jvm: [] },
   }
-  const metadata = new Map([...(profile.libraries ?? []), ...client.libraries].map((l) => [l.name, l]))
+  // Classpath entries never carry the maven extension suffix, but profile
+  // libraries may be declared as `group:artifact:version@jar`. Key the
+  // metadata by the bare coordinate so the lookup still finds the real
+  // download url instead of falling back to the Mojang libraries host.
+  const libraryKey = (name: string) => name.replace(/@[^:@]+$/, '')
+  const metadata = new Map(
+    [...(profile.libraries ?? []), ...client.libraries].map((l) => [libraryKey(l.name), l]),
+  )
   const required = new Map<string, Version['libraries'][number]>()
   const addLibrary = (name: string, classpath = true) => {
-    const lib = metadata.get(name) ?? { name }
-    required.set(name, lib)
-    if (classpath && !server.libraries.some((l) => l.name === name)) server.libraries.push(lib)
+    const key = libraryKey(name)
+    const lib = metadata.get(key) ?? { name }
+    required.set(key, lib)
+    if (classpath && !server.libraries.some((l) => libraryKey(l.name) === key)) server.libraries.push(lib)
   }
   const addPath = (path: string, classpath = true) => {
     const normalized = isAbsolute(path) ? relative(minecraft.libraries, path) : path
