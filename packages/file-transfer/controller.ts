@@ -174,6 +174,12 @@ export interface DownloadController {
    */
   isAbortable?(origin: string): boolean
   /**
+   * Whether the given origin is a re-assignable CDN endpoint whose requests
+   * can land on a different mirror. Callers use it to decide whether an
+   * adaptive controller applies to a URL at all. Defaults to `false`.
+   */
+  isReassignable?(origin: string): boolean
+  /**
    * Whether requests to the given origin should be skipped *entirely*
    * right now — a circuit breaker. When a re-assignable CDN is failing
    * hard (delivering no data), `download` skips its URLs and goes

@@ -18,7 +18,7 @@ export function createFileTransferInstallDownloader(
           expectedTotal: file.size,
           controller: file.urls.some((url) => {
             try {
-              return new URL(url).hostname === 'bmclapi2.bangbang93.com'
+              return adaptiveController?.isReassignable?.(new URL(url).origin) ?? false
             } catch {
               return false
             }

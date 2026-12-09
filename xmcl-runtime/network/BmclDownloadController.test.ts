@@ -65,6 +65,13 @@ describe('BmclDownloadController', () => {
     ).toBe(false)
   })
 
+  it('replaces the reassignable host set instead of accumulating', () => {
+    const c = make()
+    c.setReassignableHosts(['other.test'])
+    expect(c.isReassignable('https://cdn.test')).toBe(false)
+    expect(c.isReassignable('https://other.test')).toBe(true)
+  })
+
   it('does not abort on the threshold until enough global samples exist', () => {
     const c = make()
     // One completed sample only — below minGlobalSamples (2).

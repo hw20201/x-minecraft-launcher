@@ -28,6 +28,17 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
   downloadController.load(join(app.appDataPath, 'download-reputation.json')).catch(() => {})
   app.registryDisposer(() => downloadController.save())
 
+  // Hosts of the configured API sets (mirrors). Mirror-specific tuning keys
+  // off this set instead of hard-coding a particular mirror hostname.
+  const mirrorHosts = new Set<string>()
+  const isMirrorOrigin = (origin: string | URL) => {
+    try {
+      return mirrorHosts.has(new URL(origin).hostname)
+    } catch {
+      return false
+    }
+  }
+
   let maxConnection = DEFAULT_MAX_HTTP_SOCKETS
   const connectorOptions: buildConnector.BuildOptions = {
     timeout: 25_000,
@@ -69,6 +80,8 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
           // ignore malformed api-set urls
         }
       }
+      mirrorHosts.clear()
+      for (const host of hosts) mirrorHosts.add(host)
       downloadController.setReassignableHosts(hosts)
     }
     updateReassignableHosts()
@@ -87,7 +100,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
     if (kConnections) {
       Object.defineProperty(dispatcher, kConnections, {
         get: () => {
-          if (origin.endsWith('bmclapi2.bangbang93.com')) {
+          if (isMirrorOrigin(origin)) {
             return Math.max(32, maxConnection)
           }
           return maxConnection
@@ -110,7 +123,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
           bodyTimeout: 10_000,
           connect,
           factory: (origin, opts) => {
-            if (origin.toString().endsWith('bmclapi2.bangbang93.com')) {
+            if (isMirrorOrigin(origin)) {
               return new Pool(origin, { ...opts, connections: 16 })
             }
             return patchPool(origin.toString(), new Pool(origin, opts))
