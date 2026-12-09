@@ -295,42 +295,6 @@ export class InstallCoordinator {
     }
   }
 
-  protected createFetchWithFallback(
-    apiSets: string[],
-    preferDefault: boolean,
-    metaPath: string,
-  ): (url: string, init?: RequestInit) => Promise<Response> {
-    return (i, init) => {
-      const url = new URL(i)
-      // When mirrors must NOT be used (official preference, or "auto"
-      // outside the GFW), ignore the configured api-sets entirely so we
-      // never touch a third-party mirror — even as a parallel fallback.
-      const apis = (preferDefault ? apiSets : []).map((a) => a + metaPath)
-      if (preferDefault) {
-        apis.unshift(url.protocol + '//' + url.host)
-      } else {
-        apis.push(url.protocol + '//' + url.host)
-      }
-      const urls = apis
-        .map((a) => new URL(a))
-        .map((a) => {
-          const realUrl = new URL(url.toString())
-          realUrl.host = a.host
-          realUrl.pathname = (a.pathname === '/' ? '' : a.pathname) + url.pathname
-          return realUrl.toString()
-        })
-      return Promise.any(
-        urls.map(async (a) => {
-          const resp = await this.app.fetch(a, init)
-          if (resp.ok) {
-            return resp
-          }
-          throw new Error(`Failed to fetch ${a}`)
-        }),
-      )
-    }
-  }
-
   protected getInstallOptions(
     overrides: {
       side?: 'client'
@@ -496,7 +460,14 @@ export class InstallCoordinator {
         'OptiFine can only be downloaded from the BMCLAPI mirror, which is disabled by your API source preference.',
       )
     }
-    return `https://bmclapi2.bangbang93.com/optifine/${version.mcversion}/${version.type}/${version.patch}`
+    const apiSet = getApiSets(this.settings)[0]
+    if (!apiSet) {
+      throw new AnyError(
+        'OptifineNoMirrorError',
+        'OptiFine can only be downloaded from a BMCLAPI-compatible mirror, but none is configured.',
+      )
+    }
+    return `${apiSet.url.replace(/\/+$/, '')}/optifine/${version.mcversion}/${version.type}/${version.patch}`
   }
 
   private async applyOptifineModPlan(options: InstallOptifineAsModOptions) {

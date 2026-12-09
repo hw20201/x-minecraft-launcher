@@ -38,7 +38,7 @@ export const SettingSchema = z.object({
   /** Should launcher show the pre-release */
   allowPrerelease: z.boolean().catch(false),
   /** The download API set preferences */
-  apiSetsPreference: z.enum(['mojang', 'bmcl', '']).catch(''),
+  apiSetsPreference: z.string().catch(''),
   /** The supported unofficial api sets */
   apiSets: z.array(ApiSetSchema).catch([]),
   /** The http proxy address */

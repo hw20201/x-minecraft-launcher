@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'timers/promises'
 import type { Context } from '~/app'
 import { kGFW } from '~/infra'
 import { kOptifineInstaller } from '~/install'
-import { kSettings, shouldOverrideApiSet } from '~/settings'
+import { getApiSets, kSettings, shouldOverrideApiSet } from '~/settings'
 import { ControllerPlugin } from './plugin'
 import { resolveOptifineDownloadSource } from './optifineSource'
 
@@ -37,8 +37,7 @@ export const optifine: ControllerPlugin = async function (this: ElectronControll
   async function testShouldOverride() {
     const setting = await app.registry.get(kSettings)
     const isInside = (await gfw.signal) === 'cn'
-    const override = shouldOverrideApiSet(setting, isInside)
-    return override
+    return shouldOverrideApiSet(setting, isInside) ? getApiSets(setting)[0]?.url : undefined
   }
 
   function poolWindow(win: BrowserWindow) {
@@ -155,7 +154,8 @@ export const optifine: ControllerPlugin = async function (this: ElectronControll
   }
 
   this.app.protocol.registerHandler('https', async (ctx) => {
-    if (ctx.request.url.toString() === 'https://bmclapi2.bangbang93.com/optifine/versionList') {
+    const mirrorUrl = await testShouldOverride()
+    if (mirrorUrl && ctx.request.url.toString() === `${mirrorUrl.replace(/\/+$/, '')}/optifine/versionList`) {
       const tryScrape = async () => getDownloads().then(
         (result) => result.length > 0 ? result : undefined,
         () => undefined,

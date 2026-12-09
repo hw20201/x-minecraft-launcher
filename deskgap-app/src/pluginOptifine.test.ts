@@ -10,7 +10,7 @@ async function createInstaller(apiSetsPreference: string, environment: 'cn' | 'g
   const registrations = new Map<unknown, unknown>()
   const values = new Map<unknown, unknown>([
     [kGFW, { signal: Promise.resolve(environment) }],
-    [kSettings, { apiSetsPreference }],
+    [kSettings, { apiSetsPreference, apiSets: [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }] }],
   ])
   const app = {
     registry: {
