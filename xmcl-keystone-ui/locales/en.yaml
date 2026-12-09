@@ -2004,6 +2004,8 @@ setting:
   apiSets:
     auto: Auto (Determine by network)
     official: Official (Mojang)
+    testSpeed: Test speed
+    testFailed: Failed
   appearance: Appearance
   appearanceDescription: Customize the launcher appearance
   appxUpdateHint: The launcher will download and execute installer. If popup installer failed, please run it manually.

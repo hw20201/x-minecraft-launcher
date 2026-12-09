@@ -1,25 +1,62 @@
 <template>
   <SettingCard>
     <!-- Download Source -->
-    <SettingItemSelect
-      v-model="apiSetsPreference"
-      :title="''"
-      :description="t('setting.useBmclAPIDescription')"
-      :items="apiSetItems"
+    <div class="d-flex align-center">
+      <SettingItemSelect
+        v-model="apiSetsPreference"
+        class="flex-grow-1"
+        :title="''"
+        :description="t('setting.useBmclAPIDescription')"
+        :items="apiSetItems"
+      >
+        <template #title>
+          {{ t('setting.useBmclAPI') }}
+          <a
+            class="primary ml-1 underline"
+            target="browser"
+            href="https://bmclapidoc.bangbang93.com/"
+          >
+            <v-icon size="small">
+              question_mark
+            </v-icon>
+          </a>
+        </template>
+      </SettingItemSelect>
+      <v-btn
+        class="mr-4"
+        size="small"
+        variant="tonal"
+        color="primary"
+        :loading="probingApiSets"
+        :disabled="probingApiSets"
+        data-testid="download-source-speed-test"
+        @click="probeAllApiSets"
+      >
+        <v-icon start size="small">
+          speed
+        </v-icon>
+        {{ t('setting.apiSets.testSpeed') }}
+      </v-btn>
+    </div>
+    <div
+      v-if="probeResults.length > 0"
+      class="d-flex flex-wrap gap-2 px-4 pb-3"
+      data-testid="download-source-speed-results"
     >
-      <template #title>
-        {{ t('setting.useBmclAPI') }}
-        <a
-          class="primary ml-1 underline"
-          target="browser"
-          href="https://bmclapidoc.bangbang93.com/"
-        >
-          <v-icon size="small">
-            question_mark
-          </v-icon>
-        </a>
-      </template>
-    </SettingItemSelect>
+      <v-chip
+        v-for="(result, index) in rankedProbeResults"
+        :key="result.id"
+        size="small"
+        variant="tonal"
+        :color="result.latency === null ? 'error' : index === 0 ? 'success' : undefined"
+        :title="result.error"
+      >
+        {{ result.label }}
+        <span class="ml-2 font-weight-medium">
+          {{ result.latency === null ? t('setting.apiSets.testFailed') : formatLatency(result.latency) }}
+        </span>
+      </v-chip>
+    </div>
 
     <v-divider class="my-2" />
 
@@ -76,14 +113,23 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { BaseServiceKey } from '@xmcl/runtime-api'
+import { useService } from '@/composables'
 import SettingItemSelect from '@/components/SettingItemSelect.vue'
 import { useDialog } from '../composables/dialog'
 import { useSettings } from '../composables/setting'
 import SettingCard from '@/components/SettingCard.vue'
 import SettingItem from '@/components/SettingItem.vue'
 import SettingItemCheckbox from '@/components/SettingItemCheckbox.vue'
+import {
+  formatLatency,
+  getApiSetProbeTargets,
+  probeApiSetTargets,
+  rankProbeResults,
+  type ApiSetProbeResult,
+} from '../composables/apiSetLatency'
 
 const {
   proxy, httpProxyEnabled, apiSets,
@@ -91,6 +137,7 @@ const {
   maxSockets,
 } = useSettings()
 const { t } = useI18n()
+const { probeApiSetLatency } = useService(BaseServiceKey)
 const apiSetItems = computed(() =>
   [
     {
@@ -108,6 +155,21 @@ const apiSetItems = computed(() =>
         value: v.name,
       }
     })))
+
+const probingApiSets = ref(false)
+const probeResults = ref<ApiSetProbeResult[]>([])
+const rankedProbeResults = computed(() => rankProbeResults(probeResults.value))
+
+async function probeAllApiSets() {
+  if (probingApiSets.value) return
+  probingApiSets.value = true
+  try {
+    const targets = getApiSetProbeTargets(apiSets.value, t('setting.apiSets.official'))
+    probeResults.value = await probeApiSetTargets(targets, (url) => probeApiSetLatency(url))
+  } finally {
+    probingApiSets.value = false
+  }
+}
 const { show } = useDialog('migration')
 </script>
 

@@ -42,6 +42,77 @@ import { addSteamShortcutToVdf } from './steamShortcut'
 import { getSystemDateLocale } from './dateLocale'
 import { writeFile as writeAtomically } from 'atomically'
 
+/** Default timeout for a single download source latency probe. */
+export const API_SET_LATENCY_TIMEOUT = 5000
+
+export interface ProbeLatencyOptions {
+  /** Timeout in milliseconds. Defaults to {@link API_SET_LATENCY_TIMEOUT}. */
+  timeout?: number
+  /** Fetch implementation, injectable for tests. Defaults to the global fetch. */
+  fetch?: typeof globalThis.fetch
+  /** Monotonic clock, injectable for tests. Defaults to `performance.now`. */
+  now?: () => number
+}
+
+/**
+ * Measure the time in milliseconds until the response headers of `url` arrive.
+ *
+ * Any HTTP response (even a 404) counts as reachable: only the round trip to the
+ * headers matters, so the body is cancelled/aborted immediately after the
+ * response resolves. Only `http:`/`https:` urls are accepted. A timeout or a
+ * network error rejects with a message that names the source.
+ */
+export async function probeLatency(url: string, options: ProbeLatencyOptions = {}): Promise<number> {
+  const timeout = options.timeout ?? API_SET_LATENCY_TIMEOUT
+  const fetchImpl = options.fetch ?? globalThis.fetch
+  const now = options.now ?? (() => performance.now())
+
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    throw new Error(`Invalid download source URL: ${url}`)
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(`Unsupported download source URL protocol "${parsed.protocol}": ${url}`)
+  }
+
+  const controller = new AbortController()
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeout)
+
+  const start = now()
+  try {
+    const response = await fetchImpl(url, {
+      method: 'GET',
+      signal: controller.signal,
+      redirect: 'follow',
+      cache: 'no-store',
+    })
+    const elapsed = now() - start
+    const latency = Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0
+    // Only the time to the headers matters. Drop the body and release the socket.
+    controller.abort()
+    try {
+      await response.body?.cancel()
+    } catch {
+      // The body may already be closed or aborted.
+    }
+    return latency
+  } catch (error) {
+    if (timedOut) {
+      throw new Error(`Download source ${url} timed out after ${timeout} ms`)
+    }
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(`Failed to reach download source ${url}: ${reason}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 @ExposeServiceKey(BaseServiceKey)
 export class BaseService extends AbstractService implements IBaseService {
   constructor(
@@ -63,6 +134,10 @@ export class BaseService extends AbstractService implements IBaseService {
 
   getNetworkStatus(): Promise<NetworkStatus> {
     return this.app.registry.get(kNetworkInterface).then((s) => s.getNetworkStatus())
+  }
+
+  probeApiSetLatency(url: string): Promise<number> {
+    return probeLatency(url)
   }
 
   async getSessionId() {

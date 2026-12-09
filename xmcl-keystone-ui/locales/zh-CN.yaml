@@ -2007,6 +2007,8 @@ setting:
   apiSets:
     auto: 自动 (根据网络决定)
     official: 官方 (Mojang)
+    testSpeed: 测速
+    testFailed: 失败
   appearance: 外观
   appearanceDescription: 自定义启动器外观
   appxUpdateHint: 启动器将下载并执行安装包，如果安装包解析失败，请尝试自行打开安装文件更新。
