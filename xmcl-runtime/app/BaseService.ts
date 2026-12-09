@@ -17,6 +17,7 @@ import os, { freemem, totalmem } from 'os'
 import { statfs } from 'fs/promises'
 import { join, resolve } from 'path'
 import { spawn } from 'child_process'
+import type { Dispatcher } from 'undici'
 import { Inject, LauncherAppKey, kGameDataPath } from '~/app'
 import {
   endRendererAction,
@@ -52,6 +53,11 @@ export interface ProbeLatencyOptions {
   fetch?: typeof globalThis.fetch
   /** Monotonic clock, injectable for tests. Defaults to `performance.now`. */
   now?: () => number
+  /**
+   * Dispatcher for the request. Pass the launcher network dispatcher so the
+   * probe honors the configured HTTP proxy instead of connecting directly.
+   */
+  dispatcher?: Dispatcher
 }
 
 /**
@@ -91,7 +97,9 @@ export async function probeLatency(url: string, options: ProbeLatencyOptions = {
       signal: controller.signal,
       redirect: 'follow',
       cache: 'no-store',
-    })
+      // undici's fetch accepts a dispatcher even though RequestInit does not type it.
+      ...(options.dispatcher ? { dispatcher: options.dispatcher } : {}),
+    } as RequestInit & { dispatcher?: Dispatcher })
     const elapsed = now() - start
     const latency = Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0
     // Only the time to the headers matters. Drop the body and release the socket.
@@ -136,8 +144,11 @@ export class BaseService extends AbstractService implements IBaseService {
     return this.app.registry.get(kNetworkInterface).then((s) => s.getNetworkStatus())
   }
 
-  probeApiSetLatency(url: string): Promise<number> {
-    return probeLatency(url)
+  async probeApiSetLatency(url: string): Promise<number> {
+    // Use the launcher dispatcher so the probe goes through the same HTTP
+    // proxy (when configured) as the real downloads.
+    const network = await this.app.registry.get(kNetworkInterface)
+    return probeLatency(url, { dispatcher: network.dispatcher })
   }
 
   async getSessionId() {
