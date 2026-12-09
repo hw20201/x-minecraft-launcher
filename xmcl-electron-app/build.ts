@@ -1,5 +1,5 @@
-import { rebuild } from '@electron/rebuild'
 import chalk from 'chalk'
+import { execFile } from 'child_process'
 import { createHash } from 'crypto'
 import { Configuration, Platform, build as electronBuilder } from 'electron-builder'
 import { BuildOptions, build as esbuild } from 'esbuild'
@@ -121,29 +121,64 @@ async function buildElectron(config: Configuration, dir: boolean) {
   )
 }
 
+const archNames = ['ia32', 'x64', 'armv7l', 'arm64', 'universal'] as const
+
+/**
+ * Resolve the directory of an installed dependency. `package.json` is not
+ * always listed in the package exports, so walk up from the entry point.
+ */
+function resolvePackageDir(name: string) {
+  let dir = path.dirname(require.resolve(name))
+  while (dir !== path.dirname(dir) && !existsSync(path.join(dir, 'package.json'))) {
+    dir = path.dirname(dir)
+  }
+  return dir
+}
+
+/**
+ * Install the official node-datachannel N-API prebuild matching the target.
+ *
+ * electron-rebuild cannot cross-build this package, so a multi-arch build
+ * used to embed the host binary in every package (x86_64 inside the arm64
+ * asar). N-API is ABI stable and the release assets are per platform/arch, so
+ * fetching the matching prebuild is correct and much cheaper than compiling.
+ */
+async function installNodeDataChannel(platform: string, arch: string) {
+  if (arch === 'universal') return
+  const packageDir = resolvePackageDir('node-datachannel')
+  const prebuildInstall = require.resolve('prebuild-install/bin.js', { paths: [packageDir] })
+  // node-datachannel names the 32-bit x86 and arm assets differently.
+  const prebuildArch = arch === 'ia32' ? 'x86' : arch === 'armv7l' ? 'arm' : arch
+  await new Promise<void>((resolvePromise, rejectPromise) => {
+    execFile(process.execPath, [prebuildInstall, '-r', 'napi'], {
+      cwd: packageDir,
+      env: {
+        ...process.env,
+        npm_config_arch: prebuildArch,
+        npm_config_platform: platform,
+      },
+    }, (error, stdout, stderr) => {
+      if (error) {
+        rejectPromise(new Error(`Failed to install the node-datachannel prebuild for ${platform}-${prebuildArch}: ${stderr || stdout || error.message}`))
+      } else {
+        resolvePromise()
+      }
+    })
+  })
+  console.log(`  ${chalk.blue('•')} installed node-datachannel prebuild ${chalk.blue('platform')}=${platform} ${chalk.blue('arch')}=${prebuildArch}`)
+}
+
 async function start() {
   if (process.env.BUILD_TARGET === 'none') {
     await buildMain(esbuildConfig)
     return
   }
   const dir = !(process.env.BUILD_TARGET || (process.env.RELEASE === 'true'))
-  // Create empty binding.gyp to let electron-rebuild trigger rebuild to it
-  await ensureFile(resolve(__dirname, 'node_modules', 'node_datachannel', 'binding.gyp'))
   const config: Configuration = {
     ...electronBuilderConfig,
     async beforeBuild(context) {
-      const rebuildProcess = rebuild({
-        buildPath: context.appDir,
-        electronVersion: context.electronVersion,
-        arch: context.arch,
-        types: ['dev'],
-        onlyModules: ['node_datachannel'],
-      })
-      rebuildProcess.lifecycle.on('module-found', (path: string) => {
-        console.log(`  ${chalk.blue('•')} rebuild module ${chalk.blue('path')}=${path}`)
-      })
-      await rebuildProcess
-      console.log(`  ${chalk.blue('•')} rebuilt native modules ${chalk.blue('electron')}=${context.electronVersion} ${chalk.blue('arch')}=${context.arch}`)
+      const targetArch = typeof context.arch === 'number' ? archNames[context.arch] : context.arch
+      await installNodeDataChannel(context.platform.nodeName, targetArch)
       const time = await buildMain({ ...esbuildConfig, metafile: true }, true, {
         platform: context.platform.nodeName,
         arch: context.arch,
