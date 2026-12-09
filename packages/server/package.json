@@ -1,0 +1,30 @@
+{
+  "name": "@xmcl/server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Headless dedicated Minecraft server manager split out of the XMCL client",
+  "main": "./src/index.ts",
+  "bin": {
+    "xmcl-server": "./bin/xmcl-server.mjs"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "tsx src/bin.ts",
+    "check": "tsc --noEmit --project ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@xmcl/core": "workspace:*",
+    "@xmcl/installer": "workspace:*",
+    "@xmcl/unzip": "workspace:*",
+    "@xmcl/yauzl": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  }
+}

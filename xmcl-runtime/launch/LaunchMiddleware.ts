@@ -1,11 +1,5 @@
-import { LaunchOption as ResolvedLaunchOptions, ResolvedVersion, ServerOptions, ResolvedServerVersion } from '@xmcl/core'
+import { LaunchOption as ResolvedLaunchOptions, ResolvedVersion } from '@xmcl/core'
 import { LaunchOptions } from '@xmcl/runtime-api'
-
-export interface ServerRunContext {
-  side: 'server'
-  version: ResolvedServerVersion
-  options: ServerOptions
-}
 
 export interface ClientRunContext {
   side: 'client'
@@ -30,7 +24,7 @@ export interface LaunchMetadata {
 
 export interface LaunchMiddleware {
   name: string
-  onBeforeLaunch(input: LaunchOptions, payload: ServerRunContext | ClientRunContext, context: Record<string, any>): Promise<void>
+  onBeforeLaunch(input: LaunchOptions, payload: ClientRunContext, context: Record<string, any>): Promise<void>
   onAfterLaunch?(result: {
     /**
      * The code of the process exit. This is the nodejs child process "exit" event arg.
@@ -52,5 +46,5 @@ export interface LaunchMiddleware {
      * The error log content
      */
     errorLog: string
-  }, input: LaunchOptions, payload: ServerRunContext | ClientRunContext, context: Record<string, any>): void
+  }, input: LaunchOptions, payload: ClientRunContext, context: Record<string, any>): void
 }

@@ -6,7 +6,7 @@ This file is the contract between the launcher UI in `xmcl-keystone-ui/` and the
 
 If the anchor you need is not here, add a `data-testid="…"` attribute to the corresponding Vue component, then re-run `pnpm gen:testids`.
 
-**Total anchors:** 329 (in 335 Vue files)
+**Total anchors:** 316 (in 331 Vue files)
 
 | Test ID | Defined in |
 |---|---|
@@ -104,7 +104,6 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `base-setting-log-action` | [`xmcl-keystone-ui/src/views/BaseSettingActions.vue#L16`](../xmcl-keystone-ui/src/views/BaseSettingActions.vue#L16) |
 | `base-setting-navigation` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L10`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L10) |
 | `base-setting-page` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L4`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L4) |
-| `base-setting-server-remote` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L4`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L4) |
 | `big-picture-container` | [`xmcl-keystone-ui/src/views/AppBigPictureView.vue#L2`](../xmcl-keystone-ui/src/views/AppBigPictureView.vue#L2) |
 | `bind-server-upstream` | [`xmcl-keystone-ui/src/views/BaseSettingServer.vue#L29`](../xmcl-keystone-ui/src/views/BaseSettingServer.vue#L29) |
 | `blueprint-import-btn` | [`xmcl-keystone-ui/src/views/BlueprintActions.vue#L25`](../xmcl-keystone-ui/src/views/BlueprintActions.vue#L25) |
@@ -113,12 +112,12 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `blueprint-market-btn` | [`xmcl-keystone-ui/src/views/BlueprintActions.vue#L15`](../xmcl-keystone-ui/src/views/BlueprintActions.vue#L15) |
 | `blueprint-market-item` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L74`](../xmcl-keystone-ui/src/views/Blueprint.vue#L74) |
 | `blueprint-market-tab` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L30`](../xmcl-keystone-ui/src/views/Blueprint.vue#L30) |
-| `blueprint-material-chip` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L247`](../xmcl-keystone-ui/src/views/Blueprint.vue#L247) |
+| `blueprint-material-chip` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L248`](../xmcl-keystone-ui/src/views/Blueprint.vue#L248) |
 | `blueprint-page` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L4`](../xmcl-keystone-ui/src/views/Blueprint.vue#L4) |
 | `blueprint-replace-button` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L188`](../xmcl-keystone-ui/src/views/Blueprint.vue#L188) |
-| `blueprint-replace-dialog` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L393`](../xmcl-keystone-ui/src/views/Blueprint.vue#L393) |
-| `blueprint-replace-from` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L418`](../xmcl-keystone-ui/src/views/Blueprint.vue#L418) |
-| `blueprint-replace-to` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L430`](../xmcl-keystone-ui/src/views/Blueprint.vue#L430) |
+| `blueprint-replace-dialog` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L394`](../xmcl-keystone-ui/src/views/Blueprint.vue#L394) |
+| `blueprint-replace-from` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L419`](../xmcl-keystone-ui/src/views/Blueprint.vue#L419) |
+| `blueprint-replace-to` | [`xmcl-keystone-ui/src/views/Blueprint.vue#L431`](../xmcl-keystone-ui/src/views/Blueprint.vue#L431) |
 | `blueprint-search` | [`xmcl-keystone-ui/src/views/BlueprintExtension.vue#L13`](../xmcl-keystone-ui/src/views/BlueprintExtension.vue#L13) |
 | `collection-install-all` | [`xmcl-keystone-ui/src/components/AppCollectionInstallAll.vue#L2`](../xmcl-keystone-ui/src/components/AppCollectionInstallAll.vue#L2) |
 | `collection-install-all-button` | [`xmcl-keystone-ui/src/components/AppCollectionInstallAll.vue#L10`](../xmcl-keystone-ui/src/components/AppCollectionInstallAll.vue#L10) |
@@ -175,7 +174,7 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `instance-server-edit-port` | [`xmcl-keystone-ui/src/views/AppJoinServerDialog.vue#L91`](../xmcl-keystone-ui/src/views/AppJoinServerDialog.vue#L91) |
 | `instance-server-edit-remove` | [`xmcl-keystone-ui/src/views/AppJoinServerDialog.vue#L124`](../xmcl-keystone-ui/src/views/AppJoinServerDialog.vue#L124) |
 | `instance-server-edit-save` | [`xmcl-keystone-ui/src/views/AppJoinServerDialog.vue#L143`](../xmcl-keystone-ui/src/views/AppJoinServerDialog.vue#L143) |
-| `instance-theme-card` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L403`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L403)<br>[`xmcl-keystone-ui/src/views/BaseSettingAppearance.vue#L3`](../xmcl-keystone-ui/src/views/BaseSettingAppearance.vue#L3) |
+| `instance-theme-card` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L363`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L363)<br>[`xmcl-keystone-ui/src/views/BaseSettingAppearance.vue#L3`](../xmcl-keystone-ui/src/views/BaseSettingAppearance.vue#L3) |
 | `java-import` | [`xmcl-keystone-ui/src/components/JavaActions.vue#L18`](../xmcl-keystone-ui/src/components/JavaActions.vue#L18) |
 | `java-installer-close` | [`xmcl-keystone-ui/src/views/SettingJavaInstaller.vue#L61`](../xmcl-keystone-ui/src/views/SettingJavaInstaller.vue#L61) |
 | `java-metadata-refresh` | [`xmcl-keystone-ui/src/views/SettingJavaInstaller.vue#L33`](../xmcl-keystone-ui/src/views/SettingJavaInstaller.vue#L33) |
@@ -185,8 +184,8 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `launch-button-play` | [`xmcl-keystone-ui/src/views/HomeLaunchButton.vue#L46`](../xmcl-keystone-ui/src/views/HomeLaunchButton.vue#L46) |
 | `launch-target-client` | [`xmcl-keystone-ui/src/views/BaseSettingServer.vue#L99`](../xmcl-keystone-ui/src/views/BaseSettingServer.vue#L99) |
 | `launch-target-server` | [`xmcl-keystone-ui/src/views/BaseSettingServerItem.vue#L41`](../xmcl-keystone-ui/src/views/BaseSettingServerItem.vue#L41) |
-| `launch-to-server` | [`xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L205`](../xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L205) |
-| `launch-to-world` | [`xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L252`](../xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L252) |
+| `launch-to-server` | [`xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L184`](../xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L184) |
+| `launch-to-world` | [`xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L231`](../xmcl-keystone-ui/src/views/HomeLaunchButtonMenuList.vue#L231) |
 | `local-collection-corrupted` | [`xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L45`](../xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L45) |
 | `local-collection-create-confirm` | [`xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L252`](../xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L252) |
 | `local-collection-create-row` | [`xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L234`](../xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L234) |
@@ -241,7 +240,7 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `modrinth-project-page` | [`xmcl-keystone-ui/src/views/BaseSettingModrinthProject.vue#L2`](../xmcl-keystone-ui/src/views/BaseSettingModrinthProject.vue#L2) |
 | `modrinth-project-page-confirm` | [`xmcl-keystone-ui/src/views/BaseSettingModrinthProject.vue#L137`](../xmcl-keystone-ui/src/views/BaseSettingModrinthProject.vue#L137) |
 | `modrinth-project-page-name` | [`xmcl-keystone-ui/src/views/BaseSettingModrinthProject.vue#L68`](../xmcl-keystone-ui/src/views/BaseSettingModrinthProject.vue#L68) |
-| `modrinth-project-page-save` | [`xmcl-keystone-ui/src/views/BaseSettingExtension.vue#L90`](../xmcl-keystone-ui/src/views/BaseSettingExtension.vue#L90) |
+| `modrinth-project-page-save` | [`xmcl-keystone-ui/src/views/BaseSettingExtension.vue#L67`](../xmcl-keystone-ui/src/views/BaseSettingExtension.vue#L67) |
 | `modrinth-project-unbind` | [`xmcl-keystone-ui/src/components/BaseSettingModrinthProjectCard.vue#L22`](../xmcl-keystone-ui/src/components/BaseSettingModrinthProjectCard.vue#L22)<br>[`xmcl-keystone-ui/src/components/BaseSettingModrinthProjectCard.vue#L31`](../xmcl-keystone-ui/src/components/BaseSettingModrinthProjectCard.vue#L31) |
 | `modrinth-version-changelog` | [`xmcl-keystone-ui/src/views/AppModrinthVersionPublishDialog.vue#L40`](../xmcl-keystone-ui/src/views/AppModrinthVersionPublishDialog.vue#L40) |
 | `modrinth-version-changelog-generate` | [`xmcl-keystone-ui/src/views/AppModrinthVersionPublishDialog.vue#L38`](../xmcl-keystone-ui/src/views/AppModrinthVersionPublishDialog.vue#L38) |
@@ -254,14 +253,15 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `multiplayer-group-id` | [`xmcl-keystone-ui/src/views/Multiplayer.vue#L87`](../xmcl-keystone-ui/src/views/Multiplayer.vue#L87)<br>[`xmcl-keystone-ui/src/views/MultiplayerDesktop.vue#L153`](../xmcl-keystone-ui/src/views/MultiplayerDesktop.vue#L153) |
 | `multiplayer-join` | [`xmcl-keystone-ui/src/views/Multiplayer.vue#L98`](../xmcl-keystone-ui/src/views/Multiplayer.vue#L98)<br>[`xmcl-keystone-ui/src/views/MultiplayerDesktop.vue#L163`](../xmcl-keystone-ui/src/views/MultiplayerDesktop.vue#L163) |
 | `multiplayer-page` | [`xmcl-keystone-ui/src/views/Multiplayer.vue#L3`](../xmcl-keystone-ui/src/views/Multiplayer.vue#L3)<br>[`xmcl-keystone-ui/src/views/MultiplayerDesktop.vue#L3`](../xmcl-keystone-ui/src/views/MultiplayerDesktop.vue#L3) |
-| `nav-accounts` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L26`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L26)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L151`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L151)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L30`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L30) |
+| `nav-accounts` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L26`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L26)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L163`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L163)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L30`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L30) |
 | `nav-add-instance` | [`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L73`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L73) |
-| `nav-agent` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L51`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L51)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L188`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L188)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L85`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L85) |
-| `nav-agent-confirmation` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L59`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L59)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L197`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L197)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L94`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L94) |
-| `nav-agent-running` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L68`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L68)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L206`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L206)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L103`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L103) |
-| `nav-multiplayer` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L216`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L216)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115) |
-| `nav-settings` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L109`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L109)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L128`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L128) |
-| `nav-store` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L40`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L40)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L167`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L167)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L46`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L46) |
+| `nav-agent` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L51`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L51)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L200`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L200)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L85`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L85) |
+| `nav-agent-confirmation` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L59`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L59)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L209`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L209)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L94`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L94) |
+| `nav-agent-running` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L68`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L68)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L218`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L218)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L103`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L103) |
+| `nav-connect-server` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115) |
+| `nav-multiplayer` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L108`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L108)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L125`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L125) |
+| `nav-settings` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L121`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L121)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L240`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L240)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L138`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L138) |
+| `nav-store` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L40`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L40)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L179`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L179)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L46`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L46) |
 | `p2p-login-close-button` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L30`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L30) |
 | `p2p-login-dialog` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L9`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L9) |
 | `p2p-login-provider-discord` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L131`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L131) |
@@ -269,13 +269,6 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `p2p-login-provider-microsoft` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L62`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L62) |
 | `p2p-login-provider-modrinth` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L85`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L85) |
 | `refresh-all-servers` | [`xmcl-keystone-ui/src/views/BaseSettingServer.vue#L54`](../xmcl-keystone-ui/src/views/BaseSettingServer.vue#L54) |
-| `remote-server-connection-advanced` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L35`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L35) |
-| `remote-server-deploy` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L195`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L195) |
-| `remote-server-deployment-advanced` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L150`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L150) |
-| `remote-server-deployment-preview` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L181`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L181) |
-| `remote-server-reconcile` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L9`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L9) |
-| `remote-server-save` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L116`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L116) |
-| `remote-server-test` | [`xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L126`](../xmcl-keystone-ui/src/views/BaseSettingServerRemote.vue#L126) |
 | `resource-pack-drag-handle` | [`xmcl-keystone-ui/src/views/ResourcePackItem.vue#L24`](../xmcl-keystone-ui/src/views/ResourcePackItem.vue#L24) |
 | `resource-pack-item` | [`xmcl-keystone-ui/src/views/ResourcePackItem.vue#L3`](../xmcl-keystone-ui/src/views/ResourcePackItem.vue#L3) |
 | `restore-backup-btn` | [`xmcl-keystone-ui/src/views/SettingBackup.vue#L43`](../xmcl-keystone-ui/src/views/SettingBackup.vue#L43) |
@@ -287,17 +280,11 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `save-world-map-legend` | [`xmcl-keystone-ui/src/components/SaveWorldMap.vue#L70`](../xmcl-keystone-ui/src/components/SaveWorldMap.vue#L70) |
 | `save-world-map-paste` | [`xmcl-keystone-ui/src/components/SaveWorldMap.vue#L116`](../xmcl-keystone-ui/src/components/SaveWorldMap.vue#L116) |
 | `save-world-map-place-bar` | [`xmcl-keystone-ui/src/components/SaveWorldMap.vue#L155`](../xmcl-keystone-ui/src/components/SaveWorldMap.vue#L155) |
-| `server-eula` | [`xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L22`](../xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L22) |
-| `server-mods` | [`xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L169`](../xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L169) |
-| `server-properties` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L360`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L360)<br>[`xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L52`](../xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L52) |
-| `server-service-manager` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L353`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L353)<br>[`xmcl-keystone-ui/src/views/BaseSettingServerService.vue#L5`](../xmcl-keystone-ui/src/views/BaseSettingServerService.vue#L5) |
-| `server-shared-settings` | [`xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L3`](../xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L3) |
-| `server-tab-launch` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L339`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L339)<br>[`xmcl-keystone-ui/src/views/BaseSettingExtension.vue#L67`](../xmcl-keystone-ui/src/views/BaseSettingExtension.vue#L67) |
-| `server-target-local` | [`xmcl-keystone-ui/src/views/BaseSettingServerManage.vue#L15`](../xmcl-keystone-ui/src/views/BaseSettingServerManage.vue#L15) |
-| `server-target-remote` | [`xmcl-keystone-ui/src/views/BaseSettingServerManage.vue#L18`](../xmcl-keystone-ui/src/views/BaseSettingServerManage.vue#L18) |
-| `server-target-selector` | [`xmcl-keystone-ui/src/views/BaseSetting.vue#L346`](../xmcl-keystone-ui/src/views/BaseSetting.vue#L346)<br>[`xmcl-keystone-ui/src/views/BaseSettingServerManage.vue#L5`](../xmcl-keystone-ui/src/views/BaseSettingServerManage.vue#L5) |
 | `server-upstream-update-row` | [`xmcl-keystone-ui/src/views/HomeFooterCard.vue#L92`](../xmcl-keystone-ui/src/views/HomeFooterCard.vue#L92) |
-| `server-worlds` | [`xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L107`](../xmcl-keystone-ui/src/views/BaseSettingServerRun.vue#L107) |
+| `servers-instance-select` | [`xmcl-keystone-ui/src/views/Servers.vue#L26`](../xmcl-keystone-ui/src/views/Servers.vue#L26) |
+| `servers-page` | [`xmcl-keystone-ui/src/views/Servers.vue#L3`](../xmcl-keystone-ui/src/views/Servers.vue#L3) |
+| `servers-quick-address` | [`xmcl-keystone-ui/src/views/Servers.vue#L44`](../xmcl-keystone-ui/src/views/Servers.vue#L44) |
+| `servers-quick-connect` | [`xmcl-keystone-ui/src/views/Servers.vue#L52`](../xmcl-keystone-ui/src/views/Servers.vue#L52) |
 | `settings-check-update` | [`xmcl-keystone-ui/src/views/SettingUpdate.vue#L28`](../xmcl-keystone-ui/src/views/SettingUpdate.vue#L28) |
 | `settings-page` | [`xmcl-keystone-ui/src/views/Setting.vue#L2`](../xmcl-keystone-ui/src/views/Setting.vue#L2) |
 | `settings-proxy-host` | [`xmcl-keystone-ui/src/views/SettingNetwork.vue#L37`](../xmcl-keystone-ui/src/views/SettingNetwork.vue#L37) |

@@ -10,7 +10,8 @@ export function shouldOverrideApiSet(s: Settings, gfw: boolean) {
   if (s.apiSetsPreference === '') {
     return gfw
   }
-  return true
+  // A named preference only forces mirror usage while that set exists.
+  return s.apiSets.some((apiSet) => apiSet.name === s.apiSetsPreference) || gfw
 }
 
 export function getApiSets(s: Settings) {

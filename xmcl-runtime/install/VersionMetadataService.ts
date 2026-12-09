@@ -14,7 +14,8 @@ import { z } from 'zod'
 import { Inject, LauncherAppKey } from '~/app'
 import { kGFW } from '~/infra'
 import { AbstractService, ExposeServiceKey, Singleton } from '~/service'
-import { kSettings, shouldOverrideApiSet } from '~/settings'
+import { getApiSets, kSettings, shouldOverrideApiSet } from '~/settings'
+import { getApiSetUrls } from '~/util/mirror'
 import { LauncherApp } from '../app/LauncherApp'
 import { fetchVersionMetadata, VersionMetadataSource } from './versionMetadataCache'
 
@@ -128,12 +129,12 @@ export class VersionMetadataService extends AbstractService implements IVersionM
    * picked "auto" and is detected outside the GFW — in which case no
    * version-list lookup may touch a mirror.
    */
-  async #useMirror(): Promise<boolean> {
+  async #getMirrorApiSets(): Promise<import('@xmcl/runtime-api').Settings['apiSets']> {
     const [settings, gfw] = await Promise.all([
       this.app.registry.get(kSettings),
       this.app.registry.get(kGFW),
     ])
-    return shouldOverrideApiSet(settings, gfw.inside)
+    return shouldOverrideApiSet(settings, gfw.inside) ? getApiSets(settings) : []
   }
 
   getLatestRelease = () => {
@@ -161,9 +162,12 @@ export class VersionMetadataService extends AbstractService implements IVersionM
         parse: (r) => r.json() as Promise<MinecraftVersions>,
       },
     ]
-    if (await this.#useMirror()) {
+    for (const url of getApiSetUrls(
+      'https://launchermeta.mojang.com/mc/game/version_manifest.json',
+      await this.#getMirrorApiSets(),
+    )) {
       sources.push({
-        url: 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json',
+        url,
         parse: (r) => r.json() as Promise<MinecraftVersions>,
       })
     }
@@ -210,9 +214,9 @@ export class VersionMetadataService extends AbstractService implements IVersionM
         },
       },
     ]
-    if (await this.#useMirror()) {
+    for (const apiSet of await this.#getMirrorApiSets()) {
       sources.push({
-        url: `https://bmclapi2.bangbang93.com/forge/minecraft/${minecraft}`,
+        url: `${apiSet.url.replace(/\/+$/, '')}/forge/minecraft/${minecraft}`,
         parse: async (r) => {
           const list = await r.json() as Array<{ mcversion?: string; version?: string; modified?: string }>
           return list
@@ -250,9 +254,9 @@ export class VersionMetadataService extends AbstractService implements IVersionM
         },
       },
     ]
-    if (await this.#useMirror()) {
+    for (const apiSet of await this.#getMirrorApiSets()) {
       sources.push({
-        url: `https://bmclapi2.bangbang93.com/neoforge/list/${minecraft}`,
+        url: `${apiSet.url.replace(/\/+$/, '')}/neoforge/list/${minecraft}`,
         parse: async (r) => {
           const list = await r.json() as Array<{ version: string }>
           return list.map(v => v.version)
@@ -272,16 +276,16 @@ export class VersionMetadataService extends AbstractService implements IVersionM
 
   @Singleton((force) => `fabric-${!!force}`)
   async getFabricVersions(force?: boolean): Promise<FabricVersionsResult> {
-    const useMirror = await this.#useMirror()
+    const mirrorSets = await this.#getMirrorApiSets()
     return this.#getLoaderVersions({
       name: 'fabric',
       loader: [
         'https://meta.fabricmc.net/v2/versions/loader',
-        ...(useMirror ? ['https://bmclapi2.bangbang93.com/fabric-meta/v2/versions/loader'] : []),
+        ...getApiSetUrls('https://meta.fabricmc.net/v2/versions/loader', mirrorSets),
       ],
       game: [
         'https://meta.fabricmc.net/v2/versions/game',
-        ...(useMirror ? ['https://bmclapi2.bangbang93.com/fabric-meta/v2/versions/game'] : []),
+        ...getApiSetUrls('https://meta.fabricmc.net/v2/versions/game', mirrorSets),
       ],
       force,
       event: 'fabricVersions',
@@ -290,16 +294,16 @@ export class VersionMetadataService extends AbstractService implements IVersionM
 
   @Singleton((force) => `quilt-${!!force}`)
   async getQuiltVersions(force?: boolean): Promise<FabricVersionsResult> {
-    const useMirror = await this.#useMirror()
+    const mirrorSets = await this.#getMirrorApiSets()
     return this.#getLoaderVersions({
       name: 'quilt',
       loader: [
         'https://meta.quiltmc.org/v3/versions/loader',
-        ...(useMirror ? ['https://bmclapi2.bangbang93.com/quilt-meta/v3/versions/loader'] : []),
+        ...getApiSetUrls('https://meta.quiltmc.org/v3/versions/loader', mirrorSets),
       ],
       game: [
         'https://meta.quiltmc.org/v3/versions/game',
-        ...(useMirror ? ['https://bmclapi2.bangbang93.com/quilt-meta/v3/versions/game'] : []),
+        ...getApiSetUrls('https://meta.quiltmc.org/v3/versions/game', mirrorSets),
       ],
       force,
       event: 'quiltVersions',
@@ -366,15 +370,11 @@ export class VersionMetadataService extends AbstractService implements IVersionM
     // "never touch a mirror" contract by not querying bmcl, but we still
     // serve any previously-cached version list from disk so the UI isn't
     // left permanently empty.
-    const useMirror = await this.#useMirror()
-    const sources: VersionMetadataSource<OptifineVersion[]>[] = useMirror
-      ? [
-        {
-          url: 'https://bmclapi2.bangbang93.com/optifine/versionList',
-          parse: (r) => r.json() as Promise<OptifineVersion[]>,
-        },
-      ]
-      : []
+    const mirrorSets = await this.#getMirrorApiSets()
+    const sources: VersionMetadataSource<OptifineVersion[]>[] = mirrorSets.map((apiSet) => ({
+      url: `${apiSet.url.replace(/\/+$/, '')}/optifine/versionList`,
+      parse: (r) => r.json() as Promise<OptifineVersion[]>,
+    }))
     try {
       return await fetchVersionMetadata({
         app: this.app,
@@ -384,7 +384,7 @@ export class VersionMetadataService extends AbstractService implements IVersionM
         logger: this.logger,
         // Without a permitted source there is nothing to refresh against;
         // fall back to the stale-while-revalidate cache read.
-        force: force && useMirror,
+        force: force && mirrorSets.length > 0,
         onFresh: (versions) => this.emit('optifineVersions', versions),
       })
     } catch {

@@ -1842,8 +1842,6 @@ search:
   noResults: Tidak menemukan hasil
   pageSize: Hasil per halaman
 server:
-  launch: Luncurkan server
-  stop: Hentikan server
   acceptingMinecraftVersion: Menerima Versi Minecraft
   addServer: Tambah Server
   address: Alamat Server
@@ -1856,14 +1854,6 @@ server:
   emptyHint: Belum ada server di servers.dat instansi ini. Tambahkan untuk memulai.
   entryCount: '{count} server'
   expectedVersions: Versi yang Didukung
-  export: Ekspor Server
-  exportNoFilesHint: Tidak menemukan berkas server. Anda dapat menjalankan server secara lokal sekali untuk menghasilkan beberapa berkas.
-  exportOption: Opsi Ekspor Server
-  exportSSHAuthenticationFailed: Semua metode autentikasi gagal. Silakan periksa nama pengguna/kata sandi atau kunci privat.
-  exportSSHOptions: Opsi SSH
-  exportSSHPrivateKeyPath: Jalur Kunci Privat SSH
-  exportSSHRemotePath: Jalur Server Jarak Jauh
-  exportToFolder: Ekspor Ke Folder
   filterVersion: Filter versi Minecraft yang direspons server
   host: Host
   hostHint: Host (dengan port) dari server
@@ -1872,11 +1862,7 @@ server:
   launchClient: Luncurkan klien sebagai gantinya
   launchPinned: Disematkan
   launchTargetHint: Instansi ini langsung terhubung ke server yang disematkan. Kembali ke klien?
-  maxPlayers: Pemain Maks
-  motd: MOTD Server
   nameHint: Nama yang ditampilkan di daftar multipemain
-  nogui: Tanpa GUI Server
-  onlineMode: Mode Online
   pin: Sematkan server
   pinAfterSave: Sematkan sebagai target peluncuran default setelah disimpan
   ping: Ping
@@ -1884,101 +1870,8 @@ server:
   pinnedHeader: 'Disematkan: {name}'
   players: Pemain
   port: Port
-  clearLog: Bersihkan log
-  log: Log server
-  logWaiting: Keluaran server akan muncul di sini setelah peluncuran.
-  remoteActionSuccess: Done.
-  remoteAdmin: Admin Server Jarak Jauh
-  remoteAuthMethod: Autentikasi
-  remoteAuthPassword: Kata Sandi
-  remoteAuthPrivateKey: Kunci privat
-  remoteBuildOfflinePackage: Buat paket luring
-  remoteConnected: Terhubung
-  remoteConnection: Koneksi
-  remoteDeployment: Penyebaran
-  remoteDeploy: Sebarkan
-  remoteDisk: Disk
-  remoteConfigFiles: File konfigurasi
-  remoteExtraFiles: File tambahan
-  remoteForgetCredentials: Lupakan kredensial tersimpan
-  remoteInstallService: Pasang layanan
-  remoteLoad: Beban rata-rata
-  remoteLog: Log jarak jauh
-  remoteMemory: Memori
-  remoteMods: Mod
-  remoteNoWorldSelected: Tidak ada dunia instansi yang dipilih
-  remoteJavaRequired: Java tidak tersedia di host Linux jarak jauh.
-  remoteLinuxRequired: Hanya target Linux SSH yang didukung.
-  remoteNotConfiguredHint: Isi detail koneksi di atas dan simpan untuk mengaktifkan status, kontrol layanan, dan log.
-  remotePathNotWritable: Direktori server jarak jauh tidak dapat ditulisi.
-  remotePathWritable: Direktori dapat ditulisi
-  remotePolicyInitialize: Inisialisasi sekali
-  remotePolicyMirror: Cermin (Mirror)
-  remotePolicyOverlay: Lapisan (Overlay)
-  remotePolicyPreserve: Pertahankan
-  remotePreview: Pratinjau perubahan
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Ingat kredensial (Gantungan kunci OS)
-  remoteReconcileReady: Target cocok dengan instansi ini dan konsol terhubung.
-  remoteRestartService: Mulai ulang
-  remoteSavedCredentialsHint: Menggunakan kredensial tersimpan — biarkan kosong untuk mempertahankan atau ketik untuk mengganti.
-  remoteService: Layanan systemd
-  remoteServiceActive: Berjalan
-  remoteServerInstalled: File server terpasang
-  remoteServiceName: Nama layanan
-  remoteServiceNameHint: Nama unit systemd --user, mis. mc-server
-  remoteSelectedFiles: '{count} file server dipilih'
-  remoteSelectFiles: Pilih file
-  remoteStartCommand: Perintah mulai
-  remoteStartCommandHint: mis. java -jar server.jar nogui
-  remoteStartService: Mulai
-  remoteStatus: Status
-  remoteSystemdRequired: Layanan pengguna systemd tidak tersedia di host Linux jarak jauh.
-  remoteTargetName: Nama target
-  remoteStopService: Hentikan
-  remoteStopWatchLog: Berhenti memantau
-  remoteTestConnection: Uji koneksi
-  remoteTestConnectionSuccess: Koneksi berhasil.
-  remoteUninstallConfirmMessage: Ini akan menonaktifkan dan menghapus unit systemd pada host jarak jauh. File server tidak disentuh.
-  remoteUninstallService: Copot pemasangan layanan
-  remoteRunInstall: Pasang atau perbaiki
-  remoteWatchLog: Pantau log langsung
-  remoteWorldAlways: Ganti pada setiap sinkronisasi
-  remoteWorldDeployment: Penerapan dunia instansi
-  remoteWorldDeploymentHint: Sinkronisasi rutin tidak pernah mengunggah dunia kecuali diizinkan secara eksplisit.
-  remoteWorldFirstInstall: Inisialisasi hanya jika target belum memiliki dunia
-  remoteWorldNever: Jangan pernah mengunggah dunia
-  remoteWorldPresent: Dunia target
-  remoteWorld: Dunia
-  remoteWorldWillDeploy: Dunia yang dipilih akan diunggah oleh rekonsiliasi ini.
   serverName: Nama server
-  serviceInstall: Instal layanan
-  serviceManagedLaunch: Gunakan layanan OS untuk tindakan peluncuran dan penghentian
-  serviceManager: Layanan sistem
-  serviceName: Nama layanan
-  serviceNameHint: Pengidentifikasi dengan huruf, angka, titik, atau tanda hubung
-  serviceNotInstalled: Belum diinstal
-  serviceStartCommand: Perintah mulai
-  serviceSystemd: systemd --user
-  serviceWindows: Layanan Windows
-  serviceWindowsCommandHint: Perintah Java dibuat dari instans ini.
   serversListTitle: Daftar Server
-  target: Target server
-  targetLocal: localhost
-  targetLocalHint: Instal dan jalankan server di komputer ini.
-  targetRemote: Target SSH
-  targetRemoteHint: Hubungkan, instal, luncurkan, dan pantau server via SSH.
   unbindUpstream: Lepaskan tautan
   unknown: Server Tidak Dikenal
   unknownDescription: Server Tidak Dikenal. Silakan Segarkan
@@ -1991,7 +1884,6 @@ server:
   useAsUpstreamHint: Instansi akan mengikuti versi Minecraft yang dilaporkan server.
   version: Server Memerlukan Versi
   versionHint: Versi Minecraft Untuk Di-ping
-  worldPreserve: Pertahankan dunia target
 serverStatus:
   nohost: §4Tidak dapat menemukan host!
   ping: Ping...
@@ -2424,14 +2316,6 @@ tutorial:
     modpackMetaTitle: Detail Modpack
     modpackOptionsDescription: Pilih folder tujuan dan format ekspor (seperti Modrinth atau CurseForge).
     modpackOptionsTitle: Opsi Ekspor
-    serverLaunchDescription: Luncurkan atau hentikan server khusus instansi ini langsung dari bilah atas.
-    serverLaunchTitle: Luncurkan / Hentikan Server
-    serverPropertiesDescription: Atur port, tingkat kesulitan, MOTD, batas pemain, dan aturan permainan.
-    serverPropertiesTitle: Konfigurasi Server
-    serverServiceDescription: Kelola server sebagai layanan latar belakang sistem operasi untuk waktu aktif terus-menerus.
-    serverServiceTitle: Layanan Sistem
-    serverTargetDescription: Pilih antara menjalankan server secara lokal di komputer atau mengelola server Linux jarak jauh via SSH.
-    serverTargetTitle: Target Server
     versionDescription: Pilih versi Minecraft dan pemuat Forge, Fabric, Quilt, atau NeoForge.
     versionTitle: Versi Minecraft & Pemuat
   instanceAddDescription: Klik tombol ini untuk mengimpor instansi Minecraft yang ada atau membuat yang baru dari awal atau modpack.

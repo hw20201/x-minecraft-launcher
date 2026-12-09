@@ -31,7 +31,6 @@ export const pluginPowerMonitor: LauncherAppPlugin = async (app) => {
     servi.registerMiddleware({
       name: 'gpu-optimization',
       async onBeforeLaunch(input, payload) {
-        if (payload.side === 'server') return
         const javaPath = payload.options.javaPath
         const settings = await app.registry.get(kSettings)
         if (settings.enableDedicatedGPUOptimization) {

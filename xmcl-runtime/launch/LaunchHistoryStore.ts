@@ -48,9 +48,7 @@ export class LaunchHistoryStore {
   }
 
   private liveGameLogPath(instancePath: string, record: LaunchHistoryRecord) {
-    return record.side === 'server'
-      ? join(instancePath, 'server', 'logs', 'latest.log')
-      : join(instancePath, 'logs', 'latest.log')
+    return join(instancePath, 'logs', 'latest.log')
   }
 
   private launchesOverlap(record: LaunchHistoryRecord, other: LaunchHistoryRecord) {

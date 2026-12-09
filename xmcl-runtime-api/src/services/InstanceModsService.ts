@@ -19,12 +19,6 @@ export interface InstanceModsService extends InstanceResourcesService {
    */
   disable(options: UpdateInstanceResourcesOptions): Promise<void>
   /**
-   * Install mods to the server instance.
-   */
-  installToServerInstance(options: UpdateInstanceResourcesOptions): Promise<void>
-
-  getServerInstanceMods(path: string): Promise<Array<{ fileName: string; ino: number }>>
-  /**
    * Search the installed mods cache.
    */
   searchInstalled(keyword: string): Promise<Resource[]>

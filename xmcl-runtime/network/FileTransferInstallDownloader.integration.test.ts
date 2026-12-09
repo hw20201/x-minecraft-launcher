@@ -61,6 +61,9 @@ describe('FileTransferInstallDownloader integration', () => {
     const controller: DownloadController = {
       rangeSplitThreshold: 1024,
       rangeConcurrency: 2,
+      // Mirrors the real BmclDownloadController after the configured api-set
+      // hosts were injected: only the mirror origin is re-assignable.
+      isReassignable: (origin) => origin === 'http://bmclapi2.bangbang93.com',
     }
     const downloader = createFileTransferInstallDownloader({
       dispatcher,

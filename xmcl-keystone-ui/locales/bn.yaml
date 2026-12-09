@@ -1842,8 +1842,6 @@ search:
   noResults: কোনো ফলাফল পাওয়া যায়নি
   pageSize: প্রতি পৃষ্ঠায় ফলাফলের সংখ্যা
 server:
-  launch: সার্ভার চালু করুন
-  stop: সার্ভার বন্ধ করুন
   acceptingMinecraftVersion: মাইনক্রাফট সংস্করণ গ্রহণ করা হচ্ছে
   addServer: সার্ভার যোগ করুন
   address: সার্ভারের ঠিকানা
@@ -1856,14 +1854,6 @@ server:
   emptyHint: এই ইনস্ট্যান্সের servers.dat এ কোনো সার্ভার নেই। শুরু করতে একটি যোগ করুন।
   entryCount: '{count}টি সার্ভার'
   expectedVersions: সমর্থিত সংস্করণসমূহ
-  export: সার্ভার এক্সপোর্ট করুন
-  exportNoFilesHint: কোনো সার্ভার ফাইল পাওয়া যায়নি। কিছু ফাইল তৈরি করতে আপনি লোকালভাবে সার্ভারটি একবার চালাতে পারেন।
-  exportOption: সার্ভার এক্সপোর্ট অপশন
-  exportSSHAuthenticationFailed: সমস্ত প্রমাণীকরণ পদ্ধতি ব্যর্থ হয়েছে। অনুগ্রহ করে ব্যবহারকারীর নাম/পাসওয়ার্ড বা প্রাইভেট কী পরীক্ষা করুন।
-  exportSSHOptions: SSH অপশনসমূহ
-  exportSSHPrivateKeyPath: SSH প্রাইভেট কী পাথ
-  exportSSHRemotePath: রিমোট সার্ভার পাথ
-  exportToFolder: ফোল্ডারে এক্সপোর্ট করুন
   filterVersion: সার্ভারের প্রতিক্রিয়া জানানো মাইনক্রাফট সংস্করণ ফিল্টার করুন
   host: হোস্ট
   hostHint: সার্ভারের হোস্ট (পোর্ট সহ)
@@ -1872,11 +1862,7 @@ server:
   launchClient: পরিবর্তে ক্লায়েন্ট চালু করুন
   launchPinned: পিন করা
   launchTargetHint: এই ইনস্ট্যান্সটি সরাসরি পিন করা সার্ভারে চালু হয়। ক্লায়েন্টে ফিরে যাবেন?
-  maxPlayers: সর্বোচ্চ খেলোয়াড়
-  motd: সার্ভারের MOTD
   nameHint: মাল্টিপ্লেয়ার তালিকায় প্রদর্শিত নাম
-  nogui: কোনো সার্ভার GUI নেই
-  onlineMode: অনলাইন মোড
   pin: সার্ভার পিন করুন
   pinAfterSave: সংরক্ষণের পর ডিফল্ট লঞ্চ টার্গেট হিসেবে পিন করুন
   ping: পিং
@@ -1884,101 +1870,8 @@ server:
   pinnedHeader: 'পিন করা: {name}'
   players: খেলোয়াড়বৃন্দ
   port: পোর্ট
-  clearLog: লগ সাফ করুন
-  log: সার্ভার লগ
-  logWaiting: সার্ভার আউটপুটের জন্য অপেক্ষা করা হচ্ছে...
-  remoteActionSuccess: Done.
-  remoteAdmin: রিমোট সার্ভার অ্যাডমিন
-  remoteAuthMethod: প্রমাণীকরণ
-  remoteAuthPassword: পাসওয়ার্ড
-  remoteAuthPrivateKey: প্রাইভেট কী
-  remoteBuildOfflinePackage: অফলাইন প্যাকেজ তৈরি করুন
-  remoteConnected: সংযুক্ত
-  remoteConnection: সংযোগ
-  remoteDeployment: স্থাপনা
-  remoteDeploy: স্থাপন করুন
-  remoteDisk: Disk
-  remoteConfigFiles: কনফিগারেশন ফাইল
-  remoteExtraFiles: অতিরিক্ত ফাইল
-  remoteForgetCredentials: সংরক্ষিত তথ্য ভুলে যান
-  remoteInstallService: সার্ভিস ইনস্টল করুন
-  remoteLoad: লোড
-  remoteLog: রিমোট সার্ভার লগ
-  remoteMemory: মেমরি
-  remoteMods: Mods
-  remoteNoWorldSelected: কোনো বিশ্ব নির্বাচিত হয়নি
-  remoteJavaRequired: রিমোট লিনাক্স হোস্টে জাভা পাওয়া যায়নি।
-  remoteLinuxRequired: শুধুমাত্র SSH এর মাধ্যমে লিনাক্স সমর্থিত।
-  remoteNotConfiguredHint: স্ট্যাটাস, সার্ভিস এবং লগ সক্রিয় করতে উপরের সংযোগ বিবরণ পূরণ করুন।
-  remotePathNotWritable: রিমোট সার্ভার ডিরেক্টরিতে লেখার অনুমতি নেই।
-  remotePathWritable: ডিরেক্টরিটি লেখার যোগ্য
-  remotePolicyInitialize: একবার আরম্ভ করুন
-  remotePolicyMirror: মিরর
-  remotePolicyOverlay: ওভারলে
-  remotePolicyPreserve: সংরক্ষণ করুন
-  remotePreview: পরিবর্তনগুলোর পূর্বরূপ
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: তথ্য মনে রাখুন (OS কীচেন)
-  remoteReconcileReady: টার্গেট এই ইনস্ট্যান্সের সাথে মেলে এবং কনসোল সংযুক্ত।
-  remoteRestartService: সার্ভিস পুনরায় চালু করুন
-  remoteSavedCredentialsHint: সংরক্ষিত তথ্য ব্যবহার হচ্ছে — অপরিবর্তিত রাখতে ফাঁকা রাখুন।
-  remoteService: systemd সার্ভিস
-  remoteServiceActive: চলমান
-  remoteServerInstalled: সার্ভার ফাইল ইনস্টল করা হয়েছে
-  remoteServiceName: সার্ভিসের নাম
-  remoteServiceNameHint: systemd --user ইউনিট নাম, যেমন mc-server
-  remoteSelectedFiles: '{count}টি সার্ভার ফাইল নির্বাচিত'
-  remoteSelectFiles: ফাইল নির্বাচন করুন
-  remoteStartCommand: স্টার্ট কমান্ড
-  remoteStartCommandHint: যেমন java -jar server.jar nogui
-  remoteStartService: Start
-  remoteStatus: স্ট্যাটাস
-  remoteSystemdRequired: রিমোট হোস্টে systemd সার্ভিস উপলব্ধ নেই।
-  remoteTargetName: টার্গেট নাম
-  remoteStopService: Stop
-  remoteStopWatchLog: পর্যবেক্ষণ বন্ধ করুন
-  remoteTestConnection: সংযোগ পরীক্ষা করুন
-  remoteTestConnectionSuccess: সংযোগ সফল হয়েছে।
-  remoteUninstallConfirmMessage: এটি রিমোট হোস্টে systemd ইউনিটটি মুছে ফেলবে। সার্ভার ফাইল অপরিবর্তিত থাকবে।
-  remoteUninstallService: সার্ভিস আনইনস্টল করুন
-  remoteRunInstall: ইনস্টল বা মেরামত
-  remoteWatchLog: সরাসরি লগ দেখুন
-  remoteWorldAlways: প্রতিবার প্রতিস্থাপন করুন
-  remoteWorldDeployment: বিশ্ব স্থাপনা
-  remoteWorldDeploymentHint: অনুমতি না থাকলে রুটিন সিঙ্ক কখনো বিশ্ব আপলোড করবে না।
-  remoteWorldFirstInstall: টার্গেটে বিশ্ব না থাকলেই কেবল আরম্ভ করুন
-  remoteWorldNever: কখনো বিশ্ব আপলোড করবেন না
-  remoteWorldPresent: টার্গেট বিশ্ব
-  remoteWorld: World
-  remoteWorldWillDeploy: নির্বাচিত বিশ্বটি এই সিঙ্কে আপলোড করা হবে।
   serverName: সার্ভারের নাম
-  serviceInstall: সার্ভিস ইনস্টল
-  serviceManagedLaunch: সার্ভিস পরিচালিত লঞ্চ
-  serviceManager: সার্ভিস ম্যানেজার
-  serviceName: সার্ভিসের নাম
-  serviceNameHint: সিস্টেম সার্ভিসের নাম
-  serviceNotInstalled: সার্ভিস ইনস্টল করা নেই
-  serviceStartCommand: সার্ভিস স্টার্ট কমান্ড
-  serviceSystemd: systemd --user
-  serviceWindows: Windows সার্ভিস
-  serviceWindowsCommandHint: Windows সার্ভিস কমান্ড
   serversListTitle: সার্ভার তালিকা
-  target: টার্গেট
-  targetLocal: localhost
-  targetLocalHint: এই কম্পিউটারে স্থানীয়ভাবে চালান
-  targetRemote: রিমোট সার্ভার (SSH)
-  targetRemoteHint: SSH দিয়ে রিমোট লিনাক্স সার্ভার পরিচালনা করুন
   unbindUpstream: আনবাইন্ড
   unknown: অজানা সার্ভার
   unknownDescription: অজানা সার্ভার। অনুগ্রহ করে রিফ্রেশ করুন
@@ -1991,7 +1884,6 @@ server:
   useAsUpstreamHint: ইনস্ট্যান্সটি সার্ভারের জানানো Minecraft সংস্করণ অনুসরণ করবে।
   version: সার্ভারের জন্য প্রয়োজনীয় সংস্করণ
   versionHint: পিং করার জন্য মাইনক্রাফট সংস্করণ
-  worldPreserve: টার্গেট বিশ্ব সংরক্ষণ করুন
 serverStatus:
   nohost: §4হোস্ট খুঁজে পাওয়া যাচ্ছে না!
   ping: পিং করা হচ্ছে...
@@ -2424,14 +2316,6 @@ tutorial:
     modpackMetaTitle: মডপ্যাকের বিবরণ
     modpackOptionsDescription: টার্গেট ফোল্ডার এবং ফরম্যাট (যেমন Modrinth বা CurseForge) চয়ন করুন।
     modpackOptionsTitle: রপ্তানি বিকল্প
-    serverLaunchDescription: সরাসরি হেডার থেকে এই ইনস্ট্যান্সের ডেডিকেটেড সার্ভার চালু বা বন্ধ করুন।
-    serverLaunchTitle: সার্ভার চালু / বন্ধ
-    serverPropertiesDescription: পোর্ট, অসুবিধা, MOTD, প্লেয়ার সীমা এবং গেমের নিয়মাবলী কনফিগার করুন।
-    serverPropertiesTitle: সার্ভার কনফিগারেশন
-    serverServiceDescription: সার্ভারকে ব্যাকগ্রাউন্ড ওএস সার্ভিস হিসেবে পরিচালনা করুন নিরবচ্ছিন্নভাবে চলার জন্য।
-    serverServiceTitle: সিস্টেম সার্ভিস
-    serverTargetDescription: লোকাল পিসিতে চালানো বা SSH এর মাধ্যমে রিমোট লিনাক্স সার্ভার পরিচালনার মধ্যে বেছে নিন।
-    serverTargetTitle: সার্ভার টার্গেট
     versionDescription: Minecraft সংস্করণ এবং Forge, Fabric, Quilt বা NeoForge লোডার নির্বাচন করুন।
     versionTitle: Minecraft এবং লোডার সংস্করণ
   instanceAddDescription: বিদ্যমান মাইনক্রাফ্ট ইন্সট্যান্স ইমপোর্ট করতে বা স্ক্র্যাচ অথবা মডপ্যাক থেকে নতুন একটি তৈরি করতে এই বোতামটিতে ক্লিক করুন।

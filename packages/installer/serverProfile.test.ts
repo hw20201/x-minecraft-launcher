@@ -154,6 +154,9 @@ test.each(['forge', 'neoforge'])('%s args mode preserves server classpath and re
   const options = await modernInstaller(mc, p, { [`data/${argsName}`]: args }, versionJson(id, [
     { name: launcher, url: 'https://fixture.invalid/fml/' },
     { name: 'net.minecraft:client:1.20.1' },
+    // Declared with the maven extension suffix: the args file only references
+    // the bare coordinate, so the lookup must normalize it.
+    { name: `${module}@jar`, url: 'https://fixture.invalid/module/' },
   ]))
   const runJava = vi.fn(async () => {
     // Bundler outputs exist only AFTER Java execution; they are absent from
@@ -175,6 +178,9 @@ test.each(['forge', 'neoforge'])('%s args mode preserves server classpath and re
   const downloaded = download.mock.calls.flatMap(([files]) => files)
   expect(downloaded.find((f) => f.path === libraryPath(mc, launcher))?.urls).toContain(
     'https://fixture.invalid/fml/' + LibraryInfo.resolve(launcher).path,
+  )
+  expect(downloaded.find((f) => f.path === libraryPath(mc, module))?.urls).toContain(
+    'https://fixture.invalid/module/' + LibraryInfo.resolve(module).path,
   )
   expect(downloaded.map((f) => f.path)).not.toContain(libraryPath(mc, 'net.minecraft:client:1.20.1'))
   expect(downloaded.some((f) => /-(extra|srg)\.jar$/.test(f.path))).toBe(false)

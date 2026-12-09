@@ -39,7 +39,6 @@ import { kModDependenciesCheck, useModDependenciesCheck } from '@/composables/mo
 import { kModLibCleaner, useModLibCleaner } from '@/composables/modLibCleaner'
 import { kModUpgrade, useModUpgrade } from '@/composables/modUpgrade'
 import { kModpackExport, useModpackExport } from '@/composables/modpack'
-import { kInstanceServerLaunch, useInstanceServerLaunch } from '@/composables/instanceServerLaunch'
 import { kModrinthTags, useModrinthTags } from '@/composables/modrinth'
 import {
   kModrinthAuthenticatedAPI,
@@ -118,7 +117,6 @@ export default defineComponent({
     const instanceVersion = useInstanceVersion(
       instance.instance,
       localVersions.versions,
-      localVersions.servers,
     )
     const instanceJava = useInstanceJava(
       instance.instance,
@@ -151,7 +149,6 @@ export default defineComponent({
     const instanceLaunch = useInstanceLaunch(
       instance.instance,
       instanceVersion.versionId,
-      instanceVersion.serverVersionId,
       instanceJava.java,
       user.userProfile,
       settings,
@@ -299,7 +296,6 @@ export default defineComponent({
     provide(kModrinthTags, useModrinthTags())
     provide(kCurseforgeCategories, useCurseforgeCategories())
     provide(kModpackExport, useModpackExport())
-    provide(kInstanceServerLaunch, useInstanceServerLaunch())
     provide(kNetworkStatus, useNetworkStatus())
 
     return () => ctx.slots.default?.()

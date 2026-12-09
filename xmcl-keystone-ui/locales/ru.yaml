@@ -1323,28 +1323,11 @@ server:
   acceptingMinecraftVersion: Принятие версии Minecraft
   creationHint: Пожалуйста, заполните адрес сервера и протестируйте сервер
   expectedVersions: Поддерживаемые версии
-  export: Экспортный сервер
-  exportNoFilesHint: >-
-    Файлы сервера не найдены.
-
-    Вы можете запустить сервер на локале один раз, чтобы генерировать некоторые файлы.
-  exportOption: Параметры экспорта сервера
-  exportSSHAuthenticationFailed: |-
-    Все методы аутентификации не удались.
-    Пожалуйста, проверьте имя пользователя/пароль или закрытый ключ.
-  exportSSHOptions: SSH параметры
-  exportSSHPrivateKeyPath: SSH Private Key Path
-  exportSSHRemotePath: Удаленный путь сервера
-  exportToFolder: Экспорт в папку
   filterVersion: Фильтр сервер ответил Minecraft версия
   host: Хост
   hostHint: Хост (с портом) сервера
   hostRequired: Пожалуйста, введите IP -адрес сервера
   ipAddress: IP-адрес
-  maxPlayers: Максимум игроковr
-  motd: Сервер MOTD
-  nogui: Нет графического интерфейса сервера
-  onlineMode: Онлайн режим
   ping: Пинг
   pings: Пинг
   players: Игроки

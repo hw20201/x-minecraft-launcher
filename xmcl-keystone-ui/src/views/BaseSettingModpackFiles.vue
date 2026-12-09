@@ -117,10 +117,6 @@
   <SettingCard id="modpack-files-card" class="base-setting-card--wide" :title="t('modpack.includes', 1)" icon="folder_zip">
     <template #header-action>
       <div class="flex items-center gap-2 min-w-0">
-        <v-tabs v-model="fileSide" density="compact" color="primary" class="modpack-file-tabs">
-          <v-tab value="client" size="small"><v-icon start size="small">desktop_windows</v-icon>{{ t('shared.client') }}</v-tab>
-          <v-tab value="server" size="small" :disabled="!hasServerFiles"><v-icon start size="small">dns</v-icon>{{ t('shared.server') }}</v-tab>
-        </v-tabs>
         <v-text-field
           v-model="filterText"
           :label="t('shared.filter')"
@@ -146,7 +142,7 @@
           variant="text"
           :icon="allSelected ? 'check_box' : 'check_box_outline_blank'"
           size="small"
-          :disabled="(fileSide === 'client' ? refreshing : serverRefreshing) || !activeFiles.length"
+          :disabled="refreshing || !activeFiles.length"
           @click="toggleSelectAll"
         />
         <v-btn
@@ -154,7 +150,7 @@
           variant="text"
           icon="restore"
           size="small"
-          :disabled="(fileSide === 'client' ? refreshing : serverRefreshing) || !activeFiles.length"
+          :disabled="refreshing || !activeFiles.length"
           @click="selectDefaultFiles"
         />
         <v-btn
@@ -169,13 +165,13 @@
     <div ref="scrollElement" class="visible-scroll modpack-files">
       <InstanceManifestFileTree
         v-model="activeSelection"
-        :loading="refreshing || serverRefreshing"
+        :loading="refreshing"
         selectable
         :open-all="openAll"
         :scroll-element="scrollElement"
       >
         <template #default="{ item }">
-          <div v-if="fileSide === 'client' && (item.curseforge || item.modrinth)" class="inline-flex gap-2" @click.stop>
+          <div v-if="item.curseforge || item.modrinth" class="inline-flex gap-2" @click.stop>
             <div class="v-btn-toggle v-btn-toggle--density-compact">
               <v-btn
                 v-shared-tooltip="() => getEnvText(item, 'client')"
@@ -219,20 +215,6 @@
           </div>
         </template>
       </InstanceManifestFileTree>
-    </div>
-    <div v-if="fileSide === 'server'" class="flex items-center gap-3 px-2 pb-2">
-      <span v-if="!hasServerFiles" class="text-sm text-medium-emphasis">{{ t('server.exportNoFilesHint') }}</span>
-      <v-spacer />
-      <v-btn
-        color="primary"
-        variant="tonal"
-        prepend-icon="folder"
-        :disabled="!serverCache.selected.length"
-        :loading="exportingServerFolder"
-        @click="exportServerToFolder"
-      >
-        {{ t('server.exportToFolder') }}
-      </v-btn>
     </div>
   </SettingCard>
 
@@ -359,10 +341,7 @@ import {
 } from '@/composables/instanceFileNodeData'
 import { useInstanceModpackMetadata } from '@/composables/instanceModpackMetadata'
 import { kInstanceVersion } from '@/composables/instanceVersion'
-import { kInstanceLaunch } from '@/composables/instanceLaunch'
 import { kModpackExport } from '@/composables/modpack'
-import { useInstanceVersionServerInstall } from '@/composables/instanceVersionServerInstall'
-import { kUserContext } from '@/composables/user'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
 import { getModrinthModLoaders } from '@/util/modrinth'
@@ -374,7 +353,6 @@ import type { Project } from '@xmcl/modrinth'
 import {
   ExportFileDirective,
   BaseServiceKey,
-  InstanceIOServiceKey,
   InstanceManifestServiceKey,
   InstanceModsServiceKey,
   InstanceResourcePacksServiceKey,
@@ -389,7 +367,7 @@ import { kModrinthAuthenticatedAPI } from '@/composables/modrinthAuthenticatedAP
 
 const { t } = useI18n()
 const { notify } = useNotifier()
-const { getInstanceManifest, getInstanceServerManifest } = useService(InstanceManifestServiceKey)
+const { getInstanceManifest } = useService(InstanceManifestServiceKey)
 const { getInstanceModpackMetadata } = useService(InstanceServiceKey)
 const { exportModpack, unbindModrinthProject } = useService(ModpackServiceKey)
 
@@ -425,18 +403,14 @@ const cache = shallowReactive({
   selected: [] as string[],
   files: [] as InstanceFile[],
 })
-const serverCache = shallowReactive({ selected: [] as string[], files: [] as InstanceFile[] })
-const defaultServerFileRoots = ['mods', 'config', 'defaultconfigs', 'kubejs', 'scripts', 'plugins']
 const openAll = ref(false)
-const fileSide = ref<'client' | 'server'>('client')
 const activeSelection = computed({
-  get: () => fileSide.value === 'client' ? cache.selected : serverCache.selected,
+  get: () => cache.selected,
   set: (value: string[]) => {
-    if (fileSide.value === 'client') cache.selected = value
-    else serverCache.selected = value
+    cache.selected = value
   },
 })
-const activeFiles = computed(() => fileSide.value === 'client' ? cache.files : serverCache.files)
+const activeFiles = computed(() => cache.files)
 const selectedPaths = computed(() => new Set(activeSelection.value))
 const filterText = ref('')
 const { leaves } = provideFileNodes(
@@ -462,7 +436,6 @@ const bindingProject = computed(() => authenticatingAction.value === 'bind' || i
 const creatingProject = computed(() => authenticatingAction.value === 'create' || isCreateDialogShown.value)
 const unbindingProject = ref(false)
 const bindingBus = useModrinthProjectBindingBus()
-const hasServerFiles = computed(() => serverCache.files.length > 0)
 
 function getDefaultClientFiles(files: InstanceFile[]) {
   return files
@@ -482,17 +455,8 @@ function getDefaultClientFiles(files: InstanceFile[]) {
     .map((file) => file.path)
 }
 
-function getDefaultServerFiles(files: InstanceFile[]) {
-  return files
-    .filter(file => defaultServerFileRoots.some(root => file.path.startsWith(`${root}/`)))
-    .filter(file => !file.path.endsWith('.disabled'))
-    .map(file => file.path)
-}
-
 function selectDefaultFiles() {
-  activeSelection.value = fileSide.value === 'client'
-    ? getDefaultClientFiles(cache.files)
-    : getDefaultServerFiles(serverCache.files)
+  activeSelection.value = getDefaultClientFiles(cache.files)
 }
 
 const allSelected = computed(() => {
@@ -574,15 +538,6 @@ const { refresh, refreshing } = useRefreshable(async () => {
   }
 })
 
-const { refresh: refreshServer, refreshing: serverRefreshing } = useRefreshable(async () => {
-  const files = await getInstanceServerManifest({ path: instance.value.path })
-  const selected = modpackMetadata.emittedServerFiles.length
-    ? files.filter(file => modpackMetadata.emittedServerFiles.includes(file.path)).map(file => file.path)
-    : getDefaultServerFiles(files)
-  serverCache.files = files
-  serverCache.selected = selected
-})
-
 async function updateEnvironments(
   files: InstanceFile[],
   envs: Record<string, { client: string; server: string }>,
@@ -610,12 +565,8 @@ async function updateEnvironments(
 
 onMounted(() => {
   refresh()
-  refreshServer()
 })
 
-watch(() => serverCache.selected, (selected) => {
-  modpackMetadata.emittedServerFiles = [...selected]
-}, { deep: true })
 watch(() => cache.selected, (selected) => {
   modpackMetadata.emittedFiles = [...selected]
 }, { deep: true })
@@ -629,26 +580,7 @@ const totalSize = computed(() => {
     .reduce((a, b) => a + b, 0)
 })
 
-const { exportInstanceAsServer } = useService(InstanceIOServiceKey)
 const { showItemInDirectory } = useService(BaseServiceKey)
-const { generateLaunchOptions } = injection(kInstanceLaunch)
-const { userProfile } = injection(kUserContext)
-const { install: installServer } = useInstanceVersionServerInstall()
-const { refresh: exportServerToFolder, refreshing: exportingServerFolder } = useRefreshable(async () => {
-  const { filePaths, canceled } = await windowController.showOpenDialog({
-    title: t('server.export'),
-    defaultPath: `${instance.value.name}-server`,
-    properties: ['openDirectory', 'createDirectory'],
-  })
-  if (canceled || !filePaths[0]) return
-  const version = await installServer()
-  await exportInstanceAsServer({
-    output: { type: 'folder', path: filePaths[0] },
-    options: await generateLaunchOptions(instance.value.path, userProfile.value, '', 'server', { version }, true),
-    files: serverCache.files.filter(file => serverCache.selected.includes(file.path)),
-  })
-  showItemInDirectory(filePaths[0])
-})
 
 function toggle(item: InstanceFileNode<any>, side: 'client' | 'server' = 'client') {
   const copy = { ...environments.value }
@@ -707,16 +639,7 @@ function getExportFiles() {
       path: file.path,
       env: environments.value[file.path] || undefined,
     }) as ExportFileDirective)
-  const selectedServerFiles = new Set(serverCache.selected)
-  const serverFiles = serverCache.files
-    .filter(file => selectedServerFiles.has(file.path))
-    .map(file => ({
-      path: file.path,
-      source: `server/${file.path}`,
-      override: true,
-      env: { client: 'unsupported' as const, server: 'required' as const },
-    }))
-  return [...clientFiles, ...serverFiles]
+  return clientFiles
 }
 
 function getPublishOptions() {

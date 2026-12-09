@@ -110,6 +110,16 @@
           <v-icon v-else class="sidebar-notch-item__icon" :size="iconSize">smart_toy</v-icon>
         </AppSideBarNotchItem>
 
+        <!-- Connect to server -->
+        <AppSideBarNotchItem
+          data-testid="nav-connect-server"
+          icon="dns"
+          :icon-size="iconSize"
+          :tooltip="() => ({ text: t('server.connectServer'), direction: tooltipDirection })"
+          to="/servers"
+          :active="isServersActive"
+        />
+
         <!-- Multiplayer -->
         <AppSideBarNotchItem
           data-testid="nav-multiplayer"
@@ -192,6 +202,7 @@ const { t } = useI18n()
 const route = useRoute()
 const agentAriaLabel = computed(() => agentConfirmationPending.value ? `${t('agent.title')}: ${t('agent.confirmPending')}` : t('agent.title'))
 const isMultiplayerActive = computed(() => route.path === '/multiplayer')
+const isServersActive = computed(() => route.path === '/servers')
 
 // Hover state for auto-hide
 const isHovered = ref(false)

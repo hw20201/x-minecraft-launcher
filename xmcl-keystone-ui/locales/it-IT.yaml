@@ -1718,8 +1718,6 @@ search:
   noResults: Nessun risultato trovato
   pageSize: Risultati per pagina
 server:
-  launch: Avvia server
-  stop: Ferma server
   acceptingMinecraftVersion: Versione Minecraft accettata
   addServer: Aggiungi server
   address: Indirizzo del server
@@ -1732,14 +1730,6 @@ server:
   emptyHint: Nessun server in servers.dat per questa istanza. Aggiungine uno per iniziare.
   entryCount: '{count} server | {count} server'
   expectedVersions: Versioni supportate
-  export: Server di esportazione
-  exportNoFilesHint: Nessun file di server trovati. È possibile eseguire un server su un locale per generare alcuni file.
-  exportOption: Opzioni di esportazione del server
-  exportSSHAuthenticationFailed: Tutti i metodi di autenticazione non sono riusciti. Si prega di controllare il nome utente/password o la chiave privata.
-  exportSSHOptions: Opzioni SSH
-  exportSSHPrivateKeyPath: Percorso chiave privata SSH
-  exportSSHRemotePath: Percorso del server remoto
-  exportToFolder: Esportazione in cartella
   filterVersion: Filtra la versione di Minecraft rispondente del server
   host: Host
   hostHint: L'host (con porta) del server
@@ -1748,11 +1738,7 @@ server:
   launchClient: Avvia invece il client
   launchPinned: Fissato
   launchTargetHint: Questa istanza si avvia direttamente sul server fissato. Tornare al client?
-  maxPlayers: Giocatori massimi
-  motd: MOTD del server
   nameHint: Nome visualizzato nell'elenco multigiocatore
-  nogui: Nessuna GUI del server
-  onlineMode: Modalità online
   pin: Fissa server
   pinAfterSave: Fissa come destinazione predefinita di avvio dopo il salvataggio
   ping: Ping
@@ -1760,101 +1746,8 @@ server:
   pinnedHeader: 'Fissato: {name}'
   players: Giocatori
   port: Porta
-  clearLog: Cancella registro
-  log: Registro del server
-  logWaiting: L'output del server apparirà qui dopo l'avvio.
-  remoteActionSuccess: Done.
-  remoteAdmin: Amministrazione server remoto
-  remoteAuthMethod: Autenticazione
-  remoteAuthPassword: Password
-  remoteAuthPrivateKey: Chiave privata
-  remoteBuildOfflinePackage: Crea pacchetto offline
-  remoteConnected: Connesso
-  remoteConnection: Connessione
-  remoteDeployment: Distribuzione
-  remoteDeploy: Distribuisci
-  remoteDisk: Disco
-  remoteConfigFiles: File di configurazione
-  remoteExtraFiles: File aggiuntivi
-  remoteForgetCredentials: Dimentica credenziali salvate
-  remoteInstallService: Installa servizio
-  remoteLoad: Carico medio
-  remoteLog: Registro remoto
-  remoteMemory: Memoria
-  remoteMods: Mod
-  remoteNoWorldSelected: Nessun mondo selezionato
-  remoteJavaRequired: Java non è disponibile sull'host Linux remoto.
-  remoteLinuxRequired: Sono supportate solo destinazioni Linux via SSH.
-  remoteNotConfiguredHint: Compila i dettagli di connessione sopra e salva per abilitare stato, servizio e log.
-  remotePathNotWritable: La directory del server remoto non è scrivibile.
-  remotePathWritable: Directory scrivibile
-  remotePolicyInitialize: Inizializza una volta
-  remotePolicyMirror: Specchio (Mirror)
-  remotePolicyOverlay: Sovrapponi (Overlay)
-  remotePolicyPreserve: Conserva
-  remotePreview: Anteprima modifiche
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Ricorda credenziali (Portachiavi SO)
-  remoteReconcileReady: La destinazione corrisponde a questa istanza e la console è connessa.
-  remoteRestartService: Riavvia
-  remoteSavedCredentialsHint: Utilizzo credenziali salvate — lascia vuoto per mantenere o digita per sostituire.
-  remoteService: Servizio systemd
-  remoteServiceActive: In esecuzione
-  remoteServerInstalled: File del server installati
-  remoteServiceName: Nome del servizio
-  remoteServiceNameHint: Nome unità systemd --user, es. mc-server
-  remoteSelectedFiles: '{count} file del server selezionati'
-  remoteSelectFiles: Seleziona file
-  remoteStartCommand: Comando di avvio
-  remoteStartCommandHint: es. java -jar server.jar nogui
-  remoteStartService: Avvia
-  remoteStatus: Stato
-  remoteSystemdRequired: I servizi utente systemd non sono disponibili sull'host remoto.
-  remoteTargetName: Nome destinazione
-  remoteStopService: Ferma
-  remoteStopWatchLog: Interrompi monitoraggio
-  remoteTestConnection: Verifica connessione
-  remoteTestConnectionSuccess: Connessione stabilita con successo.
-  remoteUninstallConfirmMessage: Disabilita e rimuove l'unità systemd sull'host remoto. I file non saranno toccati.
-  remoteUninstallService: Disinstalla servizio
-  remoteRunInstall: Installa o ripara
-  remoteWatchLog: Segui log in tempo reale
-  remoteWorldAlways: Sostituisci a ogni sincronizzazione
-  remoteWorldDeployment: Distribuzione del mondo dell'istanza
-  remoteWorldDeploymentHint: La sincronizzazione di routine non invia dati di mondo salvo esplicito consenso.
-  remoteWorldFirstInstall: Inizializza solo se la destinazione non ha mondi
-  remoteWorldNever: Non inviare mai il mondo
-  remoteWorldPresent: Mondo di destinazione
-  remoteWorld: Mondo
-  remoteWorldWillDeploy: Il mondo selezionato verrà caricato durante questa sincronizzazione.
   serverName: Nome server
-  serviceInstall: Installa servizio
-  serviceManagedLaunch: Usa il servizio del sistema operativo per avviare e fermare
-  serviceManager: Servizio di sistema
-  serviceName: Nome del servizio
-  serviceNameHint: Identificatore con lettere, numeri, punti o trattini
-  serviceNotInstalled: Non installato
-  serviceStartCommand: Comando di avvio
-  serviceSystemd: systemd --user
-  serviceWindows: Servizio Windows
-  serviceWindowsCommandHint: Il comando Java viene generato da questa istanza.
   serversListTitle: Elenco server
-  target: Destinazione del server
-  targetLocal: localhost
-  targetLocalHint: Installa ed esegui il server su questo computer.
-  targetRemote: Destinazione SSH
-  targetRemoteHint: Connetti, installa, avvia e monitora un server via SSH.
   unbindUpstream: Scollega
   unknown: Server sconosciuto
   unknownDescription: Server sconosciuto. Aggiorna
@@ -1867,7 +1760,6 @@ server:
   useAsUpstreamHint: L'istanza seguirà la versione di Minecraft segnalata dal server.
   version: Versione richiesta dal server
   versionHint: La versione di Minecraft di cui eseguire il ping
-  worldPreserve: Conserva mondo di destinazione
 serverStatus:
   nohost: §4Impossibile trovare l'host!
   ping: Ping...
@@ -2365,14 +2257,6 @@ tutorial:
     modpackMetaTitle: Dettagli modpack
     modpackOptionsDescription: Scegli la cartella di destinazione e i formati (Modrinth o CurseForge).
     modpackOptionsTitle: Opzioni di esportazione
-    serverLaunchDescription: Avvia o arresta il server dedicato di questa istanza direttamente dall'intestazione.
-    serverLaunchTitle: Avvia / Arresta server
-    serverPropertiesDescription: Configura porta, difficoltà, MOTD, limite di giocatori e regole del server.
-    serverPropertiesTitle: Configurazione server
-    serverServiceDescription: Gestisci il server come servizio di sistema operativo (systemd o Windows) per esecuzione continua.
-    serverServiceTitle: Servizio di sistema
-    serverTargetDescription: Scegli se eseguire il server in locale o gestire un server Linux remoto tramite SSH.
-    serverTargetTitle: Destinazione server
     versionDescription: Scegli la versione di Minecraft e loader Forge, Fabric, Quilt o NeoForge.
     versionTitle: Versione Minecraft e Loader
   instanceAddDescription: Fai clic su questo pulsante per importare Minecraft esistente o crearne uno nuovo da zero o da un modpack.

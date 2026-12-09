@@ -14,7 +14,7 @@ function tryParseUrl(url: string) {
 export interface GenerateLaunchOptions {
   token: string
   operationId: string
-  side?: 'client' | 'server'
+  side?: 'client'
   overrides?: Partial<LaunchOptions>
   dry?: boolean
   javaPath?: string

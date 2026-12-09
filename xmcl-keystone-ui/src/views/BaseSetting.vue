@@ -30,7 +30,6 @@
             class="base-setting-nav-item"
             color="primary"
             :title="section.title"
-            :data-testid="section.value === 'server' ? 'base-setting-server-tab' : undefined"
             @click="navigate(section.value)"
           >
             <template #prepend>
@@ -91,9 +90,6 @@
           </template>
           <template v-else-if="targetQuery === 'appearance'">
             <BaseSettingAppearance />
-          </template>
-          <template v-else-if="targetQuery === 'server' && !isBedrock">
-            <BaseSettingServerManage />
           </template>
           </div>
         </div>
@@ -160,7 +156,6 @@ import { kCompact } from '@/composables/scrollTop'
 import { useQuery } from '@/composables/query'
 import BaseSettingModpack from './BaseSettingModpack.vue'
 import BaseSettingServer from './BaseSettingServer.vue'
-import BaseSettingServerManage from './BaseSettingServerManage.vue'
 import BaseSettingAdvanced from './BaseSettingAdvanced.vue'
 import { useInstanceModpackMetadata } from '@/composables/instanceModpackMetadata'
 import BaseSettingModpackFiles from './BaseSettingModpackFiles.vue'
@@ -237,7 +232,6 @@ const sections = computed(() => [
     ...(boundModrinthProjectId.value || targetQuery.value === 'modrinth-project' ? [
       { value: 'modrinth-project', title: 'Modrinth', icon: 'xmcl:modrinth' },
     ] : []),
-    { value: 'server', title: t('server.launch'), icon: 'dns' },
   ] : []),
   { value: 'appearance', title: t('setting.appearance'), icon: 'invert_colors' },
 ])
@@ -255,9 +249,7 @@ function navigate(target: string) {
 }
 
 watch([isBedrock, targetQuery], ([bedrock, target]) => {
-  if (target === 'remote-server') {
-    targetQuery.value = 'server'
-  } else if (bedrock && (target === 'modpack' || target === 'server')) {
+  if (bedrock && target === 'modpack') {
     targetQuery.value = 'general'
   }
 }, { immediate: true })
@@ -333,38 +325,6 @@ onBeforeUnmount(() => {
 usePresence(computed(() => t('presence.instanceSetting', { instance: name.value })))
 
 useTutorial(computed(() => {
-  if (targetQuery.value === 'server' && !isBedrock.value) {
-    return [
-      {
-        element: '[data-testid="server-tab-launch"]',
-        popover: {
-          title: t('tutorial.instance.serverLaunchTitle'),
-          description: t('tutorial.instance.serverLaunchDescription'),
-        },
-      },
-      {
-        element: '[data-testid="server-target-selector"]',
-        popover: {
-          title: t('tutorial.instance.serverTargetTitle'),
-          description: t('tutorial.instance.serverTargetDescription'),
-        },
-      },
-      {
-        element: '[data-testid="server-service-manager"]',
-        popover: {
-          title: t('tutorial.instance.serverServiceTitle'),
-          description: t('tutorial.instance.serverServiceDescription'),
-        },
-      },
-      {
-        element: '[data-testid="server-properties"]',
-        popover: {
-          title: t('tutorial.instance.serverPropertiesTitle'),
-          description: t('tutorial.instance.serverPropertiesDescription'),
-        },
-      },
-    ]
-  }
   if (targetQuery.value === 'modpack' && !isBedrock.value) {
     return [
       {

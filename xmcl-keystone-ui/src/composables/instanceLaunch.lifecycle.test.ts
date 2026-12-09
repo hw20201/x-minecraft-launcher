@@ -46,7 +46,7 @@ function deferred<T>() {
 }
 async function flush() { for (let i = 0; i < 30; i++) await Promise.resolve() }
 function setup(mods: any[] = [], selectedJava?: string) {
-  return useInstanceLaunch(vue.ref({ path: '/isolated', runtime: {}, java: selectedJava }) as any, vue.ref('1'), vue.ref('1'), vue.ref({ path: 'java' }) as any,
+  return useInstanceLaunch(vue.ref({ path: '/isolated', runtime: {}, java: selectedJava }) as any, vue.ref('1'), vue.ref({ path: 'java' }) as any,
     vue.ref({ id: 'user' }) as any, {} as any, vue.ref(mods))
 }
 

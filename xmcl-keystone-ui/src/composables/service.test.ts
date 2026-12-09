@@ -1,4 +1,4 @@
-import { RemoteServerServiceKey } from '@xmcl/runtime-api'
+import { InstanceServiceKey } from '@xmcl/runtime-api'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getDefaultRendererActionName, ServiceFactoryImpl } from './service'
 
@@ -13,11 +13,9 @@ describe('getDefaultRendererActionName', () => {
     ['InstanceService', 'createInstance', [], 'user_action.instance.create'],
     ['InstanceService', 'duplicateInstance', [], 'user_action.instance.duplicate'],
     ['InstanceService', 'deleteInstance', [], 'user_action.instance.delete'],
-    ['RemoteServerService', 'uploadServer', [], 'user_action.remote_server.deploy'],
     ['ModpackService', 'publishModrinth', [], 'user_action.modpack.publish'],
     ['BaseService', 'migrate', [], 'user_action.data_root.migrate'],
     ['BaseService', 'downloadUpdate', [], 'user_action.launcher.update'],
-    ['InstanceIOService', 'exportInstanceAsServer', [], 'user_action.instance.export'],
     ['InstanceSavesService', 'deleteSave', [], 'user_action.save.delete'],
     ['UserService', 'login', [], 'user_action.account.login'],
     ['PeerServiceKey', 'shareInstance', [], 'user_action.peer.share_instance'],
@@ -48,14 +46,14 @@ describe('getDefaultRendererActionName', () => {
       endAction,
     })
 
-    const service = new ServiceFactoryImpl().getService(RemoteServerServiceKey)
-    await expect(service.installService('instance')).resolves.toEqual({
+    const service = new ServiceFactoryImpl().getService(InstanceServiceKey)
+    await expect(service.deleteInstance('instance')).resolves.toEqual({
       ok: false,
       message: 'remote failed',
     })
     expect(callWithTrace).toHaveBeenCalledWith(
       { traceparent, actionId: 'action-id' },
-      'installService',
+      'deleteInstance',
       'instance',
     )
     expect(endAction).toHaveBeenCalledWith(

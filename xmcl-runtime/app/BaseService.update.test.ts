@@ -1,9 +1,9 @@
 import { Settings, SettingSchema, type ReleaseInfo } from '@xmcl/runtime-api'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../constant', () => ({ HAS_DEV_SERVER: false }))
 
-import { BaseService } from './BaseService'
+import { BaseService, probeLatency } from './BaseService'
 
 function setup() {
   const settings = new Settings()
@@ -112,5 +112,66 @@ describe('launcher update state', () => {
     task.controller = new AbortController()
     await service.downloadUpdate()
     expect(settings.updateStatus).toBe('ready')
+  })
+})
+
+describe('download source latency probe', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('rejects non-http(s) urls without fetching', async () => {
+    const fetchMock = vi.fn()
+    await expect(probeLatency('ftp://example.com', { fetch: fetchMock as any }))
+      .rejects.toThrow('Unsupported download source URL protocol "ftp:"')
+    await expect(probeLatency('not a url', { fetch: fetchMock as any }))
+      .rejects.toThrow('Invalid download source URL')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('measures the time to the response headers and cancels the body', async () => {
+    const cancel = vi.fn(async () => {})
+    let signal: AbortSignal | undefined
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      signal = init?.signal ?? undefined
+      // Any HTTP response counts as reachable, even a 404.
+      return { status: 404, body: { cancel } } as any
+    })
+    const clock = [100, 145]
+    const latency = await probeLatency('https://example.com', {
+      fetch: fetchMock as any,
+      now: () => clock.shift() ?? 145,
+    })
+    expect(latency).toBe(45)
+    expect(fetchMock).toHaveBeenCalledWith('https://example.com', expect.objectContaining({ method: 'GET' }))
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(signal?.aborted).toBe(true)
+  })
+
+  it('times out with a clear message when the request hangs', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    }))
+    const pending = probeLatency('https://slow.example.com', { fetch: fetchMock as any, timeout: 5000 })
+    const assertion = expect(pending).rejects.toThrow('timed out after 5000 ms')
+    await vi.advanceTimersByTimeAsync(5000)
+    await assertion
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('wraps network errors with the download source name', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new Error('getaddrinfo ENOTFOUND')
+    })
+    await expect(probeLatency('https://down.example.com', { fetch: fetchMock as any }))
+      .rejects.toThrow('Failed to reach download source https://down.example.com: getaddrinfo ENOTFOUND')
+  })
+
+  it('clears its timeout once the probe settles', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn(async () => ({ status: 200, body: null }) as any)
+    await expect(probeLatency('https://fast.example.com', { fetch: fetchMock as any })).resolves.toBeTypeOf('number')
+    expect(vi.getTimerCount()).toBe(0)
   })
 })

@@ -1,13 +1,10 @@
 import {
-  ServerFSExporter,
-  ServerSSHExporter,
   parseInstanceFiles,
   parseLauncherData,
   type InstanceFile,
 } from '@xmcl/instance'
 import {
   InstanceIOServiceKey,
-  type ExportInstanceAsServerOptions,
   type InstanceIOService as IInstanceIOService,
   type InstanceType,
   type ThirdPartyLauncherManifest,
@@ -15,14 +12,11 @@ import {
 import { AnyError, isSystemError } from '@xmcl/utils'
 import { join } from 'path'
 import { Inject, LauncherAppKey, kGameDataPath, type PathResolver } from '~/app'
-import { SSHManager } from '~/infra'
 import { InstanceService } from '~/instance'
-import { LaunchService } from '~/launch'
 import { AbstractService, ExposeServiceKey } from '~/service'
 import { VersionService } from '~/launch'
 import { LauncherApp } from '../app/LauncherApp'
 import { copyPassively, isPathDiskRootPath } from '../util/fs'
-import { uploadSSH } from './utils/uploadSSH'
 import { importLauncherInstance } from './utils/importLauncherInstance'
 
 @ExposeServiceKey(InstanceIOServiceKey)
@@ -34,43 +28,6 @@ export class InstanceIOService extends AbstractService implements IInstanceIOSer
     @Inject(VersionService) protected versionService: VersionService,
   ) {
     super(app)
-  }
-
-  async exportInstanceAsServer(options: ExportInstanceAsServerOptions): Promise<void> {
-    const launchService = await this.app.registry.get(LaunchService)
-    const versionService = await this.app.registry.get(VersionService)
-    const serverVersion = await versionService.resolveServerVersion(options.options.version)
-    const ops = await launchService.generateServerOptions(options.options, serverVersion)
-    if (options.output.type === 'folder') {
-      await new ServerFSExporter(this.getPath(), options.output.path).exportInstance(
-        options.options.gameDirectory,
-        ops,
-        options.files.map((f) => f.path),
-      )
-    } else if (options.output.type === 'ssh') {
-      const manager = await this.app.registry.getOrCreate(SSHManager)
-      const ssh = await manager.open({
-        host: options.output.host,
-        port: options.output.port,
-        username: options.output.username,
-        credentials: options.output.credentials,
-      })
-      const sftp = await manager.openSFTP(ssh)
-      if (!sftp) {
-        throw new Error('Failed to open sftp')
-      }
-      const exporter = new ServerSSHExporter(this.getPath(), options.output.path, ssh, sftp)
-
-      await uploadSSH(
-        exporter,
-        options.options.gameDirectory,
-        ops,
-        options.files.map((f) => f.path),
-      )
-
-      sftp.end()
-      ssh.end()
-    }
   }
 
   async getGameDefaultPath(type?: 'modrinth' | 'modrinth-instances' | 'vanilla' | 'curseforge') {

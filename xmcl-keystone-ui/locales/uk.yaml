@@ -1742,8 +1742,6 @@ search:
   noResults: Нічого не знайдено
   pageSize: Результатів на сторінці
 server:
-  launch: Запустити сервер
-  stop: Зупинити сервер
   acceptingMinecraftVersion: Приймає версію Minecraft
   addServer: Додати сервер
   address: Адреса сервера
@@ -1756,14 +1754,6 @@ server:
   emptyHint: У servers.dat цього екземпляра ще немає серверів. Додайте один, щоб почати.
   entryCount: '{count} сервер | {count} сервери | {count} серверів'
   expectedVersions: Підтримувані версії
-  export: Експортувати сервер
-  exportNoFilesHint: Файлів сервера не знайдено. Встановіть сервер один раз, щоб згенерувати потрібні файли.
-  exportOption: Опції експорту сервера
-  exportSSHAuthenticationFailed: Усі методи автентифікації не вдалися. Перевірте ім'я користувача/пароль або приватний ключ.
-  exportSSHOptions: Опції SSH
-  exportSSHPrivateKeyPath: Шлях до приватного ключа SSH
-  exportSSHRemotePath: Віддалений шлях сервера
-  exportToFolder: Експортувати в папку
   filterVersion: Фільтрувати версію Minecraft, на яку відповів сервер
   host: Хост
   hostHint: Хост (з портом) сервера
@@ -1772,11 +1762,7 @@ server:
   launchClient: Запустити клієнт
   launchPinned: Закріплено
   launchTargetHint: Цей екземпляр запускається безпосередньо у закріплений сервер. Перемкнутися назад на клієнт?
-  maxPlayers: Макс. гравців
-  motd: MOTD сервера
   nameHint: Відображувана назва у списку мережевої гри
-  nogui: Без графічного інтерфейсу сервера
-  onlineMode: Онлайн-режим (тільки ліцензія)
   pin: Закріпити сервер
   pinAfterSave: Закріпити як ціль запуску за замовчуванням після збереження
   ping: Пінг
@@ -1784,101 +1770,8 @@ server:
   pinnedHeader: 'закріплено: {name}'
   players: Гравці
   port: Порт
-  clearLog: Очистити журнал
-  log: Журнал сервера
-  logWaiting: Вивід сервера з'явиться тут після запуску.
-  remoteActionSuccess: Готово.
-  remoteAdmin: Керування віддаленим сервером
-  remoteAuthMethod: Автентифікація
-  remoteAuthPassword: Пароль
-  remoteAuthPrivateKey: Приватний ключ
-  remoteBuildOfflinePackage: Створити автономний пакет
-  remoteConnected: Підключено
-  remoteConnection: З'єднання
-  remoteDeployment: Розгортання
-  remoteDeploy: Розгорнути
-  remoteDisk: Диск
-  remoteConfigFiles: Файли конфігурації
-  remoteExtraFiles: Додаткові файли
-  remoteForgetCredentials: Забути збережені облікові дані
-  remoteInstallService: Встановити службу
-  remoteLoad: Середнє навантаження
-  remoteLog: Віддалений журнал
-  remoteMemory: Пам'ять
-  remoteMods: Моди
-  remoteNoWorldSelected: Світ екземпляра не вибрано
-  remoteJavaRequired: Java недоступна на віддаленому хості Linux.
-  remoteLinuxRequired: Підтримуються лише цілі Linux через SSH.
-  remoteNotConfiguredHint: Заповніть дані підключення вище та збережіть, щоб увімкнути статус, керування службою та журнал.
-  remotePathNotWritable: Віддалена папка сервера недоступна для запису.
-  remotePathWritable: Папка доступна для запису
-  remotePolicyInitialize: Ініціалізувати один раз
-  remotePolicyMirror: Дзеркало
-  remotePolicyOverlay: Накладання
-  remotePolicyPreserve: Зберегти
-  remotePreview: Попередній перегляд змін
-  remotePhase:
-    connect: Підключення
-    error: Помилка узгодження
-    idle: Готово до узгодження
-    inspect: Перевірка цілі
-    install: Встановлення сервера
-    logs: Підключення консолі
-    ready: Бажаний стан застосовано
-    service: Забезпечення служби systemd
-    start: Запуск сервера
-    sync: Синхронізація бажаного стану
-    world: Застосування політики світу
-  remoteRememberCredentials: Запам'ятати облікові дані (зв'язка ключів ОС)
-  remoteReconcileReady: Ціль відповідає цьому екземпляру, консоль підключена.
-  remoteRestartService: Перезапустити
-  remoteSavedCredentialsHint: Використовуються збережені дані — залиште порожнім, щоб зберегти, або введіть нові.
-  remoteService: Служба systemd
-  remoteServiceActive: Працює
-  remoteServerInstalled: Файли сервера встановлено
-  remoteServiceName: Назва служби
-  remoteServiceNameHint: назва юніта systemd --user, наприклад mc-server
-  remoteSelectedFiles: Вибрано {count} файлів сервера
-  remoteSelectFiles: Вибрати файли
-  remoteStartCommand: Команда запуску
-  remoteStartCommandHint: наприклад java -jar server.jar nogui
-  remoteStartService: Запустити
-  remoteStatus: Стан
-  remoteSystemdRequired: Користувацькі служби systemd недоступні на віддаленому хості Linux.
-  remoteTargetName: Назва цілі
-  remoteStopService: Зупинити
-  remoteStopWatchLog: Зупинити стеження
-  remoteTestConnection: Перевірити з'єднання
-  remoteTestConnectionSuccess: З'єднання успішне.
-  remoteUninstallConfirmMessage: Це вимкне та видалить юніт systemd на віддаленому хості. Файли сервера не видаляються.
-  remoteUninstallService: Видалити службу
-  remoteRunInstall: Встановити або відновити
-  remoteWatchLog: Стежити за журналом наживо
-  remoteWorldAlways: Замінювати під час кожного узгодження
-  remoteWorldDeployment: Розгортання світу екземпляра
-  remoteWorldDeploymentHint: Звичайна синхронізація ніколи не завантажує світ, якщо це явно не дозволено цією політикою.
-  remoteWorldFirstInstall: Ініціалізувати, лише якщо на цілі немає світу
-  remoteWorldNever: Ніколи не завантажувати світ
-  remoteWorldPresent: Світ на цілі
-  remoteWorld: Світ
-  remoteWorldWillDeploy: Вибраний світ екземпляра буде завантажено цим узгодженням.
   serverName: Назва сервера
-  serviceInstall: Встановити службу
-  serviceManagedLaunch: Використовувати службу ОС для запуску та зупинки
-  serviceManager: Системна служба
-  serviceName: Назва служби
-  serviceNameHint: Стабільний ідентифікатор із літер, цифр, крапок, підкреслень або дефісів
-  serviceNotInstalled: Не встановлено
-  serviceStartCommand: Команда запуску
-  serviceSystemd: systemd --user
-  serviceWindows: Служба Windows
-  serviceWindowsCommandHint: Команда Java генерується з цього екземпляра під час встановлення служби.
   serversListTitle: Список серверів
-  target: Ціль сервера
-  targetLocal: localhost
-  targetLocalHint: Встановити та запустити сервер на цьому комп'ютері.
-  targetRemote: SSH-сервер
-  targetRemoteHint: Підключення, встановлення, запуск та моніторинг сервера через SSH.
   unbindUpstream: Відв'язати
   unknown: Невідомий сервер
   unknownDescription: Невідомий сервер. Будь ласка, оновіть
@@ -1891,7 +1784,6 @@ server:
   useAsUpstreamHint: Екземпляр слідуватиме за версією Minecraft, про яку повідомляє сервер.
   version: Сервер вимагає версію
   versionHint: Версія Minecraft для пінгування
-  worldPreserve: Зберегти світ на цілі
 serverStatus:
   nohost: §4Не вдалося знайти хост!
   ping: Пінг...
@@ -2328,14 +2220,6 @@ tutorial:
     modpackMetaTitle: Інформація про модпак
     modpackOptionsDescription: Виберіть папку для експорту та формати (такі як модпак Modrinth або CurseForge).
     modpackOptionsTitle: Параметри експорту
-    serverLaunchDescription: Запуск або зупинка виділеного сервера для цього екземпляра безпосередньо з заголовка.
-    serverLaunchTitle: Запуск / зупинка сервера
-    serverPropertiesDescription: Налаштуйте параметри сервера, такі як порт, складність, MOTD, ліміт гравців та правила гри.
-    serverPropertiesTitle: Налаштування сервера
-    serverServiceDescription: Керуйте сервером як фоновою службою ОС (systemd або Windows Service) для постійної роботи у фоні.
-    serverServiceTitle: Системна служба
-    serverTargetDescription: Виберіть між локальним запуском сервера на комп'ютері або керуванням віддаленим Linux-сервером через SSH.
-    serverTargetTitle: Ціль сервера
     versionDescription: Виберіть версію Minecraft, завантажувачі Forge, Fabric, Quilt або NeoForge.
     versionTitle: Версія Minecraft та завантажувача
   instanceAddDescription: Натисніть цю кнопку, щоб імпортувати наявний екземпляр Minecraft або створити новий з нуля чи з модпаку.

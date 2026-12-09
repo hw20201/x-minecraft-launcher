@@ -62,7 +62,7 @@ export class Settings implements SettingSchema {
   autoDownload = false
   appImageUpdateMode: 'external' | 'self-managed' = 'external'
   enableDedicatedGPUOptimization = true
-  apiSetsPreference: 'mojang' | 'bmcl' | '' = ''
+  apiSetsPreference = ''
   apiSets = [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }]
   /**
    * Is current environment connecting to internet?
@@ -211,7 +211,7 @@ export class Settings implements SettingSchema {
     if (typeof updateInfo === 'object') this.updateInfo = updateInfo
   }
 
-  apiSetsPreferenceSet(apiSetsPreference: 'mojang' | 'bmcl' | '') {
+  apiSetsPreferenceSet(apiSetsPreference: string) {
     this.apiSetsPreference = apiSetsPreference
   }
 

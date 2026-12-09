@@ -55,7 +55,6 @@ export async function resolveLaunchId(
 export function useInstanceLaunch(
   instance: Ref<Instance>,
   version: Ref<string | undefined>,
-  serverVersion: Ref<string | undefined>,
   java: Ref<JavaRecord | undefined>,
   userProfile: Ref<UserProfile>,
   globalState: ReturnType<typeof useSettingsState>,
@@ -146,7 +145,6 @@ export function useInstanceLaunch(
 
   const gameProcesses = computed(() => data.value || [])
   const count = computed(() => data.value?.filter((v) => v.side === 'client').length ?? 0)
-  const serverCount = computed(() => data.value?.filter((v) => v.side === 'server').length ?? 0)
 
   const windowReady = computed(() => {
     return data.value?.every((p) => p.ready)
@@ -197,13 +195,13 @@ export function useInstanceLaunch(
     instancePath: string,
     userProfile: UserProfile,
     operationId: string,
-    side = 'client' as 'client' | 'server',
+    side = 'client' as 'client',
     overrides?: Partial<LaunchOptions>,
     dry = false,
     action?: RendererActionScope,
     state?: LaunchStatusState,
   ) {
-    const ver = overrides?.version ?? (side === 'client' ? version.value : serverVersion.value)
+    const ver = overrides?.version ?? version.value
     const token = getLaunchToken(userProfile, instancePath)
 
     return await generateLaunchOptionsWithGlobal(
@@ -292,7 +290,7 @@ export function useInstanceLaunch(
     user: UserProfile,
     operationId: string,
     state: LaunchStatusState,
-    side: 'client' | 'server',
+    side: 'client',
     overrides?: Partial<LaunchOptions>,
   ) {
     const token = getLaunchToken(user, instancePath)
@@ -569,7 +567,7 @@ export function useInstanceLaunch(
   }
 
   async function launchWithTracking(
-    side = 'client' as 'client' | 'server',
+    side = 'client' as 'client',
     overrides?: Partial<LaunchOptions>,
     parentAction?: RendererActionScope,
   ) {
@@ -608,7 +606,7 @@ export function useInstanceLaunch(
 
   async function launchAs(
     user: UserProfile,
-    side = 'client' as 'client' | 'server',
+    side = 'client' as 'client',
     overrides?: Partial<LaunchOptions>,
     parentAction?: RendererActionScope,
   ) {
@@ -644,7 +642,7 @@ export function useInstanceLaunch(
     )
   }
 
-  async function killGame(side: 'client' | 'server' = 'client', force?: boolean) {
+  async function killGame(side: 'client' = 'client', force?: boolean) {
     if (data.value) {
       for (const p of data.value) {
         if (p.side === side) {
@@ -671,7 +669,6 @@ export function useInstanceLaunch(
     gameProcesses,
     windowReady,
     error,
-    serverCount,
     count,
     launching,
     launchingStatus,

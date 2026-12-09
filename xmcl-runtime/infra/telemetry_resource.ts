@@ -207,10 +207,7 @@ export async function setupResourceTelemetryClient(
       service.registerMiddleware({
         name: 'minecraft-run-telemetry',
         async onBeforeLaunch(_, payload, ctx) {
-          const path =
-            payload.side === 'client'
-              ? payload.options.gamePath
-              : (payload.options.extraExecOption!.cwd as string)
+          const path = payload.options.gamePath
           const state = stateManager.get<ResourceState>(getInstanceModStateKey(path))
           const mods = state?.files.map((m) => m.hash)
           const runtime = instanceService?.state.all[path]?.runtime

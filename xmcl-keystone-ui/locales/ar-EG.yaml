@@ -1840,8 +1840,6 @@ search:
   noResults: ملقناش نتائج للبحث
   pageSize: عدد النتائج في كل صفحة
 server:
-  launch: تشغيل السيرفر
-  stop: إيقاف السيرفر
   acceptingMinecraftVersion: يقبل نسخة ماينكرافت
   addServer: إضافة سيرفر
   address: عنوان السيرفر
@@ -1854,14 +1852,6 @@ server:
   emptyHint: مفيش سيرفرات في servers.dat هنا. ضيف سيرفر عشان تبدأ.
   entryCount: '{count} سيرفر'
   expectedVersions: الإصدارات المدعومة
-  export: تصدير السيرفر
-  exportNoFilesHint: ملقناش ملفات سيرفر. تقدر تشغل السيرفر محلياً مرة واحدة عشان تولد الملفات دي.
-  exportOption: خيارات تصدير السيرفر
-  exportSSHAuthenticationFailed: كل طرق المصادقة فشلت. يرجى مراجعة اسم المستخدم/الباسورد أو المفتاح الخاص.
-  exportSSHOptions: خيارات SSH
-  exportSSHPrivateKeyPath: مسار مفتاح SSH الخاص
-  exportSSHRemotePath: مسار السيرفر البعيد
-  exportToFolder: تصدير إلى مجلد
   filterVersion: تصفية حسب إصدار ماينكرافت المستجاب من السيرفر
   host: المضيف (Host)
   hostHint: مضيف السيرفر (مع المنفذ)
@@ -1870,11 +1860,7 @@ server:
   launchClient: تشغيل اللعبة العادية بدلاً منه
   launchPinned: مثبت
   launchTargetHint: النسخة دي بتدخل مباشرة على السيرفر المثبت. تحب ترجع للتشغيل العادي؟
-  maxPlayers: الحد الأقصى للاعبين
-  motd: رسالة السيرفر اليومية (MOTD)
   nameHint: الاسم الظاهر في قائمة السيرفرات
-  nogui: بدون واجهة رسومية للسيرفر
-  onlineMode: الوضع المتصل (Online Mode)
   pin: تثبيت السيرفر
   pinAfterSave: تثبيت كهدف تشغيل افتراضي بعد الحفظ
   ping: عمل بينج (Ping)
@@ -1882,101 +1868,8 @@ server:
   pinnedHeader: 'مثبت: {name}'
   players: اللاعبين
   port: المنفذ
-  clearLog: مسح السجل
-  log: سجل السيرفر
-  logWaiting: مستني مخرجات السيرفر...
-  remoteActionSuccess: Done.
-  remoteAdmin: إدارة سيرفر عن بُعد
-  remoteAuthMethod: طريقة الدخول
-  remoteAuthPassword: كلمة السر
-  remoteAuthPrivateKey: المفتاح الخاص
-  remoteBuildOfflinePackage: عمل حزمة أوفلاين
-  remoteConnected: متصل
-  remoteConnection: الاتصال
-  remoteDeployment: النشر
-  remoteDeploy: نشر
-  remoteDisk: Disk
-  remoteConfigFiles: ملفات الإعدادات
-  remoteExtraFiles: ملفات إضافية
-  remoteForgetCredentials: مسح بيانات الدخول المحفوظة
-  remoteInstallService: تثبيت الخدمة
-  remoteLoad: تحميل
-  remoteLog: سجل السيرفر البعيد
-  remoteMemory: الرامات
-  remoteMods: Mods
-  remoteNoWorldSelected: مفيش عالم متحدد للنسخة
-  remoteJavaRequired: الجافا مش متوفرة على جهاز اللينكس البعيد.
-  remoteLinuxRequired: السيرفرات المدعومة هي لينكس عبر SSH فقط.
-  remoteNotConfiguredHint: املا بيانات الاتصال فوق واحفظها عشان تشغل الحالة وخدمات السيرفر والسجلات.
-  remotePathNotWritable: الفولدر على السيرفر البعيد مش مسموح بالكتابة فيه.
-  remotePathWritable: الفولدر مسموح بالكتابة فيه
-  remotePolicyInitialize: تهيئة مرة واحدة بس
-  remotePolicyMirror: مرآة (Mirror)
-  remotePolicyOverlay: تراكب (Overlay)
-  remotePolicyPreserve: الحفاظ على الموجود
-  remotePreview: معاينة التغييرات
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: حفظ بيانات الدخول في النظام
-  remoteReconcileReady: السيرفر متوافق مع النسخة والكونسول شغال.
-  remoteRestartService: إعادة تشغيل الخدمة
-  remoteSavedCredentialsHint: بيتم استخدام البيانات المحفوظة — سيبها فاضية لو عايز تحتفظ بيها.
-  remoteService: خدمة systemd
-  remoteServiceActive: شغال
-  remoteServerInstalled: ملفات السيرفر اتثبتت
-  remoteServiceName: اسم الخدمة
-  remoteServiceNameHint: 'اسم خدمة systemd --user، زي: mc-server'
-  remoteSelectedFiles: تم تحديد {count} ملف سيرفر
-  remoteSelectFiles: تحديد الملفات
-  remoteStartCommand: أمر التشغيل
-  remoteStartCommandHint: 'زي: java -jar server.jar nogui'
-  remoteStartService: Start
-  remoteStatus: الحالة
-  remoteSystemdRequired: خدمات systemd للمستخدم مش شغالة على السيرفر البعيد.
-  remoteTargetName: اسم الهدف
-  remoteStopService: Stop
-  remoteStopWatchLog: إيقاف المتابعة
-  remoteTestConnection: تجربة الاتصال
-  remoteTestConnectionSuccess: الاتصال نجح تمام.
-  remoteUninstallConfirmMessage: ده هيعطل ويشيل خدمة systemd على السيرفر البعيد من غير ما يمسح الملفات.
-  remoteUninstallService: إلغاء تثبيت الخدمة
-  remoteRunInstall: تثبيت أو إصلاح
-  remoteWatchLog: متابعة السجل المباشر
-  remoteWorldAlways: استبدال العالم في كل مرة
-  remoteWorldDeployment: نشر عالم النسخة
-  remoteWorldDeploymentHint: المزامنة العادية مش هترفع العالم إلا لو الإعداد ده متفعل.
-  remoteWorldFirstInstall: رفع العالم لو السيرفر ملوش عالم بس
-  remoteWorldNever: عدم رفع العالم نهائياً
-  remoteWorldPresent: عالم السيرفر البعيد
-  remoteWorld: World
-  remoteWorldWillDeploy: العالم المختار هيترفع في المزامنة دي.
   serverName: اسم السيرفر
-  serviceInstall: تثبيت الخدمة
-  serviceManagedLaunch: تشغيل عبر خدمة النظام
-  serviceManager: مدير الخدمات
-  serviceName: اسم الخدمة
-  serviceNameHint: اسم خدمة النظام
-  serviceNotInstalled: الخدمة مش متثبتة
-  serviceStartCommand: أمر تشغيل الخدمة
-  serviceSystemd: systemd --user
-  serviceWindows: خدمة Windows
-  serviceWindowsCommandHint: أمر خدمة ويندوز
   serversListTitle: السيرفرات
-  target: الهدف
-  targetLocal: localhost
-  targetLocalHint: تشغيل محلي على الكمبيوتر ده
-  targetRemote: سيرفر بعيد (SSH)
-  targetRemoteHint: إدارة سيرفر لينكس عن بعد عبر SSH
   unbindUpstream: إلغاء الربط
   unknown: سيرفر غير معروف
   unknownDescription: سيرفر غير معروف. يرجى التحديث
@@ -1989,7 +1882,6 @@ server:
   useAsUpstreamHint: النسخة هتتبع إصدار ماينكرافت اللي السيرفر شغال بيه.
   version: السيرفر بيتطلب نسخة
   versionHint: إصدار ماينكرافت المراد عمل بينج ليه
-  worldPreserve: الحفاظ على عالم السيرفر البعيد
 serverStatus:
   nohost: §4مش قادرين نلاقي المضيف!
   ping: جاري البينج...
@@ -2422,14 +2314,6 @@ tutorial:
     modpackMetaTitle: تفاصيل المودباك
     modpackOptionsDescription: اختر فولدر التصدير والتنسيقات (زي Modrinth أو CurseForge).
     modpackOptionsTitle: خيارات التصدير
-    serverLaunchDescription: شغل أو وقف السيرفر المخصص للنسخة دي مباشرة من الشريط العلوي.
-    serverLaunchTitle: تشغيل / إيقاف السيرفر
-    serverPropertiesDescription: ضبط البورت والصعوبة ورسالة MOTD وأقصى عدد للاعبين والقواعد.
-    serverPropertiesTitle: إعدادات السيرفر
-    serverServiceDescription: إدارة السيرفر كخدمة نظام بالخلفية لضمان استمرار تشغيله تلقائياً.
-    serverServiceTitle: خدمة النظام
-    serverTargetDescription: اختر بين تشغيل السيرفر محلياً على جهازك أو إدارة سيرفر لينكس عبر SSH.
-    serverTargetTitle: مكان تشغيل السيرفر
     versionDescription: اختر إصدار ماينكرافت ومود لودر مثل Forge أو Fabric أو Quilt أو NeoForge.
     versionTitle: إصدار ماينكرافت والمود لودر
   instanceAddDescription: اضغط على الزرار ده لاستيراد نسخة ماينكرافت موجودة أو إنشاء نسخة جديدة تماماً من الصفر أو من حزمة مودات.

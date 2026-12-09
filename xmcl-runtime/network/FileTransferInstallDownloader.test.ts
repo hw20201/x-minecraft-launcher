@@ -13,7 +13,9 @@ afterEach(() => {
 
 describe('FileTransferInstallDownloader', () => {
   test('translates manifest files and enables the adaptive controller for BMCL batches', async () => {
-    const controller = {} as DownloadController
+    const controller = {
+      isReassignable: (origin: string) => origin.includes('bmclapi2.bangbang93.com'),
+    } as DownloadController
     vi.mocked(downloadMultiple).mockResolvedValue([
       { status: 'fulfilled', value: undefined },
       { status: 'fulfilled', value: undefined },

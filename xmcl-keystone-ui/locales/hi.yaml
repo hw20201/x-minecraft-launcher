@@ -1842,8 +1842,6 @@ search:
   noResults: कोई परिणाम नहीं मिला
   pageSize: प्रति पृष्ठ परिणाम
 server:
-  launch: सर्वर लॉन्च करें
-  stop: सर्वर रोकें
   acceptingMinecraftVersion: माइनक्राफ्ट संस्करण स्वीकार कर रहा है
   addServer: सर्वर जोड़ें
   address: सर्वर पता
@@ -1856,14 +1854,6 @@ server:
   emptyHint: इस इंस्टेंस के servers.dat में अभी कोई सर्वर नहीं है। शुरू करने के लिए जोड़ें।
   entryCount: '{count} सर्वर'
   expectedVersions: समर्थित संस्करण
-  export: सर्वर निर्यात करें
-  exportNoFilesHint: कोई सर्वर फ़ाइल नहीं मिली। कुछ फ़ाइलें जनरेट करने के लिए एक बार स्थानीय सर्वर चलाएँ।
-  exportOption: सर्वर निर्यात विकल्प
-  exportSSHAuthenticationFailed: सभी प्रमाणीकरण विधियाँ विफल रहीं। कृपया यूज़रनेम/पासवर्ड या निजी कुंजी की जाँच करें।
-  exportSSHOptions: SSH विकल्प
-  exportSSHPrivateKeyPath: SSH निजी कुंजी पथ
-  exportSSHRemotePath: रिमोट सर्वर पाथ
-  exportToFolder: फ़ोल्डर में निर्यात करें
   filterVersion: सर्वर द्वारा रिपोर्ट किए गए Minecraft संस्करण को फ़िल्टर करें
   host: होस्ट
   hostHint: सर्वर का होस्ट (पोर्ट सहित)
@@ -1872,11 +1862,7 @@ server:
   launchClient: इसके बजाय क्लाइंट लॉन्च करें
   launchPinned: पिन किया गया
   launchTargetHint: यह इंस्टेंस सीधे पिन किए गए सर्वर में लॉन्च होता है। क्लाइंट पर वापस जाएं?
-  maxPlayers: अधिकतम खिलाड़ी
-  motd: सर्वर MOTD
   nameHint: मल्टीप्लेयर सूची में प्रदर्शित नाम
-  nogui: सर्वर GUI नहीं
-  onlineMode: ऑनलाइन मोड
   pin: सर्वर पिन करें
   pinAfterSave: सहेजने के बाद डिफ़ॉल्ट लॉन्च लक्ष्य के रूप में पिन करें
   ping: पिंग
@@ -1884,101 +1870,8 @@ server:
   pinnedHeader: 'पिन किया गया: {name}'
   players: खिलाड़ी
   port: पोर्ट
-  clearLog: लॉग साफ़ करें
-  log: सर्वर लॉग
-  logWaiting: सर्वर आउटपुट की प्रतीक्षा है...
-  remoteActionSuccess: Done.
-  remoteAdmin: रिमोट सर्वर व्यवस्थापक
-  remoteAuthMethod: प्रमाणीकरण
-  remoteAuthPassword: पासवर्ड
-  remoteAuthPrivateKey: निजी कुंजी
-  remoteBuildOfflinePackage: ऑफ़लाइन पैकेज बनाएं
-  remoteConnected: कनेक्टेड
-  remoteConnection: कनेक्शन
-  remoteDeployment: तैनाती
-  remoteDeploy: तैनात करें
-  remoteDisk: Disk
-  remoteConfigFiles: कॉन्फ़िगरेशन फ़ाइलें
-  remoteExtraFiles: अतिरिक्त फ़ाइलें
-  remoteForgetCredentials: सहेजे गए क्रेडेंशियल भूलें
-  remoteInstallService: सेवा स्थापित करें
-  remoteLoad: लोड
-  remoteLog: रिमोट सर्वर लॉग
-  remoteMemory: मेमोरी
-  remoteMods: Mods
-  remoteNoWorldSelected: कोई इंस्टेंस विश्व चयनित नहीं
-  remoteJavaRequired: रिमोट लिनक्स होस्ट पर जावा उपलब्ध नहीं है।
-  remoteLinuxRequired: केवल लिनक्स SSH लक्ष्य समर्थित हैं।
-  remoteNotConfiguredHint: स्थिति, सेवा नियंत्रण और लॉग सक्षम करने के लिए ऊपर दिए गए विवरण भरें।
-  remotePathNotWritable: रिमोट सर्वर निर्देशिका लिखने योग्य नहीं है।
-  remotePathWritable: निर्देशिका लिखने योग्य है
-  remotePolicyInitialize: एक बार आरंभ करें
-  remotePolicyMirror: दर्पण (Mirror)
-  remotePolicyOverlay: ओवरले
-  remotePolicyPreserve: संरक्षित रखें
-  remotePreview: परिवर्तनों का पूर्वावलोकन
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: क्रेडेंशियल याद रखें (OS कीचेन)
-  remoteReconcileReady: लक्ष्य इस इंस्टेंस से मेल खाता है और कंसोल जुड़ा हुआ है।
-  remoteRestartService: सेवा पुनरारंभ करें
-  remoteSavedCredentialsHint: सहेजे गए क्रेडेंशियल का उपयोग कर रहे हैं — रखने के लिए खाली छोड़ें।
-  remoteService: systemd सेवा
-  remoteServiceActive: चल रहा है
-  remoteServerInstalled: सर्वर फ़ाइलें स्थापित
-  remoteServiceName: सेवा का नाम
-  remoteServiceNameHint: systemd --user इकाई नाम, उदा. mc-server
-  remoteSelectedFiles: '{count} सर्वर फ़ाइलें चयनित'
-  remoteSelectFiles: फ़ाइलें चुनें
-  remoteStartCommand: प्रारंभ आदेश
-  remoteStartCommandHint: उदा. java -jar server.jar nogui
-  remoteStartService: Start
-  remoteStatus: स्थिति
-  remoteSystemdRequired: रिमोट होस्ट पर systemd उपयोगकर्ता सेवाएं उपलब्ध नहीं हैं।
-  remoteTargetName: लक्ष्य नाम
-  remoteStopService: Stop
-  remoteStopWatchLog: निगरानी रोकें
-  remoteTestConnection: कनेक्शन का परीक्षण करें
-  remoteTestConnectionSuccess: कनेक्शन सफल रहा।
-  remoteUninstallConfirmMessage: यह रिमोट होस्ट पर systemd इकाई को हटाता है। सर्वर फ़ाइलें सुरक्षित रहेंगी।
-  remoteUninstallService: सेवा अनइंस्टॉल करें
-  remoteRunInstall: स्थापित करें या मरम्मत करें
-  remoteWatchLog: लाइव लॉग देखें
-  remoteWorldAlways: हर मिलान पर बदलें
-  remoteWorldDeployment: इंस्टेंस विश्व तैनाती
-  remoteWorldDeploymentHint: नियमित सिंक कभी भी विश्व डेटा अपलोड नहीं करता जब तक स्पष्ट अनुमति न हो।
-  remoteWorldFirstInstall: केवल तभी आरंभ करें जब लक्ष्य में कोई विश्व न हो
-  remoteWorldNever: कभी भी विश्व अपलोड न करें
-  remoteWorldPresent: लक्ष्य सर्वर विश्व
-  remoteWorld: World
-  remoteWorldWillDeploy: चयनित इंस्टेंस विश्व इस सिंक द्वारा अपलोड किया जाएगा।
   serverName: सर्वर का नाम
-  serviceInstall: सेवा स्थापित करें
-  serviceManagedLaunch: सेवा-प्रबंधित लॉन्च
-  serviceManager: सेवा प्रबंधक
-  serviceName: सेवा का नाम
-  serviceNameHint: सिस्टम सेवा नाम
-  serviceNotInstalled: सेवा स्थापित नहीं है
-  serviceStartCommand: सेवा प्रारंभ आदेश
-  serviceSystemd: systemd --user
-  serviceWindows: Windows सेवा
-  serviceWindowsCommandHint: Windows सेवा आदेश
   serversListTitle: सर्वर सूची
-  target: लक्ष्य
-  targetLocal: localhost
-  targetLocalHint: इस कंप्यूटर पर स्थानीय रूप से चलाएं
-  targetRemote: रिमोट सर्वर (SSH)
-  targetRemoteHint: SSH के माध्यम से रिमोट लिनक्स सर्वर प्रबंधित करें
   unbindUpstream: अनबाइंड करें
   unknown: अज्ञात सर्वर
   unknownDescription: अज्ञात सर्वर। कृपया रिफ्रेश करें
@@ -1991,7 +1884,6 @@ server:
   useAsUpstreamHint: इंस्टेंस सर्वर द्वारा रिपोर्ट किए गए Minecraft संस्करण का पालन करेगा।
   version: सर्वर के लिए आवश्यक संस्करण
   versionHint: पिंग करने के लिए Minecraft संस्करण
-  worldPreserve: लक्ष्य विश्व को संरक्षित रखें
 serverStatus:
   nohost: §4होस्ट नहीं मिल रहा!
   ping: पिंग किया जा रहा है...
@@ -2424,14 +2316,6 @@ tutorial:
     modpackMetaTitle: मॉडपैक विवरण
     modpackOptionsDescription: लक्ष्य फ़ोल्डर और प्रारूप (जैसे Modrinth या CurseForge) चुनें।
     modpackOptionsTitle: निर्यात विकल्प
-    serverLaunchDescription: शीर्षक से सीधे इस इंस्टेंस के लिए समर्पित सर्वर लॉन्च करें या रोकें।
-    serverLaunchTitle: सर्वर लॉन्च / रोकें
-    serverPropertiesDescription: पोर्ट, कठिनाई, MOTD, खिलाड़ी सीमा और गेम नियम कॉन्फ़िगर करें।
-    serverPropertiesTitle: सर्वर कॉन्फ़िगरेशन
-    serverServiceDescription: निरंतर अपटाइम के लिए सर्वर को बैकग्राउंड OS सेवा के रूप में प्रबंधित करें।
-    serverServiceTitle: सिस्टम सेवा
-    serverTargetDescription: कंप्यूटर पर स्थानीय रूप से चलाने या SSH के माध्यम से रिमोट लिनक्स सर्वर प्रबंधित करने में से चुनें।
-    serverTargetTitle: सर्वर लक्ष्य
     versionDescription: Minecraft संस्करण और Forge, Fabric, Quilt या NeoForge लोडर चुनें।
     versionTitle: Minecraft और लोडर संस्करण
   instanceAddDescription: मौजूदा माइनक्राफ्ट इंस्टेंस को आयात करने या शुरुआत से या मॉडपैक से एक नया बनाने के लिए इस बटन पर क्लिक करें।

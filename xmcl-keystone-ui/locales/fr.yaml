@@ -1782,8 +1782,6 @@ search:
   noResults: Aucun résultat trouvé
   pageSize: Résultats par page
 server:
-  launch: Lancer le serveur
-  stop: Arrêter le serveur
   acceptingMinecraftVersion: Accepter la version Minecraft
   addServer: Ajouter un serveur
   address: Adresse du serveur
@@ -1796,14 +1794,6 @@ server:
   emptyHint: Aucun serveur dans le fichier servers.dat de cette instance. Ajoutez-en un pour commencer.
   entryCount: '{count} serveur | {count} serveurs'
   expectedVersions: Versions prises en charge
-  export: Serveur d'exportation
-  exportNoFilesHint: Aucun fichier de serveur trouvé. Vous pouvez exécuter un serveur sur local une fois pour générer des fichiers.
-  exportOption: Options d'exportation de serveur
-  exportSSHAuthenticationFailed: Toutes les méthodes d'authentification ont échoué. Veuillez vérifier le nom d'utilisateur / mot de passe ou la clé privée.
-  exportSSHOptions: Options SSH
-  exportSSHPrivateKeyPath: Chemin de la clé privée SSH
-  exportSSHRemotePath: Chemin de serveur distant
-  exportToFolder: Exporter vers le dossier
   filterVersion: Le serveur de filtrage a répondu à la version de Minecraft
   host: Héberger
   hostHint: L'hôte (avec le port) du serveur
@@ -1812,11 +1802,7 @@ server:
   launchClient: Lancer le client à la place
   launchPinned: Épinglé
   launchTargetHint: Cette instance se lance directement sur le serveur épinglé. Revenir au client ?
-  maxPlayers: Le maximum de joueurs
-  motd: Serveur MOTD
   nameHint: Nom affiché dans la liste Multijoueur
-  nogui: Pas d'interface graphique du serveur
-  onlineMode: Mode en ligne
   pin: Épingler le serveur
   pinAfterSave: Épingler comme cible de lancement par défaut après enregistrement
   ping: Ping
@@ -1824,101 +1810,8 @@ server:
   pinnedHeader: 'Épinglé : {name}'
   players: Joueurs
   port: Port
-  clearLog: Effacer le journal
-  log: Journal du serveur
-  logWaiting: La sortie du serveur apparaîtra ici après le lancement.
-  remoteActionSuccess: Done.
-  remoteAdmin: Administration serveur distant
-  remoteAuthMethod: Authentification
-  remoteAuthPassword: Mot de passe
-  remoteAuthPrivateKey: Clé privée
-  remoteBuildOfflinePackage: Créer un package hors ligne
-  remoteConnected: Connecté
-  remoteConnection: Connexion
-  remoteDeployment: Déploiement
-  remoteDeploy: Déployer
-  remoteDisk: Disque
-  remoteConfigFiles: Fichiers de configuration
-  remoteExtraFiles: Fichiers supplémentaires
-  remoteForgetCredentials: Oublier les identifiants enregistrés
-  remoteInstallService: Installer le service
-  remoteLoad: Charge moyenne
-  remoteLog: Journal distant
-  remoteMemory: Mémoire
-  remoteMods: Mods
-  remoteNoWorldSelected: Aucun monde d'instance sélectionné
-  remoteJavaRequired: Java n'est pas disponible sur l'hôte Linux distant.
-  remoteLinuxRequired: Seules les cibles Linux SSH sont prises en charge.
-  remoteNotConfiguredHint: Renseignez les détails de connexion ci-dessus pour activer le statut, le service et les journaux.
-  remotePathNotWritable: Le répertoire du serveur distant n'est pas accessible en écriture.
-  remotePathWritable: Répertoire accessible en écriture
-  remotePolicyInitialize: Initialiser une fois
-  remotePolicyMirror: Miroir
-  remotePolicyOverlay: Superposition
-  remotePolicyPreserve: Préserver
-  remotePreview: Aperçu des modifications
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Mémoriser les identifiants (trousseau d'accès OS)
-  remoteReconcileReady: La cible correspond à cette instance et la console est attachée.
-  remoteRestartService: Redémarrer
-  remoteSavedCredentialsHint: Identifiants enregistrés actifs — laissez vide pour conserver, ou tapez pour remplacer.
-  remoteService: Service systemd
-  remoteServiceActive: En cours d'exécution
-  remoteServerInstalled: Fichiers serveur installés
-  remoteServiceName: Nom du service
-  remoteServiceNameHint: Nom de l'unité systemd --user, ex. mc-server
-  remoteSelectedFiles: '{count} fichiers serveur sélectionnés'
-  remoteSelectFiles: Sélectionner des fichiers
-  remoteStartCommand: Commande de démarrage
-  remoteStartCommandHint: ex. java -jar server.jar nogui
-  remoteStartService: Démarrer
-  remoteStatus: Statut
-  remoteSystemdRequired: Les services utilisateur systemd ne sont pas disponibles sur l'hôte Linux distant.
-  remoteTargetName: Nom de la cible
-  remoteStopService: Arrêter
-  remoteStopWatchLog: Arrêter de suivre
-  remoteTestConnection: Tester la connexion
-  remoteTestConnectionSuccess: Connexion réussie.
-  remoteUninstallConfirmMessage: Cela désactive et supprime l'unité systemd sur l'hôte distant. Les fichiers du serveur ne sont pas modifiés.
-  remoteUninstallService: Désinstaller le service
-  remoteRunInstall: Installer ou réparer
-  remoteWatchLog: Suivre le journal en direct
-  remoteWorldAlways: Remplacer à chaque synchronisation
-  remoteWorldDeployment: Déploiement du monde de l'instance
-  remoteWorldDeploymentHint: La synchronisation de routine n'envoie jamais le monde sauf autorisation explicite de cette règle.
-  remoteWorldFirstInstall: Initialiser uniquement lorsque la cible n'a pas de monde
-  remoteWorldNever: Ne jamais téléverser de monde
-  remoteWorldPresent: Monde cible
-  remoteWorld: Monde
-  remoteWorldWillDeploy: Le monde sélectionné sera téléversé lors de cette réconciliation.
   serverName: Nom du serveur
-  serviceInstall: Installer le service
-  serviceManagedLaunch: Utiliser le service du système pour les actions de lancement et d'arrêt
-  serviceManager: Service système
-  serviceName: Nom du service
-  serviceNameHint: Identifiant contenant lettres, chiffres, points, tirets
-  serviceNotInstalled: Non installé
-  serviceStartCommand: Commande de démarrage
-  serviceSystemd: systemd --user
-  serviceWindows: Service Windows
-  serviceWindowsCommandHint: La commande Java est générée à partir de cette instance.
   serversListTitle: Liste des serveurs
-  target: Cible du serveur
-  targetLocal: localhost
-  targetLocalHint: Installer et exécuter le serveur sur cet ordinateur.
-  targetRemote: Cible SSH
-  targetRemoteHint: Connecter, installer, lancer et surveiller un serveur via SSH.
   unbindUpstream: Dissocier
   unknown: Serveur inconnu
   unknownDescription: Serveur inconnu. Veuillez rafraîchir
@@ -1931,7 +1824,6 @@ server:
   useAsUpstreamHint: L'instance suivra la version de Minecraft rapportée par le serveur.
   version: Le serveur nécessite une version
   versionHint: La version Minecraft à pinger
-  worldPreserve: Préserver le monde cible
 serverStatus:
   nohost: §4Impossible de trouver l'hôte !
   ping: Ping...
@@ -2444,14 +2336,6 @@ tutorial:
     modpackMetaTitle: Détails du modpack
     modpackOptionsDescription: Choisissez le dossier d'exportation et les formats (Modrinth ou CurseForge).
     modpackOptionsTitle: Options d'exportation
-    serverLaunchDescription: Démarrez ou arrêtez le serveur dédié de cette instance directement depuis l'en-tête.
-    serverLaunchTitle: Démarrer / Arrêter le serveur
-    serverPropertiesDescription: Configurez le port, la difficulté, le MOTD, la limite de joueurs et les règles.
-    serverPropertiesTitle: Configuration du serveur
-    serverServiceDescription: Gérez le serveur en tant que service système d'arrière-plan pour une disponibilité continue.
-    serverServiceTitle: Service système
-    serverTargetDescription: Choisissez d'exécuter en local sur votre PC ou de gérer un serveur Linux distant par SSH.
-    serverTargetTitle: Cible du serveur
     versionDescription: Choisissez la version de Minecraft et les chargeurs Forge, Fabric, Quilt ou NeoForge.
     versionTitle: Version Minecraft & Chargeur
   instanceAddDescription: Cliquez sur ce bouton pour importer Minecraft existant ou en créer un nouveau à partir de zéro ou un modpack.

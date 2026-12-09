@@ -73,39 +73,13 @@
 
   <SettingCard :title="t('instance.launchArguments')" icon="preview">
     <div class="flex flex-wrap items-center gap-2">
-      <span class="font-weight-medium">{{ t('shared.server') }}</span>
-      <v-divider vertical class="mx-1" />
-      <v-btn
-        :disabled="!serverVersionId"
-        icon
-        variant="text"
-        density="comfortable"
-        size="small"
-        @click="copyToClipboard('server')"
-      >
-        <v-icon v-if="!copiedServer">content_copy</v-icon>
-        <v-icon v-else color="primary">check</v-icon>
-      </v-btn>
-      <v-btn
-        :disabled="!serverVersionId"
-        icon
-        variant="text"
-        density="comfortable"
-        size="small"
-        @click="showPreview('server')"
-      >
-        <v-icon>print</v-icon>
-      </v-btn>
-      <span class="mx-2" />
-      <span class="font-weight-medium">{{ t('shared.client') }}</span>
-      <v-divider vertical class="mx-1" />
       <v-btn
         :disabled="!versionId"
         icon
         variant="text"
         density="comfortable"
         size="small"
-        @click="copyToClipboard('client')"
+        @click="copyToClipboard()"
       >
         <v-icon v-if="!copiedClient">content_copy</v-icon>
         <v-icon v-else color="primary">check</v-icon>
@@ -116,7 +90,7 @@
         variant="text"
         density="comfortable"
         size="small"
-        @click="showPreview('client')"
+        @click="showPreview()"
       >
         <v-icon>print</v-icon>
       </v-btn>
@@ -287,7 +261,7 @@ const { model, show, target, confirm, cancel } = useSimpleDialog<'options.txt'>(
   },
 )
 
-async function showPreview(side = 'client' as 'client' | 'server') {
+async function showPreview() {
   try {
     await save()
   } catch (e) {
@@ -295,7 +269,7 @@ async function showPreview(side = 'client' as 'client' | 'server') {
     notify({ level: 'error', icon: 'error', title: title.value, body: description.value })
     return
   }
-  await refresh(side)
+  await refresh('client')
   if (!error.value) {
     isPreviewShown.value = true
   } else {
@@ -308,15 +282,14 @@ async function showPreview(side = 'client' as 'client' | 'server') {
   }
 }
 
-const { versionId, serverVersionId } = injection(kInstanceVersion)
+const { versionId } = injection(kInstanceVersion)
 const copiedClient = ref(false)
-const copiedServer = ref(false)
 const title = ref('')
 const description = ref('')
 const unexpected = ref(false)
 const extraText = ref('')
 const { onError, onException } = useLaunchException(title, description, unexpected, extraText)
-async function copyToClipboard(side = 'client' as 'client' | 'server') {
+async function copyToClipboard() {
   try {
     await save()
   } catch (e) {
@@ -324,20 +297,13 @@ async function copyToClipboard(side = 'client' as 'client' | 'server') {
     notify({ level: 'error', icon: 'error', title: title.value, body: description.value })
     return
   }
-  await refresh(side)
+  await refresh('client')
   if (!error.value) {
     windowController.writeClipboard(command.value)
-    if (side === 'client') {
-      copiedClient.value = true
-      setTimeout(() => {
-        copiedClient.value = false
-      }, 4000)
-    } else {
-      copiedServer.value = true
-      setTimeout(() => {
-        copiedServer.value = false
-      }, 4000)
-    }
+    copiedClient.value = true
+    setTimeout(() => {
+      copiedClient.value = false
+    }, 4000)
   } else {
     if (isException(LaunchException, error.value)) {
       onException(error.value.exception)

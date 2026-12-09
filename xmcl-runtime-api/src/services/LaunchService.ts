@@ -46,9 +46,9 @@ export interface LaunchOptions {
    */
   gameDirectory: string
   /**
-   * Launch client or server
+   * Launch side. The launcher is a pure client, so only `client` is supported.
    */
-  side?: 'client' | 'server'
+  side?: 'client'
   /**
    * The user to launch
    */
@@ -140,8 +140,6 @@ export interface LaunchOptions {
 
   disableElyByAuthlib?: boolean
 
-  nogui?: boolean
-
   /**
    * Resolution settings for Minecraft
    */
@@ -152,7 +150,7 @@ export interface GameProcess {
   pid: number
   launchId: string
   ready: boolean
-  side: 'client' | 'server'
+  side: 'client'
   options: LaunchOptions
 }
 

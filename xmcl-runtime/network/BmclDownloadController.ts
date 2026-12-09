@@ -200,7 +200,7 @@ export class BmclDownloadController implements DownloadController {
   private readonly hosts = new Map<string, Ewma>()
   private readonly global: Ewma = { score: 0, weight: 0, lastUpdate: 0, count: 0 }
 
-  private reassignableHosts = new Set<string>(['bmclapi2.bangbang93.com'])
+  private reassignableHosts = new Set<string>()
 
   /**
    * Rolling stats accumulated since the last {@link snapshot} call, used
@@ -239,13 +239,11 @@ export class BmclDownloadController implements DownloadController {
   /**
    * Declare which hosts are re-assignable CDN endpoints (i.e. re-issuing
    * the request can land on a different mirror). Typically the configured
-   * API-set hosts.
+   * API-set hosts. Replaces the previous set, so a removed api set stops
+   * being treated as a re-assignable mirror.
    */
   setReassignableHosts(hosts: Iterable<string>): void {
-    this.reassignableHosts = new Set(['bmclapi2.bangbang93.com'])
-    for (const h of hosts) {
-      if (h) this.reassignableHosts.add(h)
-    }
+    this.reassignableHosts = new Set(hosts)
   }
 
   onSample(sample: DownloadSample): 'continue' | 'abort' {
@@ -639,7 +637,7 @@ export class BmclDownloadController implements DownloadController {
     this.saveTimer.unref?.()
   }
 
-  private isReassignable(origin: string): boolean {
+  isReassignable(origin: string): boolean {
     try {
       return this.reassignableHosts.has(new URL(origin).hostname)
     } catch {

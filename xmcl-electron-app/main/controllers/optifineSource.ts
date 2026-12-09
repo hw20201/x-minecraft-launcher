@@ -6,14 +6,14 @@ export type OptifineDownloadSource =
 
 export function resolveOptifineDownloadSource(
   version: OptifineVersion,
-  mirrorEnabled: boolean,
+  mirrorUrl: string | undefined,
 ): OptifineDownloadSource {
-  if (mirrorEnabled) {
+  if (mirrorUrl) {
     let minecraft = version.mcversion
     if (minecraft === '1.9' || minecraft === '1.8') minecraft += '.0'
     return {
       type: 'mirror',
-      url: `https://bmclapi2.bangbang93.com/optifine/${minecraft}/${version.type}/${version.patch}`,
+      url: `${mirrorUrl.replace(/\/+$/, '')}/optifine/${minecraft}/${version.type}/${version.patch}`,
     }
   }
   return {

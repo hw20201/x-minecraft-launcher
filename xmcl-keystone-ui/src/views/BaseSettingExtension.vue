@@ -55,29 +55,6 @@
         </v-btn>
       </div>
       <div
-        v-else-if="targetQuery === 'server' && !isBedrock"
-        class="flex items-center justify-end gap-2 overflow-hidden"
-      >
-        <v-btn
-          :color="serverLaunch.running.value ? 'error' : 'primary'"
-          rounded="pill"
-          :variant="serverLaunch.running.value ? 'tonal' : 'flat'"
-          size="large"
-          :prepend-icon="isGamepadActive ? undefined : (serverLaunch.running.value ? 'stop' : 'play_arrow')"
-          data-testid="server-tab-launch"
-          :loading="serverLaunch.loading.value"
-          :disabled="serverLaunch.target.value === 'remote' && !serverLaunch.canLaunch.value"
-          @click="serverLaunch.running.value ? serverLaunch.killServer() : serverLaunch.launchServer()"
-        >
-          <span
-            v-if="isGamepadActive"
-            class="gp-btn__key gp-btn__key--primary mr-2"
-            style="transform: scale(0.85); vertical-align: middle;"
-          >{{ buttonX }}</span>
-          {{ serverLaunch.running.value ? t('server.stop') : t('server.launch') }}
-        </v-btn>
-      </div>
-      <div
         v-else-if="targetQuery === 'modrinth-project'"
         class="flex items-center justify-end overflow-hidden"
       >
@@ -112,7 +89,6 @@ import HomeLaunchButton from './HomeLaunchButton.vue'
 import HomeLaunchButtonStatus from './HomeLaunchButtonStatus.vue'
 import { useQuery } from '@/composables/query'
 import { kModpackExport } from '@/composables/modpack'
-import { kInstanceServerLaunch } from '@/composables/instanceServerLaunch'
 import { useGamepadInnerNav } from '@/composables/gamepad'
 import { useGamepad } from '@/composables/gamepad'
 import { useMediaQuery } from '@vueuse/core'
@@ -147,7 +123,6 @@ const activeTab = computed<BaseSettingTab>(() => {
 const collapseExtension = computed(() => isNarrow.value && targetQuery.value === 'appearance')
 
 const { exportModpack, exporting, loading } = injection(kModpackExport)
-const serverLaunch = injection(kInstanceServerLaunch)
 const { isActive: isGamepadActive, buttonX } = useGamepad()
 const projectEditorAction = useModrinthProjectEditorAction()
 const { instanceTheme, customCss } = injection(kInstanceTheme)
@@ -204,39 +179,6 @@ const contextItems = computed<AvatarItemProps[]>(() => {
       title: t('baseSetting.info.changes'),
       text: projectEditorAction.state.dirty ? t('modified.unsaved') : t('baseSetting.info.saved'),
       color: projectEditorAction.state.dirty ? 'warning' : 'success',
-    }]
-  }
-  if (activeTab.value === 'server') {
-    if (serverLaunch.target.value === 'remote') {
-      const profile = instance.value.remoteServer
-      return [{
-        icon: 'dns',
-        title: t('baseSetting.info.address'),
-        text: profile?.host ? `${profile.host}:${profile.port}` : t('baseSetting.info.notConfigured'),
-      }, {
-        icon: 'person',
-        title: t('user.name'),
-        text: profile?.username || t('baseSetting.info.notSet'),
-      }, {
-        icon: serverLaunch.running.value ? 'play_circle' : 'stop_circle',
-        title: t('baseSetting.info.status'),
-        text: serverLaunch.running.value ? t('baseSetting.info.running') : t('baseSetting.info.stopped'),
-        color: serverLaunch.running.value ? 'success' : undefined,
-      }]
-    }
-    return [{
-      icon: 'lan',
-      title: t('server.port'),
-      text: String(serverLaunch.port.value),
-    }, {
-      icon: 'group',
-      title: t('server.maxPlayers'),
-      text: String(serverLaunch.maxPlayers.value),
-    }, {
-      icon: serverLaunch.running.value ? 'play_circle' : 'stop_circle',
-      title: t('baseSetting.info.status'),
-      text: serverLaunch.running.value ? t('baseSetting.info.running') : t('baseSetting.info.stopped'),
-      color: serverLaunch.running.value ? 'success' : undefined,
     }]
   }
   if (activeTab.value === 'appearance') {

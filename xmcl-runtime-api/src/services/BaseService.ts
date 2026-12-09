@@ -98,6 +98,18 @@ export interface BaseServiceEventMap {
 export interface BaseService extends GenericEventEmitter<BaseServiceEventMap> {
   getNetworkStatus(): Promise<NetworkStatus>
 
+  /**
+   * Probe a download source by measuring the time until its response headers arrive.
+   *
+   * Only `http:`/`https:` urls are accepted. Any HTTP response (even 404) counts as
+   * reachable; the response body is discarded right away. Rejects on timeout
+   * (~5s) or network error with a human-readable message.
+   *
+   * @param url The download source base url
+   * @returns The latency in milliseconds
+   */
+  probeApiSetLatency(url: string): Promise<number>
+
   destroyPool(origin: string): Promise<void>
 
   validateDataDictionary(path: string): Promise<InvalidDirectoryErrorCode>

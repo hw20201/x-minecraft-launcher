@@ -24,7 +24,6 @@ export interface VfsRootStats {
   config?: number
   artifacts?: number
   gameProcesses?: number
-  remoteServer?: string
 }
 
 export interface VfsDirectoryEntry {
@@ -60,16 +59,6 @@ export function createVfsRootEntries(stats: VfsRootStats): VfsDirectoryEntry[] {
     countedFolder('launches', 'recorded game launches with associated evidence', stats.launches),
     countedFolder('config', 'instance config files', stats.config),
     ...(stats.artifacts ? [countedFolder('artifacts', 'temporary Agent tool-output files', stats.artifacts)] : []),
-    {
-      name: 'server',
-      type: 'folder',
-      summary: 'Local dedicated server configuration and logs.',
-    },
-    ...(stats.remoteServer ? [{
-      name: 'remote',
-      type: 'folder' as const,
-      summary: `Remote dedicated server at ${stats.remoteServer}.`,
-    }] : []),
     countedFolder('game-processes', 'running game processes for this instance', stats.gameProcesses),
     { name: 'instance.json', type: 'file', summary: 'Selected instance metadata and runtime settings.' },
     { name: 'options.txt', type: 'file', summary: 'Parsed Minecraft game options.' },
@@ -166,10 +155,6 @@ export function validateVfsText(path: string, content: string, maxBytes = 512 * 
   if (path.endsWith('.json')) validateJsonFile(path, content)
   if (path === 'optionsshaders.txt') validateProperties(content, path)
   if (path === 'config/iris.properties' || path === 'config/oculus.properties') validateShaderProperties(content, path)
-  if (path === 'server/server.properties') validateServerProperties(content)
-  if (path === 'server/eula.txt' && !/^eula=(?:true|false)\n?$/.test(content)) {
-    throw new Error('EULA content must be exactly eula=true or eula=false')
-  }
   return bytes
 }
 
@@ -179,81 +164,6 @@ function validateJsonFile(path: string, content: string) {
     value = JSON.parse(content)
   } catch (error) {
     throw new Error(`Invalid JSON: ${error instanceof Error ? error.message : String(error)}`)
-  }
-  if (!path.startsWith('server/')) return
-  if (!Array.isArray(value)) throw new Error(`${path} must contain a JSON array`)
-
-  for (const [index, entry] of value.entries()) {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`${path}[${index}] must be an object`)
-    const record = entry as Record<string, unknown>
-    if (path === 'server/ops.json') {
-      assertUuid(record, path, index)
-      assertString(record, 'name', path, index)
-      if (!Number.isInteger(record.level) || Number(record.level) < 1 || Number(record.level) > 4) {
-        throw new Error(`${path}[${index}].level must be an integer from 1 to 4`)
-      }
-      if (typeof record.bypassesPlayerLimit !== 'boolean') throw new Error(`${path}[${index}].bypassesPlayerLimit must be boolean`)
-    } else if (path === 'server/whitelist.json') {
-      assertUuid(record, path, index)
-      assertString(record, 'name', path, index)
-    } else if (path === 'server/banned-players.json') {
-      assertUuid(record, path, index)
-      assertString(record, 'name', path, index)
-      validateBanEntry(record, path, index)
-    } else if (path === 'server/banned-ips.json') {
-      assertString(record, 'ip', path, index)
-      if (!isIpAddress(record.ip as string)) throw new Error(`${path}[${index}].ip must be an IPv4 or IPv6 address`)
-      validateBanEntry(record, path, index)
-    }
-  }
-}
-
-function assertUuid(record: Record<string, unknown>, path: string, index: number) {
-  assertString(record, 'uuid', path, index)
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.uuid as string)) {
-    throw new Error(`${path}[${index}].uuid must be a UUID`)
-  }
-}
-
-function isIpAddress(value: string) {
-  const ipv4 = value.split('.')
-  if (ipv4.length === 4 && ipv4.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255)) return true
-  return value.includes(':') && /^[0-9a-f:]+$/i.test(value) && value.split(':').length <= 8
-}
-
-function assertString(record: Record<string, unknown>, key: string, path: string, index: number) {
-  if (typeof record[key] !== 'string' || !record[key]) throw new Error(`${path}[${index}].${key} must be a non-empty string`)
-}
-
-function validateBanEntry(record: Record<string, unknown>, path: string, index: number) {
-  for (const key of ['created', 'source', 'expires', 'reason']) assertString(record, key, path, index)
-}
-
-function validateServerProperties(content: string) {
-  const integerRanges: Record<string, [number, number]> = {
-    'server-port': [1, 65535],
-    'query.port': [1, 65535],
-    'rcon.port': [1, 65535],
-    'max-players': [1, 2147483647],
-  }
-  const booleanKeys = new Set([
-    'allow-flight', 'allow-nether', 'broadcast-console-to-ops', 'broadcast-rcon-to-ops',
-    'enable-command-block', 'enable-jmx-monitoring', 'enable-query', 'enable-rcon',
-    'enable-status', 'enforce-secure-profile', 'enforce-whitelist', 'force-gamemode',
-    'generate-structures', 'hardcore', 'hide-online-players', 'log-ips', 'online-mode',
-    'prevent-proxy-connections', 'pvp', 'require-resource-pack', 'spawn-animals',
-    'spawn-monsters', 'spawn-npcs', 'sync-chunk-writes', 'use-native-transport', 'white-list',
-  ])
-  const properties = validateProperties(content, 'server.properties')
-  for (const [key, value] of properties) {
-    if (booleanKeys.has(key) && value !== 'true' && value !== 'false') throw new Error(`${key} must be true or false`)
-    const range = integerRanges[key]
-    if (range) {
-      const number = Number(value)
-      if (!Number.isInteger(number) || number < range[0] || number > range[1]) {
-        throw new Error(`${key} must be an integer from ${range[0]} to ${range[1]}`)
-      }
-    }
   }
 }
 

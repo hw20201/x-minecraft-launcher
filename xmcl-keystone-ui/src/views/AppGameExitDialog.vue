@@ -94,7 +94,6 @@ const data = reactive({
   isShown: false,
   log: '',
   isCrash: false,
-  isServer: false,
   launcherError: false,
   launchId: '',
   crashReportLocation: '',
@@ -106,7 +105,6 @@ watch(() => data.isShown, (isShown) => {
   if (!isShown) {
     data.log = ''
     data.isCrash = false
-    data.isServer = false
     data.launcherError = false
     data.launchId = ''
     data.crashReportLocation = ''
@@ -118,7 +116,7 @@ watch(() => data.isShown, (isShown) => {
 const { t } = useI18n()
 const { path } = injection(kInstance)
 const { show: showRepairDialog } = useDialog<string | undefined>('instance-repair')
-const { getLogContent, getCrashReportContent, getServerLogContent, showLog, showServerLog } = useService(InstanceLogServiceKey)
+const { getLogContent, getCrashReportContent, showLog } = useService(InstanceLogServiceKey)
 
 function openBuildRepair() {
   data.isShown = false
@@ -134,9 +132,7 @@ watch(error, (e) => {
   data.errorLog = JSON.stringify(e, null, 2)
 })
 async function displayLog() {
-  const log = data.isServer
-    ? await getServerLogContent(path.value, 'latest.log')
-    : await getLogContent(path.value, 'latest.log')
+  const log = await getLogContent(path.value, 'latest.log')
   data.log = log
   data.isShown = true
 }
@@ -145,12 +141,11 @@ async function displayCrash(crashReport: string | undefined) {
   data.log = log
   data.isShown = true
 }
-on('minecraft-exit', ({ code, signal, launchId, crashReport, crashReportLocation, errorLog, stdLog, side, elyByAuthlibReplaced, elyByMinecraftVersion }) => {
+on('minecraft-exit', ({ code, signal, launchId, crashReport, crashReportLocation, errorLog, stdLog, elyByAuthlibReplaced, elyByMinecraftVersion }) => {
   if (!code && signal === 'SIGTERM') {
     return
   }
   if (code !== 0) {
-    data.isServer = side === 'server'
     data.launchId = launchId
     data.errorLog = `${errorLog || ''}\n${stdLog || ''}`.trim()
     
@@ -172,8 +167,6 @@ on('minecraft-exit', ({ code, signal, launchId, crashReport, crashReportLocation
 function openFolder() {
   if (data.isCrash) {
     showItemInDirectory(data.crashReportLocation)
-  } else if (data.isServer) {
-    showServerLog(path.value, 'latest.log')
   } else {
     showLog(path.value, 'latest.log')
   }
@@ -193,7 +186,7 @@ function getPrompt(raw?: boolean) {
 }
 function getAgentPrompt() {
   const crashPath = data.crashReportLocation ? toVirtualInstancePath(data.crashReportLocation, path.value) : undefined
-  const logPath = toVirtualInstancePath(`${path.value}/${data.isServer ? 'server/logs' : 'logs'}/latest.log`, path.value)
+  const logPath = toVirtualInstancePath(`${path.value}/logs/latest.log`, path.value)
   return getCrashAgentPrompt(data.log, data.errorLog, crashPath, logPath, data.launchId || undefined)
 }
 </script>

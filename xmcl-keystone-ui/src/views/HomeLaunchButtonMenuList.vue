@@ -94,18 +94,6 @@
           </template>
         </v-list-item>
         <v-list-item
-          v-if="!isBedrock"
-          role="menuitem"
-          :title="t('server.export')"
-          to="/base-setting?target=server"
-        >
-          <template #prepend>
-            <v-icon size="20">
-              ios_share
-            </v-icon>
-          </template>
-        </v-list-item>
-        <v-list-item
           v-if="env && env.os !== 'osx'"
           role="menuitem"
           :title="t('launch.createShortcut')"
@@ -133,15 +121,6 @@
       </template>
     </v-list-item>
 
-    <v-divider v-if="!isBedrock" role="presentation" class="my-1" />
-
-    <v-list-item v-if="!isBedrock" role="menuitem" :title="text" @click="onStartLocalhost">
-      <template #prepend>
-        <v-icon size="20">
-          {{ serverCount > 0 ? 'cancel' : 'play_arrow' }}
-        </v-icon>
-      </template>
-    </v-list-item>
     <v-menu
       v-if="otherUsers.length > 0 && !isBedrock"
       sub menu
@@ -285,11 +264,10 @@ import { kInstanceServerInfo } from '@/composables/instanceServerInfo'
 import { kServerStatusCache } from '@/composables/serverStatus'
 import { kUserContext } from '@/composables/user';
 import { InstanceInstallDialog } from '@/composables/instanceUpdate'
-import { useInstanceVersionServerInstall } from '@/composables/instanceVersionServerInstall'
 import { join } from '@/util/basename';
 import { getInstanceIcon } from '@/util/favicon';
 import { injection } from '@/util/inject'
-import { BaseServiceKey, BedrockServiceKey, BedrockStoragePaths, InstanceOptionsServiceKey, LaunchServiceKey, ModpackServiceKey, parseServerAddress, UserProfile, waitModpackFiles } from '@xmcl/runtime-api';
+import { BaseServiceKey, BedrockServiceKey, BedrockStoragePaths, LaunchServiceKey, ModpackServiceKey, parseServerAddress, UserProfile, waitModpackFiles } from '@xmcl/runtime-api';
 import { isBedrockInstance } from '@xmcl/instance';
 
 const { t } = useI18n()
@@ -305,7 +283,7 @@ onMounted(async () => {
   menuRoot.value?.$el.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
 })
 
-const { serverCount, kill, launch, launchAs, killPid, gameProcesses } = injection(kInstanceLaunch)
+const { kill, launch, launchAs, killPid, gameProcesses } = injection(kInstanceLaunch)
 const { users, userProfile } = injection(kUserContext)
 const { servers } = injection(kInstanceServerInfo)
 const { saves } = injection(kInstanceSave)
@@ -381,30 +359,6 @@ function onLaunchToWorld(world: { name: string }) {
   launch('client', { world: world.name })
 }
 
-const text = computed(() => {
-  if (serverCount.value > 0) {
-    return t('server.stop')
-  }
-  return t('server.launch')
-})
-const { getEULA } = useService(InstanceOptionsServiceKey)
-const { install: installServer } = useInstanceVersionServerInstall()
-const router = useRouter()
-const onStartLocalhost = async () => {
-  if (serverCount.value > 0) {
-    kill('server')
-    return
-  }
-  // If the local server was never configured (EULA not yet accepted), send the
-  // user to the dedicated server tab to set it up. Otherwise launch directly.
-  const eula = await getEULA(path.value)
-  if (!eula) {
-    router.push({ path: '/base-setting', query: { target: 'server' } })
-    return
-  }
-  const version = await installServer()
-  await launch('server', { version })
-}
 
 const isBedrock = computed(() => isBedrockInstance(instance.value))
 const { createLaunchShortcut } = useService(LaunchServiceKey)

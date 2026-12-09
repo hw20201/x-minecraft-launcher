@@ -1679,8 +1679,6 @@ search:
   noResults: Нәтиже табылмады
   pageSize: Беттегі нәтижелер саны
 server:
-  launch: Серверді іске қосу
-  stop: Серверді тоқтату
   acceptingMinecraftVersion: Қабылдайтын Minecraft нұсқасы
   addServer: Сервер қосу
   address: Сервер мекенжайы
@@ -1693,14 +1691,6 @@ server:
   emptyHint: Бұл инстанстың servers.dat файлында әзірге серверлер жоқ. Бастау үшін қосыңыз.
   entryCount: '{count} сервер'
   expectedVersions: Қолдау көрсетілетін нұсқалар
-  export: Серверді экспорттау
-  exportNoFilesHint: Сервер файлдары табылмады. Кейбір файлдарды генерациялау үшін серверді жергіліктіде бір рет іске қосыңыз.
-  exportOption: Сервер экспорттау опциялары
-  exportSSHAuthenticationFailed: Барлық аутентификация әдістері сәтсіз аяқталды. Пайдаланушы аты/құпиясөзді немесе жеке кілтті тексеріңіз.
-  exportSSHOptions: SSH опциялары
-  exportSSHPrivateKeyPath: SSH жеке кілт жолы
-  exportSSHRemotePath: Қашықтағы сервер жолы
-  exportToFolder: Қалтаға экспорттау
   filterVersion: Серверден жауап берген Minecraft нұсқасын сүзгілеу
   host: Хост
   hostHint: Сервердің хосты (портымен бірге)
@@ -1709,11 +1699,7 @@ server:
   launchClient: Оның орнына клиентті іске қосу
   launchPinned: Бекітілген
   launchTargetHint: Бұл инстанс тікелей бекітілген серверге қосылады. Клиентке қайта ауысу керек пе?
-  maxPlayers: Максимал ойыншылар
-  motd: Сервер MOTD
   nameHint: Желілік тізімде көрсетілетін атау
-  nogui: Сервер интерфейсі жоқ
-  onlineMode: Онлайн режим
   pin: Серверді бекіту
   pinAfterSave: Сақтағаннан кейін әдепкі іске қосу мақсаты ретінде бекіту
   ping: Ping
@@ -1721,101 +1707,8 @@ server:
   pinnedHeader: 'Бекітілген: {name}'
   players: Ойыншылар
   port: Порт
-  clearLog: Журналды тазалау
-  log: Сервер журналы
-  logWaiting: Сервер деректері күтілуде...
-  remoteActionSuccess: Done.
-  remoteAdmin: Қашықтағы сервер әкімшісі
-  remoteAuthMethod: Аутентификация
-  remoteAuthPassword: Құпия сөз
-  remoteAuthPrivateKey: Жеке кілт
-  remoteBuildOfflinePackage: Офлайн пакет жасау
-  remoteConnected: Қосылған
-  remoteConnection: Қосылым
-  remoteDeployment: Орналастыру
-  remoteDeploy: Орналастыру
-  remoteDisk: Disk
-  remoteConfigFiles: Баптау файлдары
-  remoteExtraFiles: Қосымша файлдар
-  remoteForgetCredentials: Сақталған деректерді ұмыту
-  remoteInstallService: Қызметті орнату
-  remoteLoad: Жүктеу
-  remoteLog: Қашықтағы сервер журналы
-  remoteMemory: Жад
-  remoteMods: Mods
-  remoteNoWorldSelected: Инстанс әлемі таңдалмаған
-  remoteJavaRequired: Қашықтағы Linux хостында Java табылмады.
-  remoteLinuxRequired: Тек SSH арқылы Linux қолдау табады.
-  remoteNotConfiguredHint: Күйді, қызметті және журналдарды қосу үшін жоғарыдағы қосылым мәліметтерін толтырыңыз.
-  remotePathNotWritable: Қашықтағы сервер каталогына жазу рұқсаты жоқ.
-  remotePathWritable: Каталогқа жазуға болады
-  remotePolicyInitialize: Бір рет іске қосу
-  remotePolicyMirror: Айна (Mirror)
-  remotePolicyOverlay: Қабаттастыру
-  remotePolicyPreserve: Сақтау
-  remotePreview: Өзгерістерді алдын ала қарау
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Деректерді есте сақтау (ОЖ кілттер қоймасы)
-  remoteReconcileReady: Нысана осы инстансқа сәйкес келеді және консоль қосылған.
-  remoteRestartService: Қызметті қайта қосу
-  remoteSavedCredentialsHint: Сақталған деректер қолданылуда — өзгеріссіз қалдыру үшін бос қойыңыз.
-  remoteService: systemd қызметі
-  remoteServiceActive: Жұмыс істеп тұр
-  remoteServerInstalled: Сервер файлдары орнатылды
-  remoteServiceName: Қызмет атауы
-  remoteServiceNameHint: systemd --user бірлік атауы, мыс. mc-server
-  remoteSelectedFiles: '{count} сервер файлы таңдалды'
-  remoteSelectFiles: Файлдарды таңдау
-  remoteStartCommand: Іске қосу пәрмені
-  remoteStartCommandHint: мыс. java -jar server.jar nogui
-  remoteStartService: Start
-  remoteStatus: Күйі
-  remoteSystemdRequired: Қашықтағы хостта systemd пайдаланушы қызметтері қолжетімсіз.
-  remoteTargetName: Нысана атауы
-  remoteStopService: Stop
-  remoteStopWatchLog: Бақылауды тоқтату
-  remoteTestConnection: Қосылымды тексеру
-  remoteTestConnectionSuccess: Қосылым сәтті аяқталды.
-  remoteUninstallConfirmMessage: Бұл қашықтағы хосттағы systemd бірлігін өшіреді. Сервер файлдары өзгеріссіз қалады.
-  remoteUninstallService: Қызметті жою
-  remoteRunInstall: Орнату немесе жөндеу
-  remoteWatchLog: Журналды тікелей бақылау
-  remoteWorldAlways: Әр синхрондауда ауыстыру
-  remoteWorldDeployment: Инстанс әлемін орналастыру
-  remoteWorldDeploymentHint: Арнайы рұқсат берілмесе, кәдімгі синхрондау әлемді ешқашан жүктемейді.
-  remoteWorldFirstInstall: Тек серверде әлем болмағанда ғана іске қосу
-  remoteWorldNever: Әлемді ешқашан жүктемеу
-  remoteWorldPresent: Сервердегі әлем
-  remoteWorld: World
-  remoteWorldWillDeploy: Таңдалған әлем осы синхрондау кезінде жүктеледі.
   serverName: Сервер атауы
-  serviceInstall: Қызметті орнату
-  serviceManagedLaunch: Қызмет арқылы басқарылатын іске қосу
-  serviceManager: Қызмет реттегіші
-  serviceName: Қызмет атауы
-  serviceNameHint: Жүйелік қызмет атауы
-  serviceNotInstalled: Қызмет орнатылмаған
-  serviceStartCommand: Қызметті іске қосу пәрмені
-  serviceSystemd: systemd --user
-  serviceWindows: Windows қызметі
-  serviceWindowsCommandHint: Windows қызметінің пәрмені
   serversListTitle: Серверлер
-  target: Нысана
-  targetLocal: localhost
-  targetLocalHint: Осы компьютерде жергілікті орындау
-  targetRemote: Қашықтағы сервер (SSH)
-  targetRemoteHint: SSH арқылы қашықтағы Linux серверін басқару
   unbindUpstream: Байланысты үзу
   unknown: Белгісіз сервер
   unknownDescription: Белгісіз сервер. Жаңартып көріңіз
@@ -1828,7 +1721,6 @@ server:
   useAsUpstreamHint: Инстанс сервер хабарлаған Minecraft нұсқасын бақылайтын болады.
   version: Сервер қажет ететін нұсқа
   versionHint: Ping жасау үшін Minecraft нұсқасы
-  worldPreserve: Сервердегі әлемді сақтау
 serverStatus:
   nohost: §4Хост табылмады!
   ping: Ping...
@@ -2318,14 +2210,6 @@ tutorial:
     modpackMetaTitle: Модпак мәліметтері
     modpackOptionsDescription: Мақсатты қалтаны және пішімдерді (Modrinth немесе CurseForge сияқты) таңдаңыз.
     modpackOptionsTitle: Экспорт опциялары
-    serverLaunchDescription: Осы инстанстың жеке серверін тікелей тақырыпшадан іске қосыңыз немесе тоқтатыңыз.
-    serverLaunchTitle: Серверді қосу / тоқтату
-    serverPropertiesDescription: Портты, қиындықты, MOTD, ойыншылар шегін және ойын ережелерін баптаңыз.
-    serverPropertiesTitle: Сервер конфигурациясы
-    serverServiceDescription: Тұрақты жұмыс істеуі үшін серверді фондық ОЖ қызметі ретінде басқарыңыз.
-    serverServiceTitle: Жүйелік қызмет
-    serverTargetDescription: Компьютерде жергілікті орындау немесе SSH арқылы қашықтағы Linux серверін басқару.
-    serverTargetTitle: Сервер мақсаты
     versionDescription: Minecraft нұсқасын және Forge, Fabric, Quilt немесе NeoForge жүктеуіштерін таңдаңыз.
     versionTitle: Minecraft және Жүктеуіш нұсқасы
   instanceAddDescription: Бар болып тұрған Minecraft жеке жағдайын импорттау немесе нөлден немесе мод-пактан жаңасын жасау үшін бұл батырманы басыңыз.

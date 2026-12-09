@@ -1842,8 +1842,6 @@ search:
   noResults: Không tìm thấy kết quả
   pageSize: Số kết quả mỗi trang
 server:
-  launch: Khởi chạy máy chủ
-  stop: Dừng máy chủ
   acceptingMinecraftVersion: Chấp nhận phiên bản Minecraft
   addServer: Thêm máy chủ
   address: Địa chỉ máy chủ
@@ -1856,14 +1854,6 @@ server:
   emptyHint: Chưa có máy chủ nào trong servers.dat của bản cài đặt này. Hãy thêm một máy chủ.
   entryCount: '{count} máy chủ'
   expectedVersions: Phiên bản được hỗ trợ
-  export: Xuất máy chủ
-  exportNoFilesHint: Không tìm thấy tệp máy chủ nào. Bạn có thể chạy máy chủ cục bộ một lần để tạo một số tệp.
-  exportOption: Tùy chọn xuất máy chủ
-  exportSSHAuthenticationFailed: Tất cả các phương thức xác thực đều thất bại. Vui lòng kiểm tra tên đăng nhập/mật khẩu hoặc khóa riêng tư.
-  exportSSHOptions: Tùy chọn SSH
-  exportSSHPrivateKeyPath: Đường dẫn khóa riêng SSH
-  exportSSHRemotePath: Đường dẫn máy chủ từ xa
-  exportToFolder: Xuất vào thư mục
   filterVersion: Lọc phiên bản Minecraft máy chủ phản hồi
   host: Địa chỉ host
   hostHint: Địa chỉ host (kèm cổng) của máy chủ
@@ -1872,11 +1862,7 @@ server:
   launchClient: Khởi chạy client thay vào đó
   launchPinned: Đã ghim
   launchTargetHint: Bản cài đặt này sẽ vào thẳng máy chủ được ghim. Quay lại mở client?
-  maxPlayers: Số người chơi tối đa
-  motd: MOTD của máy chủ
   nameHint: Tên hiển thị trong danh sách chơi mạng
-  nogui: Không hiển thị giao diện máy chủ
-  onlineMode: Chế độ chơi mạng bản quyền (Online Mode)
   pin: Ghim máy chủ
   pinAfterSave: Ghim làm mục tiêu khởi chạy mặc định sau khi lưu
   ping: Ping
@@ -1884,101 +1870,8 @@ server:
   pinnedHeader: 'Đã ghim: {name}'
   players: Người chơi
   port: Cổng
-  clearLog: Xóa nhật ký
-  log: Nhật ký máy chủ
-  logWaiting: Đầu ra máy chủ sẽ xuất hiện ở đây sau khi khởi chạy.
-  remoteActionSuccess: Done.
-  remoteAdmin: Quản trị máy chủ từ xa
-  remoteAuthMethod: Xác thực
-  remoteAuthPassword: Mật khẩu
-  remoteAuthPrivateKey: Khóa riêng (Private Key)
-  remoteBuildOfflinePackage: Tạo gói cài đặt ngoại tuyến
-  remoteConnected: Đã kết nối
-  remoteConnection: Kết nối
-  remoteDeployment: Triển khai
-  remoteDeploy: Triển khai
-  remoteDisk: Ổ đĩa
-  remoteConfigFiles: Tệp cấu hình
-  remoteExtraFiles: Tệp bổ sung
-  remoteForgetCredentials: Xóa thông tin đăng nhập đã lưu
-  remoteInstallService: Cài đặt dịch vụ
-  remoteLoad: Tải trung bình
-  remoteLog: Nhật ký từ xa
-  remoteMemory: Bộ nhớ
-  remoteMods: Mod
-  remoteNoWorldSelected: Chưa chọn thế giới nào
-  remoteJavaRequired: Không tìm thấy Java trên máy chủ Linux từ xa.
-  remoteLinuxRequired: Chỉ hỗ trợ máy chủ Linux qua SSH.
-  remoteNotConfiguredHint: Điền thông tin kết nối ở trên và lưu để kích hoạt trạng thái, quản lý dịch vụ và xem nhật ký.
-  remotePathNotWritable: Thư mục trên máy chủ từ xa không có quyền ghi.
-  remotePathWritable: Thư mục có thể ghi
-  remotePolicyInitialize: Khởi tạo một lần
-  remotePolicyMirror: Đồng bộ gương (Mirror)
-  remotePolicyOverlay: Ghi đè (Overlay)
-  remotePolicyPreserve: Bảo lưu
-  remotePreview: Xem trước thay đổi
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Ghi nhớ đăng nhập (Chuỗi khóa hệ điều hành)
-  remoteReconcileReady: Máy chủ đích khớp với bản cài đặt này và bảng điều khiển đã kết nối.
-  remoteRestartService: Khởi động lại
-  remoteSavedCredentialsHint: Đang dùng thông tin đã lưu — để trống để giữ nguyên hoặc nhập để thay thế.
-  remoteService: Dịch vụ systemd
-  remoteServiceActive: Đang chạy
-  remoteServerInstalled: Tệp máy chủ đã được cài đặt
-  remoteServiceName: Tên dịch vụ
-  remoteServiceNameHint: 'Tên đơn vị systemd --user, vd: mc-server'
-  remoteSelectedFiles: Đã chọn {count} tệp máy chủ
-  remoteSelectFiles: Chọn tệp
-  remoteStartCommand: Lệnh khởi động
-  remoteStartCommandHint: 'vd: java -jar server.jar nogui'
-  remoteStartService: Khởi chạy
-  remoteStatus: Trạng thái
-  remoteSystemdRequired: Dịch vụ người dùng systemd không khả dụng trên máy chủ Linux từ xa.
-  remoteTargetName: Tên mục tiêu
-  remoteStopService: Dừng
-  remoteStopWatchLog: Dừng theo dõi
-  remoteTestConnection: Kiểm tra kết nối
-  remoteTestConnectionSuccess: Kết nối thành công.
-  remoteUninstallConfirmMessage: Thao tác này sẽ gỡ bỏ đơn vị systemd trên máy chủ từ xa. Tệp máy chủ sẽ được giữ nguyên.
-  remoteUninstallService: Gỡ cài đặt dịch vụ
-  remoteRunInstall: Cài đặt hoặc sửa chữa
-  remoteWatchLog: Xem nhật ký trực tiếp
-  remoteWorldAlways: Thay thế trong mỗi lần đồng bộ
-  remoteWorldDeployment: Triển khai thế giới
-  remoteWorldDeploymentHint: Đồng bộ định kỳ không bao giờ tải lên dữ liệu thế giới trừ khi chính sách này cho phép.
-  remoteWorldFirstInstall: Chỉ khởi tạo khi máy chủ chưa có thế giới
-  remoteWorldNever: Không bao giờ tải lên thế giới
-  remoteWorldPresent: Thế giới trên máy chủ đích
-  remoteWorld: Thế giới
-  remoteWorldWillDeploy: Thế giới đã chọn sẽ được tải lên trong lần đồng bộ này.
   serverName: Tên máy chủ
-  serviceInstall: Cài đặt dịch vụ
-  serviceManagedLaunch: Sử dụng dịch vụ hệ điều hành cho khởi chạy và dừng
-  serviceManager: Dịch vụ hệ thống
-  serviceName: Tên dịch vụ
-  serviceNameHint: Định danh chứa chữ cái, số, dấu chấm hoặc gạch nối
-  serviceNotInstalled: Chưa cài đặt
-  serviceStartCommand: Lệnh khởi chạy
-  serviceSystemd: systemd --user
-  serviceWindows: Dịch vụ Windows
-  serviceWindowsCommandHint: Lệnh Java được tạo từ phiên bản này.
   serversListTitle: Danh sách máy chủ
-  target: Mục tiêu máy chủ
-  targetLocal: localhost
-  targetLocalHint: Cài đặt và chạy máy chủ trên máy tính này.
-  targetRemote: Mục tiêu SSH
-  targetRemoteHint: Kết nối, cài đặt, khởi chạy và giám sát máy chủ qua SSH.
   unbindUpstream: Hủy liên kết
   unknown: Máy chủ không xác định
   unknownDescription: Máy chủ không xác định. Vui lòng làm mới
@@ -1991,7 +1884,6 @@ server:
   useAsUpstreamHint: Bản cài đặt sẽ tự động điều chỉnh theo phiên bản Minecraft của máy chủ.
   version: Phiên bản yêu cầu của máy chủ
   versionHint: Phiên bản Minecraft cần Ping
-  worldPreserve: Bảo lưu thế giới trên máy chủ đích
 serverStatus:
   nohost: §4Không tìm thấy máy chủ!
   ping: Đang ping...
@@ -2424,14 +2316,6 @@ tutorial:
     modpackMetaTitle: Chi tiết gói mod
     modpackOptionsDescription: Chọn thư mục đích và định dạng xuất (Modrinth hoặc CurseForge).
     modpackOptionsTitle: Tùy chọn xuất
-    serverLaunchDescription: Bật hoặc tắt máy chủ chuyên dụng của phiên bản này trực tiếp từ thanh tiêu đề.
-    serverLaunchTitle: Khởi chạy / Dừng máy chủ
-    serverPropertiesDescription: Điều chỉnh cổng, độ khó, MOTD, giới hạn người chơi và luật trò chơi.
-    serverPropertiesTitle: Cấu hình máy chủ
-    serverServiceDescription: Quản lý máy chủ dưới dạng dịch vụ nền của hệ điều hành để chạy liên tục.
-    serverServiceTitle: Dịch vụ hệ thống
-    serverTargetDescription: Chọn giữa chạy cục bộ trên máy tính hoặc quản lý máy chủ Linux từ xa qua SSH.
-    serverTargetTitle: Mục tiêu máy chủ
     versionDescription: Chọn phiên bản Minecraft và các bộ nạp Forge, Fabric, Quilt hoặc NeoForge.
     versionTitle: Phiên bản Minecraft & Bộ nạp
   instanceAddDescription: Nhấp vào nút này để nhập phiên bản Minecraft hiện có hoặc tạo một phiên bản mới từ đầu hoặc từ modpack.

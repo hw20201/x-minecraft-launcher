@@ -61,7 +61,6 @@ const reinstallDialog = useSimpleDialog<string>((v) => {
   install({
     type: 'reinstall',
     version: v,
-    side: 'client',
   })
 })
 const reinstallDialogModel = reinstallDialog.model

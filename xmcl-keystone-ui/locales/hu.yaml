@@ -1724,8 +1724,6 @@ search:
   noResults: Nincs találat
   pageSize: Találatok oldalanként
 server:
-  launch: Szerver indítása
-  stop: Szerver leállítása
   acceptingMinecraftVersion: Minecraft verzió elfogadása
   addServer: Szerver hozzáadása
   address: Szerver címe
@@ -1738,14 +1736,6 @@ server:
   emptyHint: Még nincsenek szerverek a példány servers.dat fájljában. Adj hozzá egyet a kezdéshez.
   entryCount: '{count} szerver'
   expectedVersions: Támogatott verziók
-  export: Exportáló szerver
-  exportNoFilesHint: Nincs kiszolgáló fájl. Egyszerre futtathatja a kiszolgálót a Local -on, hogy néhány fájlt generáljon.
-  exportOption: Szerver exportálási beállítások
-  exportSSHAuthenticationFailed: Az összes hitelesítési módszer sikertelen. Kérjük, ellenőrizze a felhasználónevet/jelszót vagy a privát kulcsot.
-  exportSSHOptions: SSH opciók
-  exportSSHPrivateKeyPath: SSH privát kulcs elérési útja
-  exportSSHRemotePath: Távoli kiszolgáló elérési útja
-  exportToFolder: Exportálás a mappába
   filterVersion: Szűrő szerver válaszolt Minecraft verzió
   host: Kiszolgáló
   hostHint: A kiszolgáló állomáshelye (porttal együtt)
@@ -1754,11 +1744,7 @@ server:
   launchClient: Kliens indítása helyette
   launchPinned: Rögzítve
   launchTargetHint: Ez a példány közvetlenül a rögzített szerverhez csatlakozik. Visszaváltasz a kliensre?
-  maxPlayers: Maximális játékosokg
-  motd: Szerver MOTD
   nameHint: A többjátékos listában megjelenő név
-  nogui: Nincs Server Gui
-  onlineMode: Online mód
   pin: Szerver rögzítése
   pinAfterSave: Mentés után rögzítés alapértelmezett indítási célként
   ping: Ping
@@ -1766,101 +1752,8 @@ server:
   pinnedHeader: 'Rögzítve: {name}'
   players: Játékosok
   port: Port
-  clearLog: Napló törlése
-  log: Szervernapló
-  logWaiting: A szerver kimenete az indítás után itt jelenik meg.
-  remoteActionSuccess: Done.
-  remoteAdmin: Távoli szerver adminisztráció
-  remoteAuthMethod: Hitelesítés
-  remoteAuthPassword: Jelszó
-  remoteAuthPrivateKey: Privát kulcs
-  remoteBuildOfflinePackage: Offline csomag összeállítása
-  remoteConnected: Csatlakozva
-  remoteConnection: Kapcsolat
-  remoteDeployment: Telepítés
-  remoteDeploy: Telepítés
-  remoteDisk: Lemez
-  remoteConfigFiles: Konfigurációs fájlok
-  remoteExtraFiles: További fájlok
-  remoteForgetCredentials: Mentett adatok elfelejtése
-  remoteInstallService: Szolgáltatás telepítése
-  remoteLoad: Átlagos terhelés
-  remoteLog: Távoli napló
-  remoteMemory: Memória
-  remoteMods: Modok
-  remoteNoWorldSelected: Nincs kiválasztva példányvilág
-  remoteJavaRequired: A Java nem érhető el a távoli Linux gépen.
-  remoteLinuxRequired: Csak Linux SSH célpontok támogatottak.
-  remoteNotConfiguredHint: Töltsd ki a fenti kapcsolat adatait az állapot, vezérlés és naplózás engedélyezéséhez.
-  remotePathNotWritable: A távoli szerverkönyvtár nem írható.
-  remotePathWritable: A könyvtár írható
-  remotePolicyInitialize: Egyszeri inicializálás
-  remotePolicyMirror: Tükrözés (Mirror)
-  remotePolicyOverlay: Ráhelyezés (Overlay)
-  remotePolicyPreserve: Megőrzés
-  remotePreview: Módosítások előnézete
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Adatok megjegyzése (OS kulcstartó)
-  remoteReconcileReady: A célpont megegyezik a példánnyal, a konzol csatlakoztatva.
-  remoteRestartService: Újraindítás
-  remoteSavedCredentialsHint: Mentett adatok érvényben — hagyd üresen a megtartáshoz, vagy írd át a módosításhoz.
-  remoteService: systemd szolgáltatás
-  remoteServiceActive: Fut
-  remoteServerInstalled: Szerverfájlok telepítve
-  remoteServiceName: Szolgáltatás neve
-  remoteServiceNameHint: systemd --user egységnév, pl. mc-server
-  remoteSelectedFiles: '{count} szerverfájl kiválasztva'
-  remoteSelectFiles: Fájlok kiválasztása
-  remoteStartCommand: Indítási parancs
-  remoteStartCommandHint: pl. java -jar server.jar nogui
-  remoteStartService: Indítás
-  remoteStatus: Állapot
-  remoteSystemdRequired: A systemd felhasználói szolgáltatások nem érhetők el a távoli gépen.
-  remoteTargetName: Célpont neve
-  remoteStopService: Leállítás
-  remoteStopWatchLog: Követés leállítása
-  remoteTestConnection: Kapcsolat tesztelése
-  remoteTestConnectionSuccess: Sikeres kapcsolat.
-  remoteUninstallConfirmMessage: Ez letiltja és eltávolítja a systemd egységet a távoli gépen. A szerverfájlok megmaradnak.
-  remoteUninstallService: Szolgáltatás eltávolítása
-  remoteRunInstall: Telepítés vagy javítás
-  remoteWatchLog: Élő napló megtekintése
-  remoteWorldAlways: Csere minden szinkronizáláskor
-  remoteWorldDeployment: Példányvilág telepítése
-  remoteWorldDeploymentHint: A rutinszerű szinkronizálás soha nem tölt fel világot, hac穎k ez a szabály megengedi.
-  remoteWorldFirstInstall: Csak akkor inicializáljon, ha a célon nincs még világ
-  remoteWorldNever: Soha ne töltsön fel világot
-  remoteWorldPresent: Célállomás világa
-  remoteWorld: Világ
-  remoteWorldWillDeploy: A kiválasztott világ feltöltésre kerül ebben a szinkronizálásban.
   serverName: Szerver neve
-  serviceInstall: Szolgáltatás telepítése
-  serviceManagedLaunch: Használja az OS szolgáltatást az indításhoz és leállításhoz
-  serviceManager: Rendszerszolgáltatás
-  serviceName: Szolgáltatás neve
-  serviceNameHint: Azonosító betűkkel, számokkal, pontokkal vagy kötőjelekkel
-  serviceNotInstalled: Nincs telepítve
-  serviceStartCommand: Indítási parancs
-  serviceSystemd: systemd --user
-  serviceWindows: Windows szolgáltatás
-  serviceWindowsCommandHint: A Java parancs ebből a példányból generálódik.
   serversListTitle: Szerverlista
-  target: Szerver cél
-  targetLocal: localhost
-  targetLocalHint: Telepítse és futtassa a szervert ezen a számítógépen.
-  targetRemote: SSH cél
-  targetRemoteHint: Csatlakozás, telepítés, indítás és figyelés SSH-n keresztül.
   unbindUpstream: Szétkapcsolás
   unknown: Ismeretlen szerver
   unknownDescription: Ismeretlen szerver. Frissítsd újra
@@ -1873,7 +1766,6 @@ server:
   useAsUpstreamHint: A példány a szerver által jelentett verziót fogja követni.
   version: A szerver verzióigénye
   versionHint: A Minecraft verzió a Pinghez
-  worldPreserve: Célvilág megőrzése
 serverStatus:
   nohost: §4Nem található a kiszolgáló!
   ping: Pingelés...
@@ -2371,14 +2263,6 @@ tutorial:
     modpackMetaTitle: Modpack részletei
     modpackOptionsDescription: Válaszd ki a célmappát és a formátumot (pl. Modrinth vagy CurseForge modpack).
     modpackOptionsTitle: Exportálási beállítások
-    serverLaunchDescription: Indítsd el vagy állítsd le a példány dedikált szerverét közvetlenül a fejlécre kattintva.
-    serverLaunchTitle: Szerver indítása / leállítása
-    serverPropertiesDescription: Állítsd be a portot, nehézséget, MOTD-t, játékoskorlátot és játékszabályokat.
-    serverPropertiesTitle: Szerver konfigurációja
-    serverServiceDescription: Kezeld a szervert háttérben futó rendszerszolgáltatásként (systemd vagy Windows szolgáltatás).
-    serverServiceTitle: Rendszerszolgáltatás
-    serverTargetDescription: Válassz a helyi futtatás vagy a távoli Linux szerver SSH-n keresztüli kezelése között.
-    serverTargetTitle: Szerver célpontja
     versionDescription: Válassz Minecraft verziót és Forge, Fabric, Quilt vagy NeoForge betöltőt.
     versionTitle: Minecraft és Betöltő verzió
   instanceAddDescription: Erre a gombra kattintva importálhatsz létező Minecraftot vagy hozhatsz létre egy újat a vagy modcsomagot.

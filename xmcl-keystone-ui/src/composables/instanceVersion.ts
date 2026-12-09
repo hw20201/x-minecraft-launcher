@@ -1,6 +1,6 @@
 import type { ResolvedVersion, VersionParseError } from '@xmcl/core'
 import { Instance, PartialRuntimeVersions, RuntimeVersions } from '@xmcl/instance'
-import { InstanceServiceKey, ServerVersionHeader, VersionHeader, VersionServiceKey, findMatchedVersion, getResolvedVersionHeader, isSameForgeVersion } from '@xmcl/runtime-api'
+import { InstanceServiceKey, VersionHeader, VersionServiceKey, findMatchedVersion, getResolvedVersionHeader, isSameForgeVersion } from '@xmcl/runtime-api'
 import { useDebounceFn } from '@vueuse/core'
 import { InjectionKey, Ref } from 'vue'
 import { useRefreshable } from './refreshable'
@@ -21,7 +21,7 @@ export function isResolvedVersion(v?: InstanceResolveVersion): v is (ResolvedVer
   return !!v && 'id' in v
 }
 
-export function useInstanceVersion(instance: Ref<Instance>, local: Ref<VersionHeader[]>, servers: Ref<ServerVersionHeader[]>) {
+export function useInstanceVersion(instance: Ref<Instance>, local: Ref<VersionHeader[]>) {
   const versionHeader = computed(() => {
     if (!instance.value.path) {
       return undefined
@@ -31,11 +31,6 @@ export function useInstanceVersion(instance: Ref<Instance>, local: Ref<VersionHe
       {
         ...instance.value.runtime,
       })
-  })
-
-  const serverVersionHeader = computed(() => {
-    const runtime = instance.value.runtime
-    return getServerHeader(runtime)
   })
 
   const { resolveLocalVersion } = useService(VersionServiceKey)
@@ -138,7 +133,6 @@ export function useInstanceVersion(instance: Ref<Instance>, local: Ref<VersionHe
   }, 500)
   watch([versionHeader, local, instance], dmutate, { deep: true })
 
-  const serverVersionId = computed(() => serverVersionHeader.value?.id)
   const versionId = computed(() => versionHeader.value?.id)
 
   function getVersionHeader(runtime: PartialRuntimeVersions, version = instance.value.version) {
@@ -152,47 +146,11 @@ export function useInstanceVersion(instance: Ref<Instance>, local: Ref<VersionHe
       })
   }
 
-  function getServerHeader(runtime: RuntimeVersions) {
-    const onlyMinecraft = Object.entries(runtime).filter(([k, v]) => k !== 'minecraft' && !!v).length === 0
-    for (const s of servers.value) {
-      if (s.minecraft !== runtime.minecraft) {
-        continue
-      }
-      if (runtime.forge) {
-        if (s.version === runtime.forge && s.type === 'forge') {
-          return s
-        }
-      }
-      if (runtime.fabricLoader) {
-        if (s.version === runtime.fabricLoader && s.type === 'fabric') {
-          return s
-        }
-      }
-      if (runtime.neoForged) {
-        if (s.version === runtime.neoForged && s.type === 'neoforge') {
-          return s
-        }
-      }
-      if (runtime.quiltLoader) {
-        if (s.version === runtime.quiltLoader && s.type === 'quilt') {
-          return s
-        }
-      }
-      if (s.type === 'vanilla' && onlyMinecraft) {
-        return s
-      }
-    }
-    return undefined
-  }
-
   return {
     getVersionHeader,
-    getServerHeader,
     getResolvedVersion,
     versionId,
-    serverVersionId,
     versionHeader,
-    serverVersionHeader,
     error,
     isValidating,
     resolvedVersion,

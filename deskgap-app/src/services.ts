@@ -29,7 +29,6 @@ import { ModMetadataService } from '@xmcl/runtime/moddb/ModMetadataService'
 import { ModpackService } from '@xmcl/runtime/modpack'
 import { PeerService } from '@xmcl/runtime/peer'
 import { PresenceService } from '@xmcl/runtime/presence'
-import { RemoteServerService } from '@xmcl/runtime/remoteServer'
 import { ResourcePackPreviewService } from '@xmcl/runtime/resourcePack'
 import { ServerStatusService } from '@xmcl/runtime/serverStatus'
 import { ThemeService } from '@xmcl/runtime/theme'
@@ -65,7 +64,6 @@ export const definedServices = [
   LaunchService,
   ModpackService,
   InstanceServerInfoService,
-  RemoteServerService,
   ResourcePackPreviewService,
   InstanceManifestService,
   ServerStatusService,
