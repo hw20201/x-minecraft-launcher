@@ -19,7 +19,7 @@ export class InstanceModsService extends AbstractInstanceDomainService implement
     @Inject(kResourceManager) private resourceManager: ResourceManager,
   ) {
     super(app, ResourceDomain.Mods)
-    getRestoreGate(app).guardMethods(this, ['enable', 'disable', 'installToServerInstance'])
+    getRestoreGate(app).guardMethods(this, ['enable', 'disable'])
   }
 
   async enable({ files: mods, path }: UpdateInstanceResourcesOptions): Promise<void> {
