@@ -103,6 +103,18 @@
     />
 
     <v-alert
+      v-if="isOffline"
+      density="compact"
+      variant="tonal"
+      color="info"
+      rounded="lg"
+      class="text-left text-sm min-h-[min-content]"
+      data-testid="login-offline-hint"
+    >
+      {{ t('userServices.offline.hint') }}
+    </v-alert>
+
+    <v-alert
       v-if="errorMessage"
       density="compact"
       variant="tonal"

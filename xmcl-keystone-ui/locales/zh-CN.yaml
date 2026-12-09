@@ -2580,6 +2580,7 @@ userServices:
     name: 离线模式
     password: 无需密码
     uuid: 用户的 UUID (除了特殊用途，否则不填写)
+    hint: 离线账号只能玩单人和离线模式服务器，无法进入正版验证服务器、使用 Mojang 皮肤或访问 Realms。
 userSkin:
   import: 导入皮肤
   importFile: 从文件导入

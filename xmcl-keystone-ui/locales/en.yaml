@@ -2562,6 +2562,7 @@ userServices:
     name: Offline
     password: No Password
     uuid: User UUID (Optional)
+    hint: Offline accounts can play singleplayer and offline-mode servers only. They cannot join online-mode servers, use Mojang skins, or access Realms.
 userSkin:
   classic: Classic
   import: Import Skin
