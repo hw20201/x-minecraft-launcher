@@ -57,27 +57,6 @@ export class InstanceModsService extends AbstractInstanceDomainService implement
     await Promise.all(promises)
   }
 
-  async installToServerInstance(options: UpdateInstanceResourcesOptions): Promise<void> {
-    this.log(`Install ${options.files.length} mods to server instance at ${options.path}`)
-    const modsDir = join(options.path, 'server', 'mods')
-    await ensureDir(modsDir)
-    await emptyDir(modsDir)
-    await this.install({ ...options, path: join(options.path, 'server') })
-  }
-
-  async getServerInstanceMods(path: string): Promise<Array<{ fileName: string; ino: number }>> {
-    const result: Array<{ fileName: string; ino: number }> = []
-
-    const modsDir = join(path, 'server', 'mods')
-    const files = await readdirIfPresent(modsDir)
-    for (const file of files) {
-      const fstat = await stat(join(modsDir, file))
-      result.push({ fileName: file, ino: fstat.ino })
-    }
-
-    return result
-  }
-
   async searchInstalled(keyword: string): Promise<Resource[]> {
     return await this.resourceManager.getResourcesByKeyword(keyword, 'mods/')
   }

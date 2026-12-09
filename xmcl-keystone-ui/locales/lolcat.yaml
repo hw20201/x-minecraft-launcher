@@ -1681,8 +1681,6 @@ search:
   noResults: NO REZULTS FOUNDZ
   pageSize: REZULTS PER PAGEZ
 server:
-  launch: LAUNCH SERVR
-  stop: STOP SERVR
   acceptingMinecraftVersion: ACCEPTING MINECWAFT VERSHUN
   addServer: ADD SERVR
   address: SERVR ADDRSS
@@ -1695,14 +1693,6 @@ server:
   emptyHint: NO SERVRZ IN SERVERS.DAT YET. ADD ONE PLZ!
   entryCount: '{count} SERVR | {count} SERVRZ'
   expectedVersions: SUPPORTED VERSHUNS
-  export: EXPORT SERVR
-  exportNoFilesHint: NO SERVR FILEZ FOUND. U CAN RUN SERVR ON LOCAL ONCE TO GENERATE SOME FILEZ.
-  exportOption: SERVER EXPORT OPSHUNS
-  exportSSHAuthenticationFailed: ALL AUTHENTICASHUN METHODS FAILED. PLZ CHECK USERNAME/PASSWORD OR PRIVATE KEY.
-  exportSSHOptions: SSH OPSHUNS
-  exportSSHPrivateKeyPath: SSH PRIVAT KEY PATH
-  exportSSHRemotePath: REMOTE SERVR PATH
-  exportToFolder: EXPORT TO FOLDR
   filterVersion: FILTR SERVR RESPONDED MINECWAFT VERSHUN
   host: HOST
   hostHint: TEH HOST (WITH PORT) OF DA SERVR
@@ -1711,11 +1701,7 @@ server:
   launchClient: LAUNCH CLIENT INSTEAD LOL
   launchPinned: PINNED
   launchTargetHint: DIS INSTANC JUMPS STRAIGHT INTO PINNED SERVR. SWITCH 2 CLIENT?
-  maxPlayers: MAX PLAYRZ
-  motd: SERVER MOTD
   nameHint: NAME IN MULTIPLAYR LIST
-  nogui: NO SERVER GUI
-  onlineMode: ONLINE MODE
   pin: PIN SERVR
   pinAfterSave: PIN AS DEFAULT LAUNCH TARGET AFTER SAVIN
   ping: PING
@@ -1723,101 +1709,8 @@ server:
   pinnedHeader: 'PINNED: {name}'
   players: PLAYRZ
   port: PORT
-  clearLog: CLEAR LOG
-  log: SERVR LOG
-  logWaiting: SERVR OUTPUT APPEARS HER AFTUR LAUNCH.
-  remoteActionSuccess: Done.
-  remoteAdmin: REMOTE SERVR BOSS
-  remoteAuthMethod: LOGIN WAY
-  remoteAuthPassword: PASSWURD
-  remoteAuthPrivateKey: SECRET KEY
-  remoteBuildOfflinePackage: MAEK OFFLINE PACKAG
-  remoteConnected: CONNECTD
-  remoteConnection: CONNECTSHUN
-  remoteDeployment: DEPLOYMNT
-  remoteDeploy: DEPLOY
-  remoteDisk: DISK
-  remoteConfigFiles: CONFIG FILEZ
-  remoteExtraFiles: EXTRA FILEZ
-  remoteForgetCredentials: FORGET SAVED LOGINS
-  remoteInstallService: INSTALL SERVIZ
-  remoteLoad: LOAD AVRG
-  remoteLog: REMOT LOG
-  remoteMemory: MEMORI
-  remoteMods: MODZ
-  remoteNoWorldSelected: NO WORLD PICKED
-  remoteJavaRequired: NO JAVA ON REMOTE LINUX BOX.
-  remoteLinuxRequired: ONLY LINUX SSH TARGETS ALLOWED.
-  remoteNotConfiguredHint: FILL IN CONNECTION DEETS ABOVE N SAVE 2 GET STATUS N LOGZ.
-  remotePathNotWritable: CANT WRITE 2 REMOTE SERVR DIR.
-  remotePathWritable: DIR IS WRITABLE YAY
-  remotePolicyInitialize: INIT ONCE
-  remotePolicyMirror: MIRROR
-  remotePolicyOverlay: OVERLAY
-  remotePolicyPreserve: KEEP ALONE
-  remotePreview: PREVIEW CHANGEZ
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: REMEMBER LOGINS (KEYCHAIN)
-  remoteReconcileReady: TARGET MATCHES INSTANC N CONSOLE IS CONNECTED.
-  remoteRestartService: RESTART
-  remoteSavedCredentialsHint: USIN SAVED LOGINS — LEAVE BLANK 2 KEEP.
-  remoteService: systemd SERVIZ
-  remoteServiceActive: RUNNIN
-  remoteServerInstalled: SERVR FILEZ INSTALLED
-  remoteServiceName: SERVIZ NAME
-  remoteServiceNameHint: systemd --user NAME, E.G. mc-server
-  remoteSelectedFiles: '{count} SERVR FILEZ PICKED'
-  remoteSelectFiles: PICK FILEZ
-  remoteStartCommand: START COMMAND
-  remoteStartCommandHint: E.G. java -jar server.jar nogui
-  remoteStartService: START
-  remoteStatus: STATUS
-  remoteSystemdRequired: systemd USER SERVIZ NOT FOUND ON REMOTE BOX.
-  remoteTargetName: TARGET NAME
-  remoteStopService: STOP
-  remoteStopWatchLog: STOP WATCHIN LOG
-  remoteTestConnection: TEST CONNECTION
-  remoteTestConnectionSuccess: CONNECTED OK!
-  remoteUninstallConfirmMessage: DIS DISABLEZ N REMOVES systemd UNIT ON REMOTE BOX. FILES STAY.
-  remoteUninstallService: UNINSTALL SERVIC
-  remoteRunInstall: INSTALL OR FIX
-  remoteWatchLog: WATCH LIVE LOGZ
-  remoteWorldAlways: REPLACE ON EVRY SYNC
-  remoteWorldDeployment: INSTANC WORLD UPLOAD
-  remoteWorldDeploymentHint: ROUTINE SYNC NEVER TOUCHES WORLD UNLESS TOLD 2.
-  remoteWorldFirstInstall: ONLY UPLOAD IF TARGET HAS NO WORLD
-  remoteWorldNever: NEVER UPLOAD WORLD
-  remoteWorldPresent: TARGET WORLD
-  remoteWorld: WURLD
-  remoteWorldWillDeploy: SELECTED WORLD WILL BE UPLOADED IN DIS SYNC.
   serverName: SERVR NAME
-  serviceInstall: INSTALL SERVIC
-  serviceManagedLaunch: USE OS SERVIC 4 LAUNCH N STOP ACTIONZ
-  serviceManager: SYSTM SERVIC
-  serviceName: SERVIC NAME
-  serviceNameHint: IDENTIFIR WIT LETTRS, NUMBRS, DOTS OR DASHES
-  serviceNotInstalled: NOT INSTALLD
-  serviceStartCommand: START COMMND
-  serviceSystemd: systemd --user
-  serviceWindows: Windows Servic
-  serviceWindowsCommandHint: JAVA COMMND IS GENERATD FRUM DIS INSTANZ.
   serversListTitle: SERVR LIST
-  target: SERVR TARGET
-  targetLocal: localhost
-  targetLocalHint: INSTALL N RUN SERVR ON DIS COMPUTUR.
-  targetRemote: SSH TARGET
-  targetRemoteHint: CONNECT, INSTALL, LAUNCH N WATCH SERVR OVER SSH.
   unbindUpstream: UNBIND
   unknown: UNKNOWN SERVR
   unknownDescription: UNKNOWN SERVR. PLZ REFRESH
@@ -1830,7 +1723,6 @@ server:
   useAsUpstreamHint: INSTANC WILL FOLLOW SERVR MINECRAFT VERSION.
   version: SERVER REQUIRES VERSHUN
   versionHint: TEH MINECWAFT VERSHUN TO PING
-  worldPreserve: KEEP TARGET WORLD
 serverStatus:
   nohost: §4CANNOT FIND HOST!
   ping: PING...
@@ -2321,14 +2213,6 @@ tutorial:
     modpackMetaTitle: MODPACK DEETS
     modpackOptionsDescription: PICK TARGET FOLDER N FORMAT (MODRINTH OR CURSEFORGE).
     modpackOptionsTitle: EXPORT WAYS
-    serverLaunchDescription: START OR STOP DEDICATED SERVR FROM HEADER.
-    serverLaunchTitle: START / STOP SERVR
-    serverPropertiesDescription: PORT, HARDNESS, MOTD, PLAYER LIMIT N RULES.
-    serverPropertiesTitle: SERVR SETTINZ
-    serverServiceDescription: RUN AS BACKGROUND SERVIZ (SYSTEMD OR WINDOWS).
-    serverServiceTitle: SYSTEM SERVIZ
-    serverTargetDescription: RUN ON LOCAL DISK OR REMOTE LINUX WIF SSH.
-    serverTargetTitle: SERVR MACHINE
     versionDescription: PICK MINECRAFT VERSION & FORGE, FABRIC, QUILT OR NEOFORGE.
     versionTitle: MINECRAFT & LOADER
   instanceAddDescription: CLICK THIS BUTTON TO IMPORT EXISTING MINECWAFT INSTANCE OR MAKE A NEW ONE FROM SCRATCH OR MODPACK.

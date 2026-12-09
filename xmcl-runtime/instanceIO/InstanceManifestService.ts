@@ -19,35 +19,6 @@ export class InstanceManifestService extends AbstractService implements IInstanc
   }
 
   @Singleton(p => JSON.stringify(p))
-  async getInstanceServerManifest(options: GetManifestOptions): Promise<Array<InstanceFile>> {
-    const instancePath = options?.path
-
-    const instanceService = await this.app.registry.get(InstanceService)
-
-    const instance = instanceService.state.all[instancePath]
-
-    if (!instance) {
-      throw new InstanceIOException({ instancePath, type: 'instanceNotFound' })
-    }
-
-    let files = [] as Array<InstanceFile>
-
-    const fileWithStats = await getInstanceFiles(join(instancePath, 'server'), this, (filePath) => {
-      if (filePath.startsWith('libraries') || filePath.startsWith('versions') || filePath.startsWith('assets')) {
-        return true
-      }
-      if (filePath.endsWith('.DS_Store') || filePath.endsWith('.gitignore')) {
-        return true
-      }
-      return false
-    })
-
-    files = fileWithStats.map(([file]) => file)
-
-    return files
-  }
-
-  @Singleton(p => JSON.stringify(p))
   async getInstanceManifest(options: GetManifestOptions): Promise<InstanceManifest> {
     const instancePath = options?.path
 

@@ -10,7 +10,6 @@ export const pluginDiscreteGPULinux: LauncherAppPlugin = async (app) => {
       name: 'discrete-gpu-linux',
       async onBeforeLaunch(input, payload) {
         if (app.platform.os !== 'linux') return
-        if (payload.side === 'server') return
         const ops = payload.options
         const settings = await app.registry.get(kSettings)
         if (settings.enableDedicatedGPUOptimization) {

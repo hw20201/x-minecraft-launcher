@@ -40,7 +40,6 @@ export const pluginLinuxDisplay: LauncherAppPlugin = async (app) => {
     service.registerMiddleware({
       name: 'linux-display',
       async onBeforeLaunch(_, payload) {
-        if (payload.side !== 'client') return
 
         const env = payload.options.extraExecOption?.env ?? process.env
         if (env.DISPLAY) return

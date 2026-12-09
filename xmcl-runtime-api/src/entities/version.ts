@@ -411,22 +411,11 @@ export interface VersionHeader {
   labyMod: string
 }
 
-export type ServerVersionHeader = {
-  id: string
-  minecraft: string
-  type: 'vanilla' | 'forge' | 'fabric' | 'quilt' | 'neoforge'
-  version?: string
-}
-
-export type { ResolvedServerVersion } from '@xmcl/core'
-
 export class LocalVersions {
   /**
    * All the local versions installed in the disk
    */
   local = [] as VersionHeader[]
-
-  servers = [] as ServerVersionHeader[]
 
   localVersions(local: VersionHeader[]) {
     local.forEach(Object.freeze)
@@ -451,13 +440,5 @@ export class LocalVersions {
 
   localVersionRemove(folder: string) {
     this.local = this.local.filter(v => v.id !== folder)
-  }
-
-  serverProfileAdd(profile: ServerVersionHeader) {
-    this.servers.push(profile)
-  }
-
-  serverProfileRemove(id: string) {
-    this.servers = this.servers.filter(p => p.id !== id)
   }
 }

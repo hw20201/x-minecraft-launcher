@@ -18,7 +18,6 @@ import {
   type InstallMarketOptionWithInstance,
   type InstanceDatapack,
   type LaunchOptions,
-  type LinkSaveAsServerWorldOptions,
   type ShareSaveOptions,
   type UpdateSaveOptions,
 } from '@xmcl/runtime-api'
@@ -79,67 +78,7 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
         this.error(e as any)
       }
     })
-    getRestoreGate(app).guardMethods(this, ['linkSaveAsServerWorld', 'cloneSave', 'deleteSave', 'updateSave', 'importSave', 'linkSharedSave', 'unlinkSharedSave', 'installFromMarket', 'deleteSaveChunks', 'pasteSaveChunks', 'importDatapack', 'deleteDatapack', 'installDatapackFromMarket'])
-  }
-
-  async getLinkedSaveWorld(instancePath: string): Promise<string | undefined> {
-    const serverWorldPath = join(instancePath, 'server', 'world')
-    if (await missing(serverWorldPath)) {
-      return undefined
-    }
-    // check if is a link, if so, then read the link and return the link path
-    const linked = await readlinkSafe(serverWorldPath).catch(() => '')
-    if (linked) {
-      return linked
-    }
-
-    return serverWorldPath
-  }
-
-  async linkSaveAsServerWorld(options: LinkSaveAsServerWorldOptions): Promise<void> {
-    const { instancePath, saveName } = options
-    this.log(`Link save ${saveName} as server world in instance ${instancePath}.`)
-
-    requireString(saveName)
-
-    const savePath = isAbsolute(saveName) ? saveName : join(instancePath, 'saves', saveName)
-
-    if (await missing(savePath)) {
-      throw new AnyError('InstanceLinkSaveNotFoundError', 'The save is not found.', undefined, { saveName })
-    }
-
-    const serverWorldPath = join(instancePath, 'server', 'world')
-
-    if (existsSync(serverWorldPath)) {
-      const linkedTarget = await this.getLinkedSaveWorld(instancePath)
-      if (linkedTarget === savePath) {
-        this.log(`The save ${saveName} is already linked as server world in instance ${instancePath}.`)
-        return
-      }
-      if (linkedTarget === serverWorldPath) {
-        // Try to rename the world folder to world-backup
-        let backupPath = join(instancePath, 'world-backup')
-        while (await missing(backupPath)) {
-          try {
-            this.log(`Rename the world folder to world-backup in instance ${instancePath}.`)
-            await rename(serverWorldPath, backupPath)
-          } catch (e) {
-            if (isSystemError(e) && e.code === 'EEXIST') {
-              backupPath += '-backup'
-            } else {
-              throw e
-            }
-          }
-        }
-      } else if (linkedTarget) {
-        // remove the linked world
-        this.log(`Remove the linked world in instance ${instancePath}.`)
-        await rm(serverWorldPath)
-      }
-    }
-
-    this.log(`Link save ${saveName} as server world in instance ${instancePath}.`)
-    await linkDirectory(savePath, serverWorldPath, this)
+    getRestoreGate(app).guardMethods(this, ['cloneSave', 'deleteSave', 'updateSave', 'importSave', 'linkSharedSave', 'unlinkSharedSave', 'installFromMarket', 'deleteSaveChunks', 'pasteSaveChunks', 'importDatapack', 'deleteDatapack', 'installDatapackFromMarket'])
   }
 
   async showDirectory(instancePath: string): Promise<void> {

@@ -7,7 +7,6 @@ export const elyByPlugin: LauncherAppPlugin = (app) => {
     serv.registerMiddleware({
       name: 'elyby',
       onBeforeLaunch: async (input, payload, context) => {
-        if (payload.side === 'server') return
         const user = input.user
         if (user.authority.indexOf('authserver.ely.by') !== -1 && !input.disableElyByAuthlib) {
           const ver = payload.version
@@ -27,7 +26,6 @@ export const elyByPlugin: LauncherAppPlugin = (app) => {
         }
       },
       onAfterLaunch: async (result, input, payload, context) => {
-        if (payload.side === 'server') return
         if (result.code === 0) return
         if (result.crashReport.includes('com.mojang.authlib') || result.errorLog.includes('com.mojang.authlib')) {
           const user = input.user

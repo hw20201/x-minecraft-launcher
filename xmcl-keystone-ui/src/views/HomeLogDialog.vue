@@ -24,23 +24,6 @@
             <v-tab :value="1" :disabled="data.loadingList" @click="goCrash">
               {{ t("logsCrashes.crashes") }}
             </v-tab>
-            <v-tab
-              v-if="data.serverLogs.length > 0"
-              :value="2"
-              :disabled="data.loadingList"
-              @click="goServerLogs"
-            >
-              {{ t("logsCrashes.serverLogs") }}
-              <v-chip
-                size="x-small"
-                class="ml-2"
-                color="white"
-                variant="tonal"
-                label
-              >
-                {{ data.serverLogs.length }}
-              </v-chip>
-            </v-tab>
           </v-tabs>
         </template>
       </v-toolbar>
@@ -67,17 +50,6 @@
             :show-file="_showCrashReport"
           />
         </v-tabs-window-item>
-        <v-tabs-window-item :value="2">
-          <TabItem
-            log
-            :visible="data.tab === 2 && isShown"
-            :files="data.serverLogs"
-            :refreshing="data.loadingList"
-            :get-file-content="_getServerLogContent"
-            :remove-file="removeServerLog"
-            :show-file="_showServerLog"
-          />
-        </v-tabs-window-item>
       </v-tabs-window>
     </v-card>
   </v-dialog>
@@ -94,17 +66,13 @@ import TabItem from "./HomeLogDialogTab.vue";
 const {
   listLogs,
   listCrashReports,
-  listServerLogs,
   removeLog: rmLog,
   removeCrashReport: rmCrash,
-  removeServerLog: rmServerLog,
   getCrashReportContent,
   findLaunchByCrashReport,
   getLogContent,
-  getServerLogContent,
   showLog,
   showCrash: showCrashReport,
-  showServerLog: showServerLogFile,
 } = useService(InstanceLogServiceKey);
 const { isShown, hide } = useDialog("log");
 const { t } = useI18n();
@@ -117,18 +85,14 @@ const data = reactive({
   loadingList: false,
   logs: [] as string[],
   crashes: [] as string[],
-  serverLogs: [] as string[],
 });
 const _getLogContent = (name: string) => getLogContent(path.value, name);
 const _getCrashReportContent = (name: string) =>
   getCrashReportContent(path.value, name);
 const _getCrashReportLaunchId = (name: string) =>
   findLaunchByCrashReport(path.value, name).then((launch) => launch?.launchId);
-const _getServerLogContent = (name: string) =>
-  getServerLogContent(path.value, name);
 const _showLog = (name: string) => showLog(path.value, name);
 const _showCrashReport = (name: string) => showCrashReport(path.value, name);
-const _showServerLog = (name: string) => showServerLogFile(path.value, name);
 
 function loadLogs() {
   data.loadingList = true;
@@ -150,16 +114,6 @@ function loadCrashes() {
       data.loadingList = false;
     });
 }
-function loadServerLogs() {
-  data.loadingList = true;
-  listServerLogs(path.value)
-    .then((l) => {
-      data.serverLogs = l;
-    })
-    .finally(() => {
-      data.loadingList = false;
-    });
-}
 async function removeLog(name: string) {
   await rmLog(path.value, name);
   loadLogs();
@@ -168,21 +122,13 @@ async function removeCrashReport(name: string) {
   await rmCrash(path.value, name);
   loadCrashes();
 }
-async function removeServerLog(name: string) {
-  await rmServerLog(path.value, name);
-  loadServerLogs();
-}
 watch(isShown, (s) => {
   if (s) {
     data.tab = 0;
     loadLogs();
-    // Eagerly load the server logs so the Server Logs tab only appears when
-    // the instance has actually produced any (and its badge count is right).
-    loadServerLogs();
   } else {
     data.logs = [];
     data.crashes = [];
-    data.serverLogs = [];
   }
 });
 function goLog() {
@@ -193,10 +139,6 @@ function goLog() {
 function goCrash() {
   data.tab = 1;
   loadCrashes();
-}
-function goServerLogs() {
-  data.tab = 2;
-  loadServerLogs();
 }
 </script>
 

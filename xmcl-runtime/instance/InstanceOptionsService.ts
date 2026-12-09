@@ -29,21 +29,6 @@ import { requireString } from '../util/object'
 import { existsSync } from 'fs'
 
 /**
- * Top-level files under `<instance>/server/` that the agent / UI may read &
- * write directly. Restricted to a fixed allowlist so callers cannot read or
- * overwrite arbitrary paths.
- */
-const SERVER_FILES = new Set([
-  'server.properties',
-  'eula.txt',
-  'ops.json',
-  'whitelist.json',
-  'banned-ips.json',
-  'banned-players.json',
-  'usercache.json',
-])
-
-/**
  * The service to watch game setting (options.txt) and shader options (optionsshader.txt)
  */
 @ExposeServiceKey(InstanceOptionsServiceKey)
@@ -53,57 +38,7 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     @Inject(kGameDataPath) private getPath: PathResolver,
   ) {
     super(app)
-    getRestoreGate(app).guardMethods(this, ['setServerProperties', 'setServerFile', 'setInstanceConfig', 'removeInstanceConfig', 'setEULA', 'linkGameOptions', 'unlinkGameOptions', 'editIrisShaderOptions', 'editOculusShaderOptions', 'editShaderOptions', 'editGameSetting'])
-  }
-
-  getServerProperties(instancePath: string): Promise<Record<string, string>> {
-    const path = join(instancePath, 'server', 'server.properties')
-    const content = readFile(path, 'utf-8').catch(() => '')
-    const properties = content.then((content) => {
-      const lines = content.split('\n').filter((v) => v.trim().length > 0)
-      const mapped = lines.map((l) => l.split('='))
-      return mapped.reduce((a, b) => Object.assign(a, { [b[0]]: b[1] }), {})
-    })
-    return properties
-  }
-
-  async setServerProperties(
-    instancePath: string,
-    properties: Record<string, string | number | boolean>,
-  ): Promise<void> {
-    const path = join(instancePath, 'server', 'server.properties')
-    const original = await this.getServerProperties(instancePath)
-    const merged = Object.assign(original, properties)
-    const content =
-      Object.entries(merged)
-        .map(([k, v]) => `${k}=${v}`)
-        .join('\n') + '\n'
-    await ensureFile(path)
-    await writeFile(path, content)
-  }
-
-  /**
-   * Resolve a top-level server file to its absolute path, rejecting anything
-   * that is not in the {@link SERVER_FILES} allowlist (including subpaths and
-   * path traversal).
-   */
-  #resolveServerFile(instancePath: string, file: string) {
-    if (basename(file) !== file || !SERVER_FILES.has(file)) {
-      throw new AnyError('ServerFileError', `Invalid or unsupported server file: ${file}`)
-    }
-    return join(instancePath, 'server', file)
-  }
-
-  async getServerFile(instancePath: string, file: string): Promise<string> {
-    const target = this.#resolveServerFile(instancePath, file)
-    const content = await readFile(target, 'utf-8').catch(handleOnlyNotFound)
-    return content ?? ''
-  }
-
-  async setServerFile(instancePath: string, file: string, content: string): Promise<void> {
-    const target = this.#resolveServerFile(instancePath, file)
-    await ensureFile(target)
-    await writeFile(target, content)
+    getRestoreGate(app).guardMethods(this, ['setInstanceConfig', 'removeInstanceConfig', 'linkGameOptions', 'unlinkGameOptions', 'editIrisShaderOptions', 'editOculusShaderOptions', 'editShaderOptions', 'editGameSetting'])
   }
 
   /**
@@ -155,22 +90,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     await unlink(target)
   }
 
-  async getEULA(instancePath: string): Promise<boolean> {
-    const optionsPath = join(instancePath, 'server', 'eula.txt')
-    try {
-      const content = await readFile(optionsPath, 'utf-8')
-      return content.includes('eula=true')
-    } catch {
-      return false
-    }
-  }
-
-  async setEULA(instancePath: string, value: boolean): Promise<void> {
-    const optionsPath = join(instancePath, 'server', 'eula.txt')
-    await ensureFile(optionsPath)
-    return writeFile(optionsPath, `eula=${Boolean(value)}`)
-  }
-
   async watch(path: string) {
     requireString(path)
     const stateManager = await this.app.registry.get(ServiceStateManager)
@@ -203,18 +122,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
           }
         })
 
-        const loadEula = defineAsyncOperation(async (path: string) => {
-          try {
-            const result = await this.getEULA(path)
-            state.eulaSet(result)
-          } catch (e) {
-            if (isSystemError(e)) {
-              this.warn(`An error ocurred during parse eula of ${path}.`)
-              this.warn(e)
-            }
-          }
-        })
-
         this.log(`Start to watch instance options.txt in ${path}`)
 
         const watcher = new FSWatcher({
@@ -231,15 +138,12 @@ export class InstanceOptionsService extends AbstractService implements IInstance
               loadOptions(path)
             } else if (basename(file) === 'optionsshaders.txt') {
               loadShaderOptions(path)
-            } else if (basename(file) === 'eula.txt') {
-              loadEula(path)
             } else if (event === 'unlinkDir' && !file) {
               dispose()
             }
           })
           .add('options.txt')
           .add('optionsshaders.txt')
-          .add(join('server', 'eula.txt'))
 
         return [state, dispose]
       },

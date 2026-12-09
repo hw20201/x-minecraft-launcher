@@ -169,7 +169,6 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
   launchService.registerMiddleware({
     name: 'check-assets',
     async onBeforeLaunch(input, payload) {
-      if (payload.side === 'server') return
       const resolvedVersion = payload.version
       if (!input?.skipAssetsCheck) {
         // const resourceFolder = new MinecraftFolder(getPath())
@@ -207,38 +206,10 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
   launchService.registerMiddleware({
     name: 'check-natives',
     async onBeforeLaunch(input, payload, options) {
-      if (payload.side === 'server') return
       const resourceFolder = new MinecraftFolder(getPath())
       await LaunchPrecheck.checkNatives(resourceFolder, payload.version, payload.options)
     },
   })
-  launchService.registerMiddleware({
-    name: 'expose-server',
-    async onBeforeLaunch(input, payload, options) {
-      if (payload.side === 'client') return
-
-      const peer = await app.registry.getIfPresent(PeerService)
-      if (peer && payload.side === 'server') {
-        const ver = payload.version.minecraftVersion
-        const minecraftToProtocol: Record<string, number> = {}
-        for (const [protocol, vers] of Object.entries(protocolToMinecraft)) {
-          for (const v of vers) {
-            minecraftToProtocol[v] = parseInt(protocol)
-          }
-        }
-        peer.exposePort(25565, minecraftToProtocol[ver] ?? 765)
-      }
-    },
-    async onAfterLaunch(result, input, payload, context) {
-      if (payload.side === 'server') {
-        const peer = await app.registry.getIfPresent(PeerService)
-        if (peer) {
-          peer.unexposePort(25565)
-        }
-      }
-    },
-  })
-
   app.registry.get(InstanceService).then((serv) => {
     serv.state.subscribe('instanceAdd', (instance) => {
       if (instance.edition === 'bedrock') return
@@ -255,53 +226,29 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
   launchService.registerMiddleware({
     name: 'link-assets',
     async onBeforeLaunch(input, payload) {
-      if (payload.side === 'client') {
-        const { version, options } = payload
-        const resourceFolder = new MinecraftFolder(getPath())
-        await LaunchPrecheck.linkAssets(resourceFolder, version, options)
+      const { version, options } = payload
+      const resourceFolder = new MinecraftFolder(getPath())
+      await LaunchPrecheck.linkAssets(resourceFolder, version, options)
 
-        if (!version.inheritances[version.inheritances.length - 1].startsWith('1.4.')) {
-          return
-        }
-        const forgeVersion = resolveForgeVersion(version as any)
-        if (forgeVersion) {
-          await ensureLinkFolderFromRoot(input.gameDirectory, 'libraries')
-        }
+      if (!version.inheritances[version.inheritances.length - 1].startsWith('1.4.')) {
+        return
+      }
+      const forgeVersion = resolveForgeVersion(version as any)
+      if (forgeVersion) {
+        await ensureLinkFolderFromRoot(input.gameDirectory, 'libraries')
+      }
 
-        const fabricVersion = resolveFabricLoaderVersion(version as any)
-        if (fabricVersion) {
-          await Promise.all([
-            ensureLinkFolderFromRoot(input.gameDirectory, '.fabric'),
-            ensureLinkFolderFromRoot(input.gameDirectory, '.mixin.out'),
-          ])
-        }
-
-        const quilt = resolveQuiltVersion(version as any)
-        if (quilt) {
-          await ensureLinkFolderFromRoot(input.gameDirectory, '.cache')
-        }
-      } else {
-        const dir = join(input.gameDirectory, 'server')
-        const { version } = payload
-
-        const fabricVersion = resolveFabricLoaderVersion(version as any)
-        if (fabricVersion) {
-          await Promise.all([
-            ensureLinkFolderFromRoot(dir, '.fabric'),
-            ensureLinkFolderFromRoot(dir, '.mixin.out'),
-          ])
-        }
-
-        const quilt = resolveQuiltVersion(version as any)
-        if (quilt) {
-          await ensureLinkFolderFromRoot(dir, '.cache')
-        }
-
+      const fabricVersion = resolveFabricLoaderVersion(version as any)
+      if (fabricVersion) {
         await Promise.all([
-          ensureLinkFolderFromRoot(dir, 'libraries'),
-          ensureLinkFolderFromRoot(dir, 'versions'),
-          ensureLinkFolder(join(input.gameDirectory, 'config'), join(dir, 'config')),
+          ensureLinkFolderFromRoot(input.gameDirectory, '.fabric'),
+          ensureLinkFolderFromRoot(input.gameDirectory, '.mixin.out'),
         ])
+      }
+
+      const quilt = resolveQuiltVersion(version as any)
+      if (quilt) {
+        await ensureLinkFolderFromRoot(input.gameDirectory, '.cache')
       }
     },
   })
@@ -309,7 +256,6 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
   launchService.registerMiddleware({
     name: 'sync-language',
     async onBeforeLaunch(input, payload) {
-      if (payload.side === 'server') return
       const gameDirectory = payload.options.gamePath
       const inst = (await app.registry.get(InstanceService)).state.all[gameDirectory]
       const settings = await app.registry.get(kSettings)

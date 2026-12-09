@@ -26,7 +26,6 @@ import {
   MarketType,
   parseShaderOptions,
   parseCli,
-  RemoteServerServiceKey,
   stringifyShaderOptions,
   ThemeServiceKey,
   VersionMetadataServiceKey,
@@ -247,7 +246,6 @@ export function useAgentToolFactory() {
   const launchService = useService(LaunchServiceKey)
   const instanceService = useService(InstanceServiceKey)
   const metadata = useService(VersionMetadataServiceKey)
-  const remoteServerService = useService(RemoteServerServiceKey)
   const instanceInstall = useService(InstanceInstallServiceKey)
   const agentService = useService(AgentServiceKey)
   const instances = injection(kInstances)
@@ -338,7 +336,6 @@ export function useAgentToolFactory() {
           ? new Set(gameOptions.resourcePacks.map((name) => name.replace(/^file\//, '')))
           : undefined
         const selectedShaderPack = shaderOptions?.shaderPack
-        const remoteServer = currentInstance(context).remoteServer
         return {
           path: '.',
           entries: createVfsRootEntries({
@@ -372,9 +369,6 @@ export function useAgentToolFactory() {
             config: configFiles?.length,
             artifacts: artifacts?.length,
             gameProcesses: gameProcesses?.length,
-            remoteServer: remoteServer
-              ? `${remoteServer.username}@${remoteServer.host}`
-              : undefined,
           }),
         }
       }
@@ -427,33 +421,6 @@ export function useAgentToolFactory() {
           summary: `${artifact.length} characters; created ${new Date(artifact.createdAt).toISOString()}.`,
         }))
       }
-      if (clean === 'server') {
-        return [
-          'server.properties',
-          'eula.txt',
-          'ops.json',
-          'whitelist.json',
-          'banned-players.json',
-          'banned-ips.json',
-          'usercache.json',
-          'logs',
-        ]
-      }
-      if (clean === 'server/logs')
-        return filterAgentLogFiles(await logService.listServerLogs(instancePath))
-      if (clean === 'remote') return ['server']
-      if (clean === 'remote/server')
-        return [
-          'server.properties',
-          'eula.txt',
-          'ops.json',
-          'whitelist.json',
-          'banned-players.json',
-          'banned-ips.json',
-          'usercache.json',
-          'logs',
-        ]
-      if (clean === 'remote/server/logs') return ['latest.log']
       if (clean === 'game-processes')
         return (await launchService.getGameProcesses()).filter(
           (process) => process.options.gameDirectory === instancePath,
@@ -526,34 +493,6 @@ export function useAgentToolFactory() {
       if (kind === 'crash-reports') return logService.getCrashReportContent(instancePath, rest)
       if (kind === 'config') {
         const content = await optionsService.getInstanceConfig(instancePath, rest)
-        return { path: clean, content, revision: await createVfsRevision(content) }
-      }
-      if (kind === 'server') {
-        if (parts[0] === 'logs') {
-          const content = await logService.getServerLogContent(
-            instancePath,
-            parts.slice(1).join('/'),
-          )
-          return content
-            .split('\n')
-            .slice(-Math.min(Math.max(1, tailLines ?? 200), 2000))
-            .join('\n')
-        }
-        const content = await optionsService.getServerFile(instancePath, rest)
-        return { path: clean, content, revision: await createVfsRevision(content) }
-      }
-      if (kind === 'remote') {
-        if (!currentInstance(context).remoteServer)
-          throw new Error('No remote server is configured for this instance')
-        if (parts[0] !== 'server') throw new Error(`Unknown remote virtual path: ${path}`)
-        const remotePath = parts.slice(1).join('/')
-        if (remotePath === 'logs/latest.log') {
-          return remoteServerService.tailLog(
-            instancePath,
-            Math.min(Math.max(1, tailLines ?? 200), 2000),
-          )
-        }
-        const content = await remoteServerService.readRemoteFile(instancePath, remotePath)
         return { path: clean, content, revision: await createVfsRevision(content) }
       }
       if (kind === 'game-processes')
@@ -719,35 +658,12 @@ export function useAgentToolFactory() {
           executionMode: 'sequential',
           async execute(_id, args: any) {
             const path = normalizeVfsPath(String(args.path), instancePath)
-            const serverFiles = new Set([
-              'server.properties',
-              'eula.txt',
-              'ops.json',
-              'whitelist.json',
-              'banned-players.json',
-              'banned-ips.json',
-            ])
             const isConfig = path.startsWith('config/')
             const isShaderOptions = path === 'optionsshaders.txt'
-            const serverFile = path.startsWith('server/') ? path.slice('server/'.length) : ''
-            const isServerFile = serverFiles.has(serverFile)
-            const remoteServerFile = path.startsWith('remote/server/')
-              ? path.slice('remote/server/'.length)
-              : ''
-            const isRemoteServerFile = serverFiles.has(remoteServerFile)
-            if (!isConfig && !isServerFile && !isRemoteServerFile && !isShaderOptions)
+            if (!isConfig && !isShaderOptions)
               throw new Error(`Unsupported write path: ${path}`)
-            const instance = currentInstance(context)
-            if (isRemoteServerFile && !instance.remoteServer)
-              throw new Error('No remote server is configured for this instance')
-            const relativePath = isConfig
-              ? path.slice('config/'.length)
-              : isServerFile
-                ? serverFile
-                : isRemoteServerFile
-                  ? remoteServerFile
-                  : path
-            const validationPath = isRemoteServerFile ? `server/${remoteServerFile}` : path
+            const relativePath = isConfig ? path.slice('config/'.length) : path
+            const validationPath = path
             if (!relativePath) throw new Error('A file path is required')
 
             const hasContent = typeof args.content === 'string'
@@ -756,8 +672,7 @@ export function useAgentToolFactory() {
               throw new Error('Provide exactly one of content or replacements')
 
             const files = isConfig ? await optionsService.getInstanceConfigFiles(instancePath) : []
-            const exists =
-              isServerFile || isRemoteServerFile || isShaderOptions || files.includes(relativePath)
+            const exists = isShaderOptions || files.includes(relativePath)
             if (!exists && !args.create) throw new Error(`Config file not found: ${path}`)
             if (exists && args.create) throw new Error(`File already exists: ${path}`)
             if (!exists && args.baseRevision !== null)
@@ -766,13 +681,9 @@ export function useAgentToolFactory() {
               throw new Error('baseRevision is required when editing a file')
 
             const getContent = () =>
-              isServerFile
-                ? optionsService.getServerFile(instancePath, relativePath)
-                : isRemoteServerFile
-                  ? remoteServerService.readRemoteFile(instancePath, relativePath)
-                  : isShaderOptions
-                    ? optionsService.getShaderOptions(instancePath).then(stringifyShaderOptions)
-                    : optionsService.getInstanceConfig(instancePath, relativePath)
+              isShaderOptions
+                ? optionsService.getShaderOptions(instancePath).then(stringifyShaderOptions)
+                : optionsService.getInstanceConfig(instancePath, relativePath)
             const current = exists ? await getContent() : ''
             const change = hasContent
               ? { content: args.content as string }
@@ -798,29 +709,13 @@ export function useAgentToolFactory() {
             if (next === current) throw new Error(`No changes to write for ${path}`)
             const bytes = validateVfsText(validationPath, next)
             const diff = summarizeVfsTextChange(current, next)
-            const remoteTarget = isRemoteServerFile
-              ? `${instance.remoteServer!.username}@${instance.remoteServer!.host}:${instance.remoteServer!.remotePath}`
-              : undefined
-            const acceptingEula =
-              validationPath === 'server/eula.txt' && next.trim() === 'eula=true'
-            const confirmationDetails = [
-              ...(remoteTarget ? [remoteTarget] : []),
-              ...(acceptingEula ? ['https://aka.ms/MinecraftEULA'] : []),
-              ...diff.details,
-            ]
+            const confirmationDetails = diff.details
 
             await confirmAgentActionForRun(context, {
-              title: acceptingEula
-                ? 'Accept Minecraft EULA'
-                : isRemoteServerFile
-                  ? 'Edit remote server file'
-                  : exists
-                    ? 'Edit instance file'
-                    : 'Create instance file',
+              title: exists ? 'Edit instance file' : 'Create instance file',
               message: `${exists ? 'Write changes to' : 'Create'} ${path}?`,
               details: confirmationDetails.length ? confirmationDetails : [`${bytes} bytes`],
               confirmLabel: exists ? 'Apply' : 'Create',
-              destructive: isRemoteServerFile || acceptingEula,
             })
 
             if (exists) {
@@ -833,10 +728,7 @@ export function useAgentToolFactory() {
               throw new Error(`Config file was created while awaiting confirmation: ${path}`)
             }
 
-            if (isServerFile) await optionsService.setServerFile(instancePath, relativePath, next)
-            else if (isRemoteServerFile)
-              await remoteServerService.writeRemoteFile(instancePath, relativePath, next)
-            else if (isShaderOptions)
+            if (isShaderOptions)
               await optionsService.editShaderOptions({ ...parseShaderOptions(next), instancePath })
             else await optionsService.setInstanceConfig(instancePath, relativePath, next)
             const written = await getContent()
@@ -1458,30 +1350,15 @@ export function useAgentToolFactory() {
       async listLocalVersions(input) {
         if (input.refresh) await versionService.refreshVersions(true)
         const versions = await versionService.getLocalVersions()
-        const entries = input.server ? versions.servers : versions.local
+        const entries = versions.local
         return {
-          kind: input.server ? 'server' : 'client',
+          kind: 'client',
           count: entries.length,
           versions: entries,
         }
       },
       async getLocalVersion(input) {
         const versions = await versionService.getLocalVersions()
-        if (input.server) {
-          const header = versions.servers.find((version) => version.id === input.id)
-          if (!header) throw new Error(`Local server version not found: ${input.id}`)
-          const resolved = await versionService.resolveServerVersion(input.id)
-          return {
-            ...header,
-            resolved: {
-              id: resolved.id,
-              minecraftVersion: resolved.minecraftVersion,
-              mainClass: resolved.mainClass,
-              jar: resolved.jar,
-              libraries: resolved.libraries.length,
-            },
-          }
-        }
         const header = versions.local.find((version) => version.id === input.id)
         if (!header) throw new Error(`Local client version not found: ${input.id}`)
         const resolved = await versionService.resolveLocalVersion(input.id)
@@ -1501,16 +1378,14 @@ export function useAgentToolFactory() {
       async refreshLocalVersions(input) {
         if (!input.id) {
           await versionService.refreshVersions(true)
-        } else if (input.server) {
-          await versionService.refreshServerVersion(input.id)
         } else {
           await versionService.refreshVersion(input.id)
         }
         const versions = await versionService.getLocalVersions()
-        const entries = input.server ? versions.servers : versions.local
+        const entries = versions.local
         return {
           ok: true,
-          kind: input.server ? 'server' : 'client',
+          kind: 'client',
           refreshed: input.id ?? 'all',
           count: entries.length,
         }
@@ -1726,118 +1601,6 @@ export function useAgentToolFactory() {
         await instanceInstall.discardInstanceInstallManifest(context.scope)
         return { ok: true, discarded: manifest.files.length + manifest.oldFiles.length }
       },
-      async getServerStatus() {
-        return capabilities.context.getServerStatus()
-      },
-      async installServer() {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Install server',
-          message: 'Install the dedicated server build?',
-          details: [instance.name],
-          confirmLabel: 'Install',
-        })
-        return capabilities.context.installServer()
-      },
-      async deployServerMods(input) {
-        const paths = input.compatible
-          ? undefined
-          : input.paths.map((path) => {
-              const name = path.replace(/^\.?\/+/, '').replace(/^mods\//, '')
-              const mod = capabilities.context.mods.value.find(
-                (value) => value.path === path || value.fileName === name || value.modId === name,
-              )
-              return mod?.path ?? path
-            })
-        await confirmAgentActionForRun(context, {
-          title: 'Deploy server mods',
-          message: 'Deploy mods into the local server folder?',
-          details: paths ?? ['All server-compatible enabled mods'],
-          confirmLabel: 'Deploy',
-        })
-        return capabilities.context.deployServerMods(paths)
-      },
-      async startServer(input) {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Start server',
-          message: 'Launch the local dedicated server?',
-          details: [instance.name],
-          confirmLabel: 'Start',
-        })
-        return capabilities.context.launchServer({ nogui: input.nogui })
-      },
-      async stopServer(input) {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Stop server',
-          message: 'Stop the running local server?',
-          details: [instance.name],
-          confirmLabel: 'Stop',
-          destructive: true,
-        })
-        await capabilities.context.killGame('server', input.force)
-        return { ok: true }
-      },
-      async getRemoteServerStatus() {
-        return capabilities.context.getRemoteServerStatus()
-      },
-      async testRemoteServerConnection() {
-        return capabilities.context.testRemoteServerConnection()
-      },
-      async installRemoteServerService() {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Install remote service',
-          message: 'Install the systemd service on the remote host?',
-          details: [instance.name],
-          confirmLabel: 'Continue',
-        })
-        return capabilities.context.installRemoteServerService()
-      },
-      async uninstallRemoteServerService() {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Uninstall remote service',
-          message: 'Remove the systemd service from the remote host?',
-          details: [instance.name],
-          confirmLabel: 'Stop',
-          destructive: true,
-        })
-        return capabilities.context.uninstallRemoteServerService()
-      },
-      async startRemoteServer() {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Start remote server',
-          message: 'Start the remote server?',
-          details: [instance.name],
-          confirmLabel: 'Continue',
-        })
-        return capabilities.context.startRemoteServer()
-      },
-      async stopRemoteServer() {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Stop remote server',
-          message: 'Stop the running remote server?',
-          details: [instance.name],
-          confirmLabel: 'Stop',
-          destructive: true,
-        })
-        return capabilities.context.stopRemoteServer()
-      },
-      async restartRemoteServer() {
-        const instance = currentInstance(context)
-        await confirmAgentActionForRun(context, {
-          title: 'Restart remote server',
-          message: 'Restart the remote server?',
-          details: [instance.name],
-          confirmLabel: 'Stop',
-          destructive: true,
-        })
-        return capabilities.context.restartRemoteServer()
-      },
       async listAccounts() {
         const active = capabilities.context.userProfile.value?.id
         return capabilities.context.accounts.value.map((account) => ({
@@ -2004,18 +1767,6 @@ export function useAgentToolFactory() {
           newSaveName: input.name,
         })
         return { ok: true, world: save.name, name: input.name, destination }
-      },
-      async linkWorldAsServer(input) {
-        const instance = currentInstance(context)
-        const save = capabilities.context.saves.value.find(
-          (value) => value.name === input.world || value.path === input.world,
-        )
-        if (!save) throw new Error(`World not found: ${input.world}`)
-        await savesService.linkSaveAsServerWorld({
-          instancePath: instance.path,
-          saveName: save.name,
-        })
-        return { ok: true, linked: save.name }
       },
       async listInstances() {
         return instances.allInstances.value.map((instance) => ({

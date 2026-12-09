@@ -1681,8 +1681,6 @@ search:
   noResults: Non se atoparon resultados
   pageSize: Resultados por páxina
 server:
-  launch: Launch server
-  stop: Stop server
   acceptingMinecraftVersion: Accepteert Minecraft Versie
   addServer: Engadir servidor
   address: Enderezo do servidor
@@ -1695,14 +1693,6 @@ server:
   emptyHint: Non hai servidores no ficheiro servers.dat desta instancia. Engade un para comezar.
   entryCount: '{count} servidor | {count} servidores'
   expectedVersions: Ondersteunde Versies
-  export: Exporteer Server
-  exportNoFilesHint: Geen serverbestanden gevonden. Je kunt server lokaal eens draaien om enkele bestanden te genereren.
-  exportOption: Server Exportopties
-  exportSSHAuthenticationFailed: Alle authenticatiemethoden mislukt. Controleer gebruikersnaam/wachtwoord of privésleutel.
-  exportSSHOptions: SSH Opties
-  exportSSHPrivateKeyPath: Ruta da chave privada SSH
-  exportSSHRemotePath: Remote Server Pad
-  exportToFolder: Exporteer Naar Map
   filterVersion: Filter server reageerde Minecraft-versie
   host: Host
   hostHint: De host (met poort) van de server
@@ -1711,11 +1701,7 @@ server:
   launchClient: Iniciar cliente no seu lugar
   launchPinned: Fixado
   launchTargetHint: Esta instancia conéctase directamente ao servidor fixado. Volver ao cliente?
-  maxPlayers: Max Spelers
-  motd: Server MOTD
   nameHint: Nome amosado na lista multixogador
-  nogui: Geen Server Gui
-  onlineMode: Online Modus
   pin: Fixar servidor
   pinAfterSave: Fixar como destino predeterminado tras gardar
   ping: Ping
@@ -1723,101 +1709,8 @@ server:
   pinnedHeader: 'Fixado: {name}'
   players: Spelers
   port: Poort
-  clearLog: Limpar rexistro
-  log: Rexistro do servidor
-  logWaiting: Agardando pola saída do servidor...
-  remoteActionSuccess: Done.
-  remoteAdmin: Administración de servidor remoto
-  remoteAuthMethod: Autenticación
-  remoteAuthPassword: Contrasinal
-  remoteAuthPrivateKey: Chave privada
-  remoteBuildOfflinePackage: Crear paquete fóra de liña
-  remoteConnected: Conectado
-  remoteConnection: Conexión
-  remoteDeployment: Despregamento
-  remoteDeploy: Despregar
-  remoteDisk: Disk
-  remoteConfigFiles: Ficheiros de configuración
-  remoteExtraFiles: Ficheiros adicionais
-  remoteForgetCredentials: Esquecer credenciais gardadas
-  remoteInstallService: Instalar servizo
-  remoteLoad: Cargar
-  remoteLog: Rexistro do servidor remoto
-  remoteMemory: Memoria
-  remoteMods: Mods
-  remoteNoWorldSelected: Ningún mundo seleccionado
-  remoteJavaRequired: Java non está dispoñible no servidor Linux remoto.
-  remoteLinuxRequired: Só se admiten destinos Linux mediante SSH.
-  remoteNotConfiguredHint: Enche os datos de conexión arriba para habilitar estado, servizo e rexistros.
-  remotePathNotWritable: O directorio do servidor remoto non ten permisos de escritura.
-  remotePathWritable: Directorio con permisos de escritura
-  remotePolicyInitialize: Inicializar unha vez
-  remotePolicyMirror: Espello (Mirror)
-  remotePolicyOverlay: Superposición (Overlay)
-  remotePolicyPreserve: Conservar
-  remotePreview: Vista previa dos cambios
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Lembrar credenciais (chaveiro do SO)
-  remoteReconcileReady: O destino coincide con esta instancia e a consola está conectada.
-  remoteRestartService: Reiniciar servizo
-  remoteSavedCredentialsHint: Usando credenciais gardadas — deixa en branco para manter ou escribe para substituír.
-  remoteService: Servizo systemd
-  remoteServiceActive: En execución
-  remoteServerInstalled: Ficheiros do servidor instalados
-  remoteServiceName: Nome do servizo
-  remoteServiceNameHint: Nome da unidade systemd --user, ex. mc-server
-  remoteSelectedFiles: '{count} ficheiros do servidor seleccionados'
-  remoteSelectFiles: Seleccionar ficheiros
-  remoteStartCommand: Orde de inicio
-  remoteStartCommandHint: ex. java -jar server.jar nogui
-  remoteStartService: Start
-  remoteStatus: Estado
-  remoteSystemdRequired: Os servizos de usuario systemd non están dispoñibles no servidor remoto.
-  remoteTargetName: Nome do destino
-  remoteStopService: Stop
-  remoteStopWatchLog: Deter seguimento
-  remoteTestConnection: Probar conexión
-  remoteTestConnectionSuccess: Conexión correcta.
-  remoteUninstallConfirmMessage: Isto desactiva e elimina a unidade systemd no servidor remoto. Os ficheiros non se tocan.
-  remoteUninstallService: Desinstalar servizo
-  remoteRunInstall: Instalar ou reparar
-  remoteWatchLog: Ver rexistro en directo
-  remoteWorldAlways: Substituír en cada sincronización
-  remoteWorldDeployment: Despregamento do mundo da instancia
-  remoteWorldDeploymentHint: A sincronización rutineira nunca envía mundos agás autorización expresa.
-  remoteWorldFirstInstall: Inicializar só se o destino non ten mundo
-  remoteWorldNever: Nunca subir un mundo
-  remoteWorldPresent: Mundo do destino
-  remoteWorld: World
-  remoteWorldWillDeploy: O mundo seleccionado subirase durante esta sincronización.
   serverName: Nome do servidor
-  serviceInstall: Instalar servizo
-  serviceManagedLaunch: Inicio xestionado polo servizo
-  serviceManager: Xestor de servizos
-  serviceName: Nome do servizo
-  serviceNameHint: Nome do servizo do sistema
-  serviceNotInstalled: Servizo non instalado
-  serviceStartCommand: Orde de inicio do servizo
-  serviceSystemd: systemd --user
-  serviceWindows: Servizo de Windows
-  serviceWindowsCommandHint: Orde do servizo de Windows
   serversListTitle: Servidores
-  target: Destino
-  targetLocal: localhost
-  targetLocalHint: Executar localmente neste ordenador
-  targetRemote: Servidor remoto (SSH)
-  targetRemoteHint: Xestionar un servidor Linux remoto a través de SSH
   unbindUpstream: Desvincular
   unknown: Onbekende Server
   unknownDescription: Onbekende Server. Vernieuw aub
@@ -1830,7 +1723,6 @@ server:
   useAsUpstreamHint: A instancia seguirá a versión de Minecraft indicada polo servidor.
   version: Server Vereist Versie
   versionHint: De Minecraft Versie Om Te Pingen
-  worldPreserve: Conservar mundo de destino
 serverStatus:
   nohost: §4Kan host niet vinden!
   ping: Pingen...
@@ -2321,14 +2213,6 @@ tutorial:
     modpackMetaTitle: Detalles do modpack
     modpackOptionsDescription: Selecciona o cartafol de destino e o formato (Modrinth ou CurseForge).
     modpackOptionsTitle: Opcións de exportación
-    serverLaunchDescription: Inicia ou detén o servidor dedicado desta instancia directamente dende a cabeceira.
-    serverLaunchTitle: Iniciar / Deter servidor
-    serverPropertiesDescription: Configura porto, dificultade, MOTD, límite de xogadores e regras.
-    serverPropertiesTitle: Configuración do servidor
-    serverServiceDescription: Xestiona o servidor como servizo do sistema operativo para mantelo activo.
-    serverServiceTitle: Servizo do sistema
-    serverTargetDescription: Elixe entre executalo localmente no equipo ou xestionar un servidor Linux por SSH.
-    serverTargetTitle: Destino do servidor
     versionDescription: Selecciona a versión de Minecraft e cargadores Forge, Fabric, Quilt ou NeoForge.
     versionTitle: Versión de Minecraft e Cargador
   instanceAddDescription: Klik op deze knop om bestaande Minecraft instantie te importeren of een nieuwe te maken vanaf nul of modpack.

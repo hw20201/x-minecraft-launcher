@@ -105,25 +105,8 @@ function useInstanceVersionInstall() {
     )
   }
 
-  async function installServer(
-    runtime: RuntimeVersions,
-    path: string,
-    parentAction?: RendererActionScope,
-  ) {
-    return runRendererAction(
-      parentAction,
-      'user_action.instance.install',
-      (action) => action.run(() => installVersion({ type: 'server', runtime, path })),
-      {
-        'game.side': 'server',
-        'loader.type': getLoaderType(runtime),
-      },
-    )
-  }
-
   return {
     install,
-    installServer,
   }
 }
 
@@ -139,7 +122,7 @@ export function useInstanceVersionInstallInstruction(
   const { notify } = useNotifier()
   const { t } = useI18n()
 
-  const { install, installServer } = useInstanceVersionInstall()
+  const { install } = useInstanceVersionInstall()
 
   let abortController = new AbortController()
   const instruction: ShallowRef<InstanceInstallInstruction | undefined> = shallowRef(undefined)
@@ -495,6 +478,5 @@ export function useInstanceVersionInstallInstruction(
 
     install,
     installRuntime,
-    installServer,
   }
 }

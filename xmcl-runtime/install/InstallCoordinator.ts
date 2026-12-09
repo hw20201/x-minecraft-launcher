@@ -23,7 +23,6 @@ import {
   DEFAULT_META_URL_QUILT,
   DEFAULT_RESOURCE_ROOT_URL,
   diagnoseInstallation,
-  diagnoseServerInstallation,
   InstallError,
   JarOption,
   LibrariesTrackerEvents,
@@ -334,7 +333,7 @@ export class InstallCoordinator {
 
   protected getInstallOptions(
     overrides: {
-      side?: 'client' | 'server'
+      side?: 'client'
       java?: string
       inheritsFrom?: string
       timestamp?: number
@@ -711,20 +710,14 @@ export class InstallCoordinator {
       if (request.type === 'repair') {
         return await this.app.mutex
           .of(LockKey.version(request.version))
-          .runExclusive(() => this.repairVersion(request.version, request.side))
+          .runExclusive(() => this.repairVersion(request.version))
       }
       if (request.type === 'reinstall') {
         return await this.app.mutex
           .of(LockKey.version(request.version))
-          .runExclusive(() => this.reinstallVersion(request.version, request.side ?? 'client'))
+          .runExclusive(() => this.reinstallVersion(request.version))
       }
-      if (request.type === 'optifine-mod') {
-        return await this.applyOptifineModPlan(request.options)
-      }
-
-      return await this.app.mutex
-        .of(LockKey.instance(request.path))
-        .runExclusive(() => this.applyServerRecipe(request))
+      return await this.applyOptifineModPlan(request.options)
     } finally {
       this.invalidateDiagnosis()
     }
@@ -804,209 +797,42 @@ export class InstallCoordinator {
     return this.applyInstanceVersionRecipe(recipe)
   }
 
-  private async applyServerRecipe(request: Extract<VersionInstallRequest, { type: 'server' }>) {
-    const runtime = request.runtime
-    const minecraft = runtime.minecraft
-    const type = runtime.forge
-      ? 'forge'
-      : runtime.neoForged
-        ? 'neoforge'
-        : runtime.fabricLoader
-          ? 'fabric'
-          : runtime.quiltLoader
-            ? 'quilt'
-            : 'vanilla'
-    const loader = runtime.forge || runtime.neoForged || runtime.fabricLoader || runtime.quiltLoader
-    const existed = this.versionService.state.servers.find(
-      (version) =>
-        version.type === type &&
-        version.minecraft === minecraft &&
-        (type === 'vanilla' || version.version === loader),
-    )
-    if (existed) {
-      const issue = await this.diagnose({ version: existed.id, side: 'server' })
-      if (!issue) return existed.id
-      await this.repairVersion(existed.id, 'server', issue)
-      return existed.id
-    }
-    const minecraftVersions = await this.versionMetadataService.getMinecraftVersions()
-    const minecraftMetadata = minecraftVersions.versions.find((version) => version.id === minecraft)
-    if (!minecraftMetadata) throw new Error(`Cannot find Minecraft metadata for ${minecraft}`)
-    const forge = runtime.forge
-      ? (await this.versionMetadataService.getForgeVersions(minecraft)).find(
-          (version) => version.version === runtime.forge,
-        )
-      : undefined
-    const folder = MinecraftFolder.from(this.getPath())
-    const task = this.tasks.create<InstallMinecraftTask>({
-      type: 'installVersion',
-      key: `server:${minecraft}`,
-      version: minecraft,
-    })
-    const options = this.getInstallOptions({ side: 'server' }, task)
-    try {
-      let resolved = await this.versionService.resolveLocalVersion(minecraft).catch(() => undefined)
-      if (!resolved) {
-        await this.executePrimitivePlan(
-          {
-            schemaVersion: 1,
-            tasks: [
-              {
-                id: 'server-version-json',
-                type: 'files',
-                files: [resolveMinecraftVersionJsonInstallFile(minecraftMetadata, folder, options)],
-              },
-            ],
-          },
-          options,
-        )
-        resolved = await this.versionService.resolveLocalVersion(minecraft)
-      }
-      const files = resolveLibraryInstallFiles(resolved.libraries, folder, options)
-      const jar = resolveMinecraftJarInstallFile(resolved, { ...options, side: 'server' })
-      if (!jar) throw new Error(`Minecraft ${minecraft} does not provide a server jar`)
-      files.push(jar)
-      await this.executePrimitivePlan(
-        {
-          schemaVersion: 1,
-          tasks: [
-            { id: 'server-base-files', type: 'files', files },
-            { ...resolveMinecraftServerProfileTask(resolved), dependsOn: ['server-base-files'] },
-          ],
-        },
-        options,
-      )
-
-      let version = minecraft
-      if (runtime.forge || runtime.neoForged) {
-        const matched = this.javaService.state.all.find(
-          (java) => java.valid && java.majorVersion === resolved!.javaVersion.majorVersion,
-        )
-        const java = matched?.path ?? (await this.installPreferredJava(resolved.javaVersion)).path
-        if (!java) {
-          throw new AnyError('InvalidJava', `Cannot resolve Java for ${minecraft}`)
-        }
-        version = await this.applyModernForgeWorkflow({
-          type: runtime.forge ? 'forge' : 'neoforge',
-          minecraft,
-          version: runtime.forge || runtime.neoForged,
-          installer: forge?.installer,
-          java,
-          side: 'server',
-        })
-      } else if (runtime.fabricLoader) {
-        version = await this.applyFabricRecipe(minecraft, runtime.fabricLoader, undefined, 'server')
-      } else if (runtime.quiltLoader) {
-        version = await this.applyQuiltRecipe(minecraft, runtime.quiltLoader, undefined, 'server')
-      }
-      // Refresh only logs parse failures. Do not report a successful install unless
-      // the profile required by launch/export/deployment really exists and resolves.
-      await this.versionService.resolveServerVersion(version)
-      await this.versionService.refreshServerVersion(version)
-      task.complete()
-      return version
-    } catch (error) {
-      task.fail(error)
-      throw error
-    }
-  }
-
   private async repairVersion(
     version: string,
-    side: 'client' | 'server',
     knownIssue?: InstallError['issue'],
   ) {
-    if (side === 'client') {
-      const resolved = await this.versionService.resolveLocalVersion(version)
-      const issue = knownIssue ?? (await this.diagnoseClientVersion(resolved))
-      if (!issue) return
-      const header = getResolvedVersionHeader(resolved)
-      await this.applyInstanceVersionRecipe(
-        resolveVersionRepairManifest({
-          runtime: {
-            minecraft: header.minecraft,
-            forge: header.forge,
-            neoForged: header.neoForged,
-            fabricLoader: header.fabric,
-            quiltLoader: header.quilt,
-            optifine: header.optifine,
-            labyMod: header.labyMod,
-          },
-          resolvedVersion: version,
-          issue,
-        }),
-      )
-      return
-    }
-
-    const folder = MinecraftFolder.from(this.getPath())
-    const task = this.tasks.create<InstallLibrariesTask>({
-      type: 'installLibraries',
-      key: `repair:${side}:${version}`,
-    })
-    const options = this.getInstallOptions({ side }, task)
-    try {
-      const server = await this.versionService.resolveServerVersion(version)
-      const resolved = await this.versionService.resolveLocalVersion(server.minecraftVersion)
-      const issue = knownIssue ?? (await this.diagnose({ version, side: 'server' }))
-      if (!issue) {
-        task.complete()
-        return
-      }
-      const files: InstallFile[] = []
-      if (issue.jar) {
-        const jar = resolveMinecraftJarInstallFile(resolved, { ...options, side: 'server' })
-        if (jar) files.push(jar)
-      }
-      if (issue.libraries?.length) {
-        files.push(...resolveLibraryInstallFiles(issue.libraries, folder, options))
-      }
-      const tasks: InstallTask[] = [{ id: 'repair-version-files', type: 'files', files }]
-      await this.executePrimitivePlan({ schemaVersion: 1, tasks }, options)
-      if (issue.profile) {
-        const matched = this.javaService.state.all.find(
-          (java) => java.valid && java.majorVersion === resolved.javaVersion.majorVersion,
-        )
-        const java = matched?.path ?? (await this.installPreferredJava(resolved.javaVersion)).path
-        if (!java)
-          throw new AnyError('InvalidJava', `Cannot resolve Java for ${server.minecraftVersion}`)
-        await this.applyProfileWorkflow(issue.profile, java, 'server')
-      }
-      await this.markVersionInstallation({ version, timestamp: Date.now() })
-      task.complete()
-    } catch (error) {
-      task.fail(error)
-      throw error
-    }
+    const resolved = await this.versionService.resolveLocalVersion(version)
+    const issue = knownIssue ?? (await this.diagnoseClientVersion(resolved))
+    if (!issue) return
+    const header = getResolvedVersionHeader(resolved)
+    await this.applyInstanceVersionRecipe(
+      resolveVersionRepairManifest({
+        runtime: {
+          minecraft: header.minecraft,
+          forge: header.forge,
+          neoForged: header.neoForged,
+          fabricLoader: header.fabric,
+          quiltLoader: header.quilt,
+          optifine: header.optifine,
+          labyMod: header.labyMod,
+        },
+        resolvedVersion: version,
+        issue,
+      }),
+    )
   }
 
-  private async reinstallVersion(version: string, side: 'client' | 'server') {
-    if (side === 'client') {
-      const resolved = await this.versionService.resolveLocalVersion(version)
-      const issue = await this.diagnoseClientVersion(resolved, reinstallDiagnoseOptions)
-      if (issue) await this.repairVersion(version, side, issue)
-      return
-    }
-
-    const server = await this.versionService.resolveServerVersion(version)
-    const base = await this.versionService.resolveLocalVersion(server.minecraftVersion)
-    const issue = await diagnoseServerInstallation(
-      server,
-      MinecraftFolder.from(this.getPath()),
-      base,
-      {
-        ...reinstallDiagnoseOptions,
-        checksum: (file, algorithm) => this.resourceWorker.checksum(file, algorithm),
-      },
-    )
-    if (issue) await this.repairVersion(version, side, issue)
+  private async reinstallVersion(version: string) {
+    const resolved = await this.versionService.resolveLocalVersion(version)
+    const issue = await this.diagnoseClientVersion(resolved, reinstallDiagnoseOptions)
+    if (issue) await this.repairVersion(version, issue)
   }
 
   private async applyFabricRecipe(
     minecraft: string,
     loader: string,
     base?: string,
-    side: 'client' | 'server' = 'client',
+    side: 'client' = 'client',
   ) {
     const task = this.tasks.create<InstallFabricTask>({
       type: 'installFabric',
@@ -1022,10 +848,7 @@ export class InstallCoordinator {
       task,
     )
     try {
-      const profilePath =
-        side === 'client'
-          ? `/v2/versions/loader/${minecraft}/${loader}/profile/json`
-          : `/v2/versions/loader/${minecraft}/${loader}/server/json`
+      const profilePath = `/v2/versions/loader/${minecraft}/${loader}/profile/json`
       const profileUrls = [
         ...(shouldOverrideApiSet(this.settings, this.gfw.inside)
           ? getApiSets(this.settings).map((set) => `${set.url}/fabric-meta${profilePath}`)
@@ -1053,7 +876,7 @@ export class InstallCoordinator {
     minecraft: string,
     loader: string,
     base?: string,
-    side: 'client' | 'server' = 'client',
+    side: 'client' = 'client',
   ) {
     const task = this.tasks.create<InstallQuiltTask>({
       type: 'installQuilt',
@@ -1069,10 +892,7 @@ export class InstallCoordinator {
       task,
     )
     try {
-      const profilePath =
-        side === 'client'
-          ? `/v3/versions/loader/${minecraft}/${loader}/profile/json`
-          : `/v3/versions/loader/${minecraft}/${loader}/server/json`
+      const profilePath = `/v3/versions/loader/${minecraft}/${loader}/profile/json`
       const profileUrls = [
         ...(shouldOverrideApiSet(this.settings, this.gfw.inside)
           ? getApiSets(this.settings).map((set) => `${set.url}/quilt-meta${profilePath}`)
@@ -1166,7 +986,7 @@ export class InstallCoordinator {
     installer?: { path: string; sha1?: string }
     java: string
     base?: string
-    side?: 'client' | 'server'
+    side?: 'client'
     libraryTracker?: ProgressTrackerMultiple
   }) {
     const folder = MinecraftFolder.from(this.getPath())
@@ -1305,7 +1125,7 @@ export class InstallCoordinator {
   private async applyProfileWorkflow(
     profile: InstallProfileOptions['profile'],
     java: string,
-    side: 'client' | 'server' = 'client',
+    side: 'client' = 'client',
   ) {
     const folder = MinecraftFolder.from(this.getPath())
     const task = this.tasks.create<InstallProfileTask>({
@@ -1808,14 +1628,6 @@ export class InstallCoordinator {
 
   private async diagnoseUncached(options: DiagnoseOptions) {
     const timestamp = await this.getVersionInstallTimestamp(options.version)
-    if (options.side === 'server') {
-      const resolved = await this.versionService.resolveServerVersion(options.version)
-      const base = await this.versionService.resolveLocalVersion(resolved.minecraftVersion)
-      return diagnoseServerInstallation(resolved, MinecraftFolder.from(this.getPath()), base, {
-        timestamp,
-        checksum: (file, algorithm) => this.checksumForDiagnosis(file, algorithm),
-      })
-    }
     const resolved = await this.versionService.resolveLocalVersion(options.version)
     return this.diagnoseClientVersion(resolved, { timestamp })
   }

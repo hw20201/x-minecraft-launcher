@@ -136,5 +136,10 @@ export const router = createRouter({
       component: MultiplayerDesktop,
       meta: { workspaceSidePanel: true },
     },
+    {
+      path: '/servers',
+      component: () => import('@/views/Servers.vue'),
+      meta: { workspaceSidePanel: true },
+    },
   ],
 })

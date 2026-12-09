@@ -135,17 +135,6 @@ export type InstallDatapackMarketOptions = InstallMarketOptions & {
   savePath: string
 }
 
-export interface LinkSaveAsServerWorldOptions {
-  /**
-   * The instance path
-   */
-  instancePath: string
-  /**
-   * The save name
-   */
-  saveName: string
-}
-
 export interface SaveRegionInfo {
   /**
    * The region x coord. Each region covers 32x32 chunks.
@@ -311,15 +300,6 @@ export interface InstanceSavesService {
    * Get the shared saves. The saves `instanceName` will be an empty string.
    */
   getSharedSaves(): Promise<InstanceSave[]>
-
-  linkSaveAsServerWorld(options: LinkSaveAsServerWorldOptions): Promise<void>
-
-  /**
-   * Get the linked save world path.
-   * @param instancePath
-   * @return The linked save world path. Empty string if it's a raw world folder, else it's linked folder existed. `undefined` if no folder existed.
-   */
-  getLinkedSaveWorld(instancePath: string): Promise<string | undefined>
   /**
    * Install a save from market.
    */

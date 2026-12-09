@@ -109,12 +109,12 @@ export interface AgentCommandOperations {
     signal?: AbortSignal,
   ): Promise<unknown>
   listLocalVersions(
-    input: { server: boolean; refresh: boolean },
+    input: { refresh: boolean },
     signal?: AbortSignal,
   ): Promise<unknown>
-  getLocalVersion(input: { id: string; server: boolean }, signal?: AbortSignal): Promise<unknown>
+  getLocalVersion(input: { id: string }, signal?: AbortSignal): Promise<unknown>
   refreshLocalVersions(
-    input: { id?: string; server: boolean },
+    input: { id?: string },
     signal?: AbortSignal,
   ): Promise<unknown>
   deleteLocalVersion(input: { id: string }, signal?: AbortSignal): Promise<unknown>
@@ -128,21 +128,6 @@ export interface AgentCommandOperations {
   getInstanceManifest(signal?: AbortSignal): Promise<unknown>
   applyInstanceManifest(signal?: AbortSignal): Promise<unknown>
   discardInstanceManifest(signal?: AbortSignal): Promise<unknown>
-  getServerStatus(signal?: AbortSignal): Promise<unknown>
-  installServer(signal?: AbortSignal): Promise<unknown>
-  deployServerMods(
-    input: { compatible: boolean; paths: string[] },
-    signal?: AbortSignal,
-  ): Promise<unknown>
-  startServer(input: { nogui: boolean }, signal?: AbortSignal): Promise<unknown>
-  stopServer(input: { force: boolean }, signal?: AbortSignal): Promise<unknown>
-  getRemoteServerStatus(signal?: AbortSignal): Promise<unknown>
-  testRemoteServerConnection(signal?: AbortSignal): Promise<unknown>
-  installRemoteServerService(signal?: AbortSignal): Promise<unknown>
-  uninstallRemoteServerService(signal?: AbortSignal): Promise<unknown>
-  startRemoteServer(signal?: AbortSignal): Promise<unknown>
-  stopRemoteServer(signal?: AbortSignal): Promise<unknown>
-  restartRemoteServer(signal?: AbortSignal): Promise<unknown>
   listAccounts(signal?: AbortSignal): Promise<unknown>
   selectAccount(input: { ref: string }, signal?: AbortSignal): Promise<unknown>
   diagnoseJava(signal?: AbortSignal): Promise<unknown>
@@ -166,7 +151,6 @@ export interface AgentCommandOperations {
     input: { world: string; name?: string; destination?: string },
     signal?: AbortSignal,
   ): Promise<unknown>
-  linkWorldAsServer(input: { world: string }, signal?: AbortSignal): Promise<unknown>
   listInstances(signal?: AbortSignal): Promise<unknown>
   createInstance(
     input: { name: string; description?: string; runtime?: Record<string, string> },
@@ -1097,40 +1081,39 @@ export function createAgentRuntimeCommands(
       description: 'Inspect and manage locally installed Minecraft client and server versions.',
       details: [
         'version list [--server] [--refresh]',
-        'version info <id> [--server]',
-        'version refresh [id] [--server]',
+        'version info <id>',
+        'version refresh [id]',
         'version delete <id>',
         'version open [id]',
       ],
       async execute(argv, signal) {
         const [action, ...rest] = argv
         if (action === 'list') {
-          const parsed = parseArgs(rest, [], ['server', 'refresh'])
+          const parsed = parseArgs(rest, [], ['refresh'])
           if (parsed.positionals.length)
-            throw new Error('version list accepts only --server and --refresh')
+            throw new Error('version list accepts only --refresh')
           return operations.listLocalVersions(
             {
-              server: parsed.booleans.has('server'),
               refresh: parsed.booleans.has('refresh'),
             },
             signal,
           )
         }
         if (action === 'info') {
-          const parsed = parseArgs(rest, [], ['server'])
+          const parsed = parseArgs(rest, [])
           if (parsed.positionals.length !== 1)
             throw new Error('version info requires one local version id')
           return operations.getLocalVersion(
-            { id: parsed.positionals[0], server: parsed.booleans.has('server') },
+            { id: parsed.positionals[0] },
             signal,
           )
         }
         if (action === 'refresh') {
-          const parsed = parseArgs(rest, [], ['server'])
+          const parsed = parseArgs(rest, [])
           if (parsed.positionals.length > 1)
             throw new Error('version refresh accepts at most one local version id')
           return operations.refreshLocalVersions(
-            { id: parsed.positionals[0], server: parsed.booleans.has('server') },
+            { id: parsed.positionals[0] },
             signal,
           )
         }
@@ -1242,13 +1225,12 @@ export function createAgentRuntimeCommands(
     },
     {
       name: 'world',
-      usage: 'world <import|export|clone|link-server> ...',
+      usage: 'world <import|export|clone> ...',
       description: 'Import, export, clone, or link worlds for the selected instance.',
       details: [
         'world import <path> [--name <save-name>]',
         'world export <world> <destination> [--zip|--directory]',
         'world clone <world> [--name <save-name>] [--to-instance <instance-path>]',
-        'world link-server <world>',
       ],
       async execute(argv, signal) {
         const [action, ...rest] = argv
@@ -1286,12 +1268,6 @@ export function createAgentRuntimeCommands(
             },
             signal,
           )
-        }
-        if (action === 'link-server') {
-          const parsed = parseArgs(rest, [])
-          if (parsed.positionals.length !== 1)
-            throw new Error('world link-server requires one world')
-          return operations.linkWorldAsServer({ world: parsed.positionals[0] }, signal)
         }
         throw commandUsageError('Unknown world command.')
       },
@@ -1523,26 +1499,6 @@ export function createAgentRuntimeCommands(
       },
     },
     {
-      name: 'cp',
-      usage: 'cp <mods/source> [mods/source...] server/mods/',
-      description: 'Deploy explicitly selected installed mods into the local dedicated server.',
-      details: [],
-      async execute(argv, signal) {
-        const parsed = parseArgs(argv, [])
-        if (parsed.positionals.length < 2)
-          throw new Error('cp requires at least one source and a destination')
-        const destination = parsed.positionals.at(-1)!.replace(/\/$/, '')
-        const sources = parsed.positionals.slice(0, -1)
-        if (
-          destination !== 'server/mods' ||
-          sources.some((path) => !path.startsWith('mods/') || path.endsWith('/'))
-        ) {
-          throw new Error('cp only supports installed mod paths copied to server/mods/')
-        }
-        return operations.deployServerMods({ compatible: false, paths: sources }, signal)
-      },
-    },
-    {
       name: 'launch',
       usage: 'launch',
       description: 'Launch the selected Agent-scope instance with the active account.',
@@ -1600,78 +1556,6 @@ export function createAgentRuntimeCommands(
         if (action === 'navigate' && path && !extra.length)
           return operations.navigateUi({ path }, signal)
         throw commandUsageError('Unknown ui command.')
-      },
-    },
-    {
-      name: 'server',
-      usage: 'server <status|install|start|stop|mods deploy> [options]',
-      description: 'Inspect and manage the selected instance local dedicated server.',
-      details: [
-        'server status',
-        'server install',
-        'server mods deploy --compatible',
-        'server mods deploy --path <absolute-mod-path> [--path <absolute-mod-path>...]',
-        'server start [--nogui]',
-        'server stop [--force]',
-      ],
-      async execute(argv, signal) {
-        const [action, subaction, ...rest] = argv
-        if (action === 'status' && subaction === undefined)
-          return operations.getServerStatus(signal)
-        if (action === 'install' && subaction === undefined) return operations.installServer(signal)
-        if (action === 'start') {
-          const parsed = parseArgs(argv.slice(1), [], ['nogui'])
-          if (parsed.positionals.length) throw new Error('server start accepts only --nogui')
-          return operations.startServer({ nogui: parsed.booleans.has('nogui') }, signal)
-        }
-        if (action === 'stop') {
-          const parsed = parseArgs(argv.slice(1), [], ['force'])
-          if (parsed.positionals.length) throw new Error('server stop accepts only --force')
-          return operations.stopServer({ force: parsed.booleans.has('force') }, signal)
-        }
-        if (action === 'mods' && subaction === 'deploy') {
-          const parsed = parseArgs(rest, ['path'], ['compatible'])
-          if (parsed.positionals.length) throw new Error('Use --path for each explicit mod file')
-          const paths = parsed.values.get('path') ?? []
-          const compatible = parsed.booleans.has('compatible')
-          if (compatible === paths.length > 0)
-            throw new Error('Provide exactly one of --compatible or --path')
-          return operations.deployServerMods({ compatible, paths }, signal)
-        }
-        throw commandUsageError('Unknown server command.')
-      },
-    },
-    {
-      name: 'remote',
-      usage:
-        'remote <status|test|service install|service uninstall|service start|service stop|service restart>',
-      description: 'Inspect and manage the selected instance remote dedicated server.',
-      details: [
-        'remote status',
-        'remote test',
-        'remote service install',
-        'remote service uninstall',
-        'remote service start',
-        'remote service stop',
-        'remote service restart',
-      ],
-      async execute(argv, signal) {
-        const [action, subaction, ...extra] = argv
-        if (extra.length) throw commandUsageError('Unknown remote command.')
-        if (action === 'status' && subaction === undefined)
-          return operations.getRemoteServerStatus(signal)
-        if (action === 'test' && subaction === undefined)
-          return operations.testRemoteServerConnection(signal)
-        if (action === 'service' && subaction === 'install')
-          return operations.installRemoteServerService(signal)
-        if (action === 'service' && subaction === 'uninstall')
-          return operations.uninstallRemoteServerService(signal)
-        if (action === 'service' && subaction === 'start')
-          return operations.startRemoteServer(signal)
-        if (action === 'service' && subaction === 'stop') return operations.stopRemoteServer(signal)
-        if (action === 'service' && subaction === 'restart')
-          return operations.restartRemoteServer(signal)
-        throw commandUsageError('Unknown remote command.')
       },
     },
   ]

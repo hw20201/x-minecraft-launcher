@@ -20,7 +20,6 @@ export class VersionInstallService extends AbstractService implements IVersionIn
   install(
     request: Extract<VersionInstallRequest, { type: 'instance' }>,
   ): Promise<import('@xmcl/installer').InstanceVersionInstallResult>
-  install(request: Extract<VersionInstallRequest, { type: 'server' }>): Promise<string>
   install(
     request: Extract<VersionInstallRequest, { type: 'java' }>,
   ): Promise<import('@xmcl/runtime-api').Java>

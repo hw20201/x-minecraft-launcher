@@ -1,6 +1,6 @@
 import { recoverRestore } from '~/infra/recoverRestore'
 import { getRestoreGate } from '~/infra/restoreGate'
-import { MinecraftFolder, type LaunchOption as ResolvedLaunchOptions, type ResolvedVersion, type ServerOptions, type ResolvedServerVersion, createMinecraftProcessWatcher, generateArguments, generateArgumentsServer, launch, launchServer } from '@xmcl/core'
+import { MinecraftFolder, type LaunchOption as ResolvedLaunchOptions, type ResolvedVersion, createMinecraftProcessWatcher, generateArguments, launch } from '@xmcl/core'
 import { AUTHORITY_DEV, type CreateLaunchShortcutOptions, type GameProcess, type LaunchService as ILaunchService, LaunchException, type LaunchOptions, LaunchServiceKey } from '@xmcl/runtime-api'
 import { offline } from '@xmcl/user'
 import { ChildProcess, spawn } from 'child_process'
@@ -122,74 +122,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
     }
   }
 
-  async generateServerOptions(options: LaunchOptions, version: ResolvedServerVersion) {
-    let javaPath = options.java
-
-    if (javaPath.endsWith('java.exe')) {
-      // use javaw.exe if javaw exists and has permission to execute
-      const javawPath = javaPath.substring(0, javaPath.length - 4) + 'w.exe'
-      if (await this.#isValidAndExeucatable(javawPath)) {
-        javaPath = javawPath
-      }
-    } else if (javaPath.endsWith('java')) {
-      const javawPath = javaPath + 'w'
-      if (await this.#isValidAndExeucatable(javawPath)) {
-        javaPath = javawPath
-      }
-    }
-
-    const yggdrasilAgent = options.yggdrasilAgent
-
-    const minecraftFolder = new MinecraftFolder(options.gameDirectory)
-
-    const minMemory: number | undefined = options.minMemory
-    const maxMemory: number | undefined = options.maxMemory
-    const jvmArgs = [...version.arguments.jvm]
-    if (options.vmOptions) {
-      jvmArgs.push(...options.vmOptions)
-    }
-    const mcArgs = [...version.arguments.game]
-    if (options.mcOptions) {
-      mcArgs.push(...options.mcOptions)
-    }
-
-    const mc = MinecraftFolder.from(options.gameDirectory)
-    const classPath = [
-      ...version.libraries.filter((lib) => !lib.isNative).map((lib) => mc.getLibraryByPath(lib.download.path)),
-      mc.getVersionJar(version.minecraftVersion, 'server'),
-    ]
-    const prepend = normalizeCommandLine(options.prependCommand)
-
-    /**
-     * Build launch condition
-     */
-    const launchOptions: ServerOptions & { version: ResolvedServerVersion } = {
-      version,
-      javaPath,
-      minMemory,
-      maxMemory,
-
-      mainClass: version.mainClass,
-      serverExectuableJarPath: version.jar ? mc.getLibraryByPath(version.jar) : undefined,
-      classPath,
-
-      extraExecOption: {
-        shell: prepend && prepend.length > 0,
-        detached: true,
-        cwd: minecraftFolder.getPath('server'),
-        env: { ...process.env, ...options.env },
-      },
-
-      extraJVMArgs: jvmArgs,
-      extraMCArgs: mcArgs,
-      prependCommand: prepend,
-
-      nogui: options.nogui,
-    }
-
-    return launchOptions
-  }
-
   async #generateOptions(options: LaunchOptions, version: ResolvedVersion, accessToken?: string) {
     const user = options.user
     const demo = !user.id && !user.selectedProfile && !user.username
@@ -292,47 +224,40 @@ export class LaunchService extends AbstractService implements ILaunchService {
 
   async generateArguments(options: LaunchOptions) {
     try {
-      if (options.side === 'client') {
-        const user = options.user
-        const javaPath = options.java
+      const user = options.user
+      const javaPath = options.java
 
-        let version: ResolvedVersion | undefined
+      let version: ResolvedVersion | undefined
 
-        if (options.version) {
-          this.log(`Override the version: ${options.version}`)
-          try {
-            version = await this.versionService.resolveLocalVersion(options.version)
-          } catch (e) {
-            this.warn(`Cannot use override version: ${options.version}`)
-            this.warn(e)
-          }
+      if (options.version) {
+        this.log(`Override the version: ${options.version}`)
+        try {
+          version = await this.versionService.resolveLocalVersion(options.version)
+        } catch (e) {
+          this.warn(`Cannot use override version: ${options.version}`)
+          this.warn(e)
         }
-
-        if (!version) {
-          throw new LaunchException({
-            type: 'launchNoVersionInstalled',
-            options,
-          })
-        }
-
-        if (!javaPath) {
-          throw new LaunchException({ type: 'launchNoProperJava', javaPath: javaPath || '' }, 'Cannot launch without a valid java')
-        }
-        if (!(await this.#isValidAndExeucatable(javaPath))) {
-          throw new LaunchException({ type: 'launchNoProperJava', javaPath }, 'Java executable is missing or not runnable')
-        }
-
-        const accessToken = user ? await this.userTokenStorage.get(user).catch(() => undefined) : undefined
-        const _options = await this.#generateOptions(options, version, accessToken)
-        const args = await generateArguments(_options)
-
-        return args
-      } else {
-        const version = await this.versionService.resolveServerVersion(options.version)
-        const launchOptions = await this.generateServerOptions(options, version)
-        const args = generateArgumentsServer(launchOptions)
-        return args
       }
+
+      if (!version) {
+        throw new LaunchException({
+          type: 'launchNoVersionInstalled',
+          options,
+        })
+      }
+
+      if (!javaPath) {
+        throw new LaunchException({ type: 'launchNoProperJava', javaPath: javaPath || '' }, 'Cannot launch without a valid java')
+      }
+      if (!(await this.#isValidAndExeucatable(javaPath))) {
+        throw new LaunchException({ type: 'launchNoProperJava', javaPath }, 'Java executable is missing or not runnable')
+      }
+
+      const accessToken = user ? await this.userTokenStorage.get(user).catch(() => undefined) : undefined
+      const _options = await this.#generateOptions(options, version, accessToken)
+      const args = await generateArguments(_options)
+
+      return args
     } catch (e) {
       if (e instanceof LaunchException) {
         throw e
@@ -407,22 +332,15 @@ export class LaunchService extends AbstractService implements ILaunchService {
       const javaPath = options.java
       const side = options.side ?? 'client'
 
-      let version: ResolvedVersion | ResolvedServerVersion | undefined
+      let version: ResolvedVersion | undefined
       const operationId = options.operationId || randomUUID()
       const launchId = randomUUID()
 
       try {
-        if (side === 'client') {
-          version = await this.#track(
-            () => this.versionService.resolveLocalVersion(options.version),
-            'resolve_version',
-          )
-        } else {
-          version = await this.#track(
-            () => this.versionService.resolveServerVersion(options.version),
-            'resolve_version',
-          )
-        }
+        version = await this.#track(
+          () => this.versionService.resolveLocalVersion(options.version),
+          'resolve_version',
+        )
       } catch (e) {
         throw new LaunchException({
           type: 'launchNoVersionInstalled',
@@ -447,66 +365,44 @@ export class LaunchService extends AbstractService implements ILaunchService {
 
       let spawnProcess: () => Promise<ChildProcess>
       const context: Record<string, any> = {}
-      let launchOptions: (ResolvedLaunchOptions | ServerOptions)
-      if ('inheritances' in version) {
-        const accessToken = user
-          ? await this.#track(
-              () => this.userTokenStorage.get(user).catch(() => undefined),
-              'get_user_token',
-            )
-          : undefined
-        const op = await this.#generateOptions(options, version, accessToken)
-        launchOptions = op
-        for (const plugin of this.middlewares) {
-          try {
-            await this.#track(
-              () => plugin.onBeforeLaunch(options, { version, options: op, side: 'client' }, context),
-              'middleware',
-              { 'launch.middleware.name': plugin.name },
-            )
-          } catch (e) {
-            this.warn('Fail to run plugin')
-            this.error(e as any)
-            if (e instanceof LaunchException) throw e
-          }
+      let launchOptions: ResolvedLaunchOptions
+      const accessToken = user
+        ? await this.#track(
+            () => this.userTokenStorage.get(user).catch(() => undefined),
+            'get_user_token',
+          )
+        : undefined
+      const op = await this.#generateOptions(options, version, accessToken)
+      launchOptions = op
+      for (const plugin of this.middlewares) {
+        try {
+          await this.#track(
+            () => plugin.onBeforeLaunch(options, { version, options: op, side: 'client' }, context),
+            'middleware',
+            { 'launch.middleware.name': plugin.name },
+          )
+        } catch (e) {
+          this.warn('Fail to run plugin')
+          this.error(e as any)
+          if (e instanceof LaunchException) throw e
         }
+      }
 
-        if (op.server) {
-          this.log('Launching a server')
-        }
+      if (op.server) {
+        this.log('Launching a server')
+      }
 
-        this.log('Launching client with these option...')
-        this.log(JSON.stringify(op, (k, v) => (k === 'accessToken' ? '***' : v), 2))
-        spawnProcess = async () => {
-          try {
-            return await this.#track(() => launch(op), 'spawn_process')
-          } catch (e) {
-            if (isSystemError(e) && e.code === 'EPERM') {
-              throw new LaunchException({ type: 'launchJavaNoPermission', javaPath: op.javaPath }, 'Fail to spawn process')
-            }
-            throw e
+      this.log('Launching client with these option...')
+      this.log(JSON.stringify(op, (k, v) => (k === 'accessToken' ? '***' : v), 2))
+      spawnProcess = async () => {
+        try {
+          return await this.#track(() => launch(op), 'spawn_process')
+        } catch (e) {
+          if (isSystemError(e) && e.code === 'EPERM') {
+            throw new LaunchException({ type: 'launchJavaNoPermission', javaPath: op.javaPath }, 'Fail to spawn process')
           }
+          throw e
         }
-      } else {
-        launchOptions = await this.generateServerOptions(options, version)
-        for (const plugin of this.middlewares) {
-          try {
-            await this.#track(
-              () => plugin.onBeforeLaunch(options, { side: 'server', version, options: launchOptions }, context),
-              'middleware',
-              { 'launch.middleware.name': plugin.name },
-            )
-          } catch (e) {
-            this.warn('Fail to run plugin', plugin)
-            this.error(e as any)
-            if (e instanceof LaunchException) throw e
-          }
-        }
-
-        this.log('Launching server with these option...')
-        this.log(JSON.stringify(launchOptions, (k, v) => (k === 'accessToken' ? '***' : v), 2))
-        const serverOptions = launchOptions
-        spawnProcess = () => this.#track(() => launchServer(serverOptions), 'spawn_process')
       }
 
       const javaLockKey = javaRuntimeLockKey(this.app, launchOptions.javaPath, this.getPath('jre'))
@@ -642,9 +538,7 @@ export class LaunchService extends AbstractService implements ILaunchService {
               }
             }
 
-            const logsDirectory = side === 'server'
-              ? join(options.gameDirectory, 'server', 'logs')
-              : join(options.gameDirectory, 'logs')
+            const logsDirectory = join(options.gameDirectory, 'logs')
             const resolveLaunchLog = async (name: string) => {
               if (processData.gameLogAmbiguous) return undefined
               const path = join(logsDirectory, name)
@@ -716,20 +610,10 @@ export class LaunchService extends AbstractService implements ILaunchService {
   async kill(pid: number, force?: boolean) {
     const process = this.processes[pid]
     if (process) {
-      if (process.side === 'client') {
-        if (force) {
-          this.#forceKill(process.process)
-        } else {
-          process.process.kill()
-        }
+      if (force) {
+        this.#forceKill(process.process)
       } else {
-        if (process.ready && !force) {
-          process.process.stdin?.write('/stop\n')
-        } else if (force) {
-          this.#forceKill(process.process)
-        } else {
-          process.process.kill()
-        }
+        process.process.kill()
       }
     }
   }

@@ -1842,8 +1842,6 @@ search:
   noResults: No results found
   pageSize: Results per page
 server:
-  launch: Launch server
-  stop: Stop server
   acceptingMinecraftVersion: Accepting Minecraft Version
   addServer: Add Server
   address: Server Address
@@ -1856,14 +1854,6 @@ server:
   emptyHint: No servers in this instance's servers.dat yet. Add one to get started.
   entryCount: '{count} server | {count} servers'
   expectedVersions: Supported Versions
-  export: Export Server
-  exportNoFilesHint: No server files found. You can run server on local once to generate some files.
-  exportOption: Server Export Options
-  exportSSHAuthenticationFailed: All authentication methods failed. Please check username/password or private key.
-  exportSSHOptions: SSH Options
-  exportSSHPrivateKeyPath: SSH Private Key Path
-  exportSSHRemotePath: Remote Server Path
-  exportToFolder: Export To Folder
   filterVersion: Filter server responded Minecraft version
   host: Host
   hostHint: The host (with port) of the server
@@ -1872,11 +1862,7 @@ server:
   launchClient: Launch client instead
   launchPinned: Pinned
   launchTargetHint: This instance launches straight into the pinned server. Switch back to the client?
-  maxPlayers: Max Players
-  motd: Server MOTD
   nameHint: Display name shown in the Multiplayer list
-  nogui: No Server Gui
-  onlineMode: Online Mode
   pin: Pin server
   pinAfterSave: Pin as default launch target after save
   ping: Ping
@@ -1884,101 +1870,8 @@ server:
   pinnedHeader: 'pinned: {name}'
   players: Players
   port: Port
-  clearLog: Clear log
-  log: Server Log
-  logWaiting: Server output will appear here after launch.
-  remoteActionSuccess: Done.
-  remoteAdmin: Remote Server Admin
-  remoteAuthMethod: Authentication
-  remoteAuthPassword: Password
-  remoteAuthPrivateKey: Private key
-  remoteBuildOfflinePackage: Build offline package
-  remoteConnected: Connected
-  remoteConnection: Connection
-  remoteDeployment: Deployment
-  remoteDeploy: Deploy
-  remoteDisk: Disk
-  remoteConfigFiles: Configuration files
-  remoteExtraFiles: Extra files
-  remoteForgetCredentials: Forget saved credentials
-  remoteInstallService: Install service
-  remoteLoad: Load average
-  remoteLog: Remote Log
-  remoteMemory: Memory
-  remoteMods: Mods
-  remoteNoWorldSelected: No instance world selected
-  remoteJavaRequired: Java is not available on the remote Linux host.
-  remoteLinuxRequired: Only Linux SSH targets are supported.
-  remoteNotConfiguredHint: Fill in the connection details above and save to enable status, service control, and log tailing.
-  remotePathNotWritable: The remote server directory is not writable.
-  remotePathWritable: Directory writable
-  remotePolicyInitialize: Initialize once
-  remotePolicyMirror: Mirror
-  remotePolicyOverlay: Overlay
-  remotePolicyPreserve: Preserve
-  remotePreview: Preview changes
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Remember credentials (OS keychain)
-  remoteReconcileReady: The target matches this instance and the console is attached.
-  remoteRestartService: Restart
-  remoteSavedCredentialsHint: Using saved credentials — leave blank to keep, or type to replace.
-  remoteService: systemd Service
-  remoteServiceActive: Running
-  remoteServerInstalled: Server files installed
-  remoteServiceName: Service name
-  remoteServiceNameHint: systemd --user unit name, e.g. mc-server
-  remoteSelectedFiles: '{count} server files selected'
-  remoteSelectFiles: Select files
-  remoteStartCommand: Start command
-  remoteStartCommandHint: e.g. java -jar server.jar nogui
-  remoteStartService: Start
-  remoteStatus: Status
-  remoteSystemdRequired: systemd user services are not available on the remote Linux host.
-  remoteTargetName: Target name
-  remoteStopService: Stop
-  remoteStopWatchLog: Stop watching
-  remoteTestConnection: Test connection
-  remoteTestConnectionSuccess: Connection successful.
-  remoteUninstallConfirmMessage: This disables and removes the systemd unit on the remote host. Server files are not touched.
-  remoteUninstallService: Uninstall service
-  remoteRunInstall: Install or repair
-  remoteWatchLog: Watch live log
-  remoteWorldAlways: Replace on every reconciliation
-  remoteWorldDeployment: Instance world deployment
-  remoteWorldDeploymentHint: Routine sync never uploads world data unless this policy explicitly allows it.
-  remoteWorldFirstInstall: Initialize only when the target has no world
-  remoteWorldNever: Never upload a world
-  remoteWorldPresent: Target world
-  remoteWorld: World
-  remoteWorldWillDeploy: The selected instance world will be uploaded by this reconciliation.
   serverName: Server name
-  serviceInstall: Install service
-  serviceManagedLaunch: Use the OS service for launch and stop actions
-  serviceManager: System service
-  serviceName: Service name
-  serviceNameHint: Stable identifier containing letters, numbers, dot, underscore, or hyphen
-  serviceNotInstalled: Not installed
-  serviceStartCommand: Start command
-  serviceSystemd: systemd --user
-  serviceWindows: Windows Service
-  serviceWindowsCommandHint: The Java command is generated from this instance when the service is installed.
   serversListTitle: Server List
-  target: Server target
-  targetLocal: localhost
-  targetLocalHint: Install and run the server on this computer.
-  targetRemote: SSH target
-  targetRemoteHint: Connect, install, launch, and monitor a server over SSH.
   unbindUpstream: Unbind
   unknown: Unknown Server
   unknownDescription: Unknown Server. Please Refresh
@@ -1991,7 +1884,6 @@ server:
   useAsUpstreamHint: The instance will follow the server's reported Minecraft version.
   version: Server Requires Version
   versionHint: The Minecraft Version To Ping
-  worldPreserve: Preserve target world
 serverStatus:
   nohost: §4Cannot find host!
   ping: Ping...
@@ -2424,14 +2316,6 @@ tutorial:
     modpackMetaTitle: Modpack Details
     modpackOptionsDescription: Choose the target export folder and formats (such as Modrinth or CurseForge modpack).
     modpackOptionsTitle: Export Options
-    serverLaunchDescription: Launch or stop the dedicated server for this instance directly from the header.
-    serverLaunchTitle: Launch / Stop Server
-    serverPropertiesDescription: Configure server properties such as port, difficulty, MOTD, player limits, and game rules.
-    serverPropertiesTitle: Server Configuration
-    serverServiceDescription: Manage the server as a background OS service (systemd or Windows Service) for persistent automatic uptime.
-    serverServiceTitle: System Service
-    serverTargetDescription: Choose between running the server locally on your machine or managing a remote Linux server via SSH.
-    serverTargetTitle: Server Target
     versionDescription: Select Minecraft version, Forge, Fabric, Quilt, or NeoForge loaders.
     versionTitle: Minecraft & Loader Version
   instanceAddDescription: Click this button to import existing Minecraft instance or create a new one from scratch or modpack.

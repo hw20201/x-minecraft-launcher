@@ -54,18 +54,6 @@ function createOperations() {
     openLocalVersion: vi.fn(),
     getInstanceRuntime: vi.fn(),
     setInstanceRuntime: vi.fn(),
-    getServerStatus: vi.fn(async () => ({ installed: true, running: 0 })),
-    installServer: vi.fn(),
-    deployServerMods: vi.fn(),
-    startServer: vi.fn(),
-    stopServer: vi.fn(),
-    getRemoteServerStatus: vi.fn(async () => ({ active: true, pid: 42 })),
-    testRemoteServerConnection: vi.fn(),
-    installRemoteServerService: vi.fn(),
-    uninstallRemoteServerService: vi.fn(),
-    startRemoteServer: vi.fn(),
-    stopRemoteServer: vi.fn(),
-    restartRemoteServer: vi.fn(),
     listAccounts: vi.fn(),
     selectAccount: vi.fn(),
     diagnoseJava: vi.fn(),
@@ -85,7 +73,6 @@ function createOperations() {
     importWorld: vi.fn(),
     exportWorld: vi.fn(),
     cloneWorld: vi.fn(),
-    linkWorldAsServer: vi.fn(),
     listInstances: vi.fn(),
     createInstance: vi.fn(),
     diagnoseInstance: vi.fn(),
@@ -124,103 +111,7 @@ function getCommand(name: string, operations: AgentCommandOperations) {
   return createAgentRuntimeCommandIndex(createAgentRuntimeCommands(operations)).get(name)!
 }
 
-function getServerCommand(operations: AgentCommandOperations) {
-  return createAgentRuntimeCommands(operations).find((command) => command.name === 'server')!
-}
 
-function getRemoteServerCommand(operations: AgentCommandOperations) {
-  return createAgentRuntimeCommands(operations).find((command) => command.name === 'remote')!
-}
-
-describe('server virtual shell command', () => {
-  test('dispatches status without arguments', async () => {
-    const operations = createOperations()
-    await expect(getServerCommand(operations).execute(['status'])).resolves.toEqual({
-      installed: true,
-      running: 0,
-    })
-    expect(operations.getServerStatus).toHaveBeenCalledOnce()
-  })
-
-  test('deploys all compatible mods', async () => {
-    const operations = createOperations()
-    await getServerCommand(operations).execute(['mods', 'deploy', '--compatible'])
-    expect(operations.deployServerMods).toHaveBeenCalledWith(
-      { compatible: true, paths: [] },
-      undefined,
-    )
-  })
-
-  test('accepts repeated explicit mod paths', async () => {
-    const operations = createOperations()
-    await getServerCommand(operations).execute([
-      'mods',
-      'deploy',
-      '--path',
-      'C:/mods/a.jar',
-      '--path',
-      'C:/mods/b.jar',
-    ])
-    expect(operations.deployServerMods).toHaveBeenCalledWith(
-      {
-        compatible: false,
-        paths: ['C:/mods/a.jar', 'C:/mods/b.jar'],
-      },
-      undefined,
-    )
-  })
-
-  test('routes start and stop flags', async () => {
-    const operations = createOperations()
-    const command = getServerCommand(operations)
-    await command.execute(['start', '--nogui'])
-    await command.execute(['stop', '--force'])
-    expect(operations.startServer).toHaveBeenCalledWith({ nogui: true }, undefined)
-    expect(operations.stopServer).toHaveBeenCalledWith({ force: true }, undefined)
-  })
-
-  test('requires one mod deployment mode', async () => {
-    const operations = createOperations()
-    const command = getServerCommand(operations)
-    await expect(command.execute(['mods', 'deploy'])).rejects.toThrow('exactly one')
-    await expect(
-      command.execute(['mods', 'deploy', '--compatible', '--path', 'C:/mods/a.jar']),
-    ).rejects.toThrow('exactly one')
-  })
-})
-
-describe('remote server virtual shell command', () => {
-  test('dispatches read-only status and connection checks', async () => {
-    const operations = createOperations()
-    const command = getRemoteServerCommand(operations)
-    await expect(command.execute(['status'])).resolves.toEqual({ active: true, pid: 42 })
-    await command.execute(['test'])
-    expect(operations.getRemoteServerStatus).toHaveBeenCalledOnce()
-    expect(operations.testRemoteServerConnection).toHaveBeenCalledOnce()
-  })
-
-  test('dispatches service and lifecycle operations', async () => {
-    const operations = createOperations()
-    const command = getRemoteServerCommand(operations)
-    await command.execute(['service', 'install'])
-    await command.execute(['service', 'uninstall'])
-    await command.execute(['service', 'start'])
-    await command.execute(['service', 'stop'])
-    await command.execute(['service', 'restart'])
-    expect(operations.installRemoteServerService).toHaveBeenCalledOnce()
-    expect(operations.uninstallRemoteServerService).toHaveBeenCalledOnce()
-    expect(operations.startRemoteServer).toHaveBeenCalledOnce()
-    expect(operations.stopRemoteServer).toHaveBeenCalledOnce()
-    expect(operations.restartRemoteServer).toHaveBeenCalledOnce()
-  })
-
-  test('rejects unsupported arguments', async () => {
-    const operations = createOperations()
-    const command = getRemoteServerCommand(operations)
-    await expect(command.execute(['status', '--json'])).rejects.toThrow('Unknown remote command')
-    await expect(command.execute(['service'])).rejects.toThrow('Unknown remote command')
-  })
-})
 
 describe('management virtual shell commands', () => {
   test('waits for a timeout or a game process with an optional timeout', async () => {
@@ -300,8 +191,6 @@ describe('management virtual shell commands', () => {
     ['world', ['info']],
     ['instance', ['info']],
     ['ui', ['info']],
-    ['server', ['info']],
-    ['remote', ['info']],
   ])('includes %s usage for an unknown subcommand', async (name, argv) => {
     const command = getCommand(name, createOperations())
     await expect(executeAgentRuntimeCommand(command, argv)).rejects.toThrow(
@@ -1033,33 +922,27 @@ describe('management virtual shell commands', () => {
     )
   })
 
-  test('uses version for locally installed client and server versions', async () => {
+  test('uses version for locally installed client versions', async () => {
     const operations = createOperations()
     const command = getCommand('version', operations)
 
     await command.execute(['list', '--refresh'])
-    await command.execute(['list', '--server'])
-    await command.execute(['info', '1.21.1-neoforge', '--server'])
+    await command.execute(['info', '1.21.1-neoforge'])
     await command.execute(['refresh', '1.21.1'])
     await command.execute(['delete', 'old-version'])
     await command.execute(['open'])
 
     expect(operations.listLocalVersions).toHaveBeenNthCalledWith(
       1,
-      { server: false, refresh: true },
-      undefined,
-    )
-    expect(operations.listLocalVersions).toHaveBeenNthCalledWith(
-      2,
-      { server: true, refresh: false },
+      { refresh: true },
       undefined,
     )
     expect(operations.getLocalVersion).toHaveBeenCalledWith(
-      { id: '1.21.1-neoforge', server: true },
+      { id: '1.21.1-neoforge' },
       undefined,
     )
     expect(operations.refreshLocalVersions).toHaveBeenCalledWith(
-      { id: '1.21.1', server: false },
+      { id: '1.21.1' },
       undefined,
     )
     expect(operations.deleteLocalVersion).toHaveBeenCalledWith({ id: 'old-version' }, undefined)
@@ -1181,7 +1064,6 @@ describe('management virtual shell commands', () => {
       '--to-instance',
       'C:/instances/target',
     ])
-    await command.execute(['link-server', 'Survival'])
     expect(operations.importWorld).toHaveBeenCalledWith(
       { path: 'C:/world.zip', name: 'Imported' },
       undefined,
@@ -1194,7 +1076,6 @@ describe('management virtual shell commands', () => {
       { world: 'Survival', name: 'Copy', destination: 'C:/instances/target' },
       undefined,
     )
-    expect(operations.linkWorldAsServer).toHaveBeenCalledWith({ world: 'Survival' }, undefined)
   })
 
   test('dispatches instance commands and runtime flags', async () => {
@@ -1297,21 +1178,6 @@ describe('VFS helper and process virtual shell commands', () => {
     await expect(
       getCommand('grep', operations).execute(['-n', 'enabled=.*', 'artifacts/result.json']),
     ).rejects.toThrow('Unknown option: -n')
-  })
-
-  test('dispatches restricted server mod copies', async () => {
-    const operations = createOperations()
-    await getCommand('cp', operations).execute(['mods/a.jar', 'mods/b.jar', 'server/mods/'])
-    expect(operations.deployServerMods).toHaveBeenCalledWith(
-      {
-        compatible: false,
-        paths: ['mods/a.jar', 'mods/b.jar'],
-      },
-      undefined,
-    )
-    await expect(
-      getCommand('cp', operations).execute(['config/a.txt', 'server/mods/']),
-    ).rejects.toThrow('only supports installed mod paths')
   })
 
   test('dispatches launch and kill', async () => {

@@ -1842,8 +1842,6 @@ search:
   noResults: முடிவுகள் எதுவும் கிடைக்கவில்லை
   pageSize: ஒரு பக்கத்திற்கான முடிவுகள்
 server:
-  launch: சேவையகத்தைத் தொடங்கு
-  stop: சேவையகத்தை நிறுத்து
   acceptingMinecraftVersion: Minecraft பதிப்பை ஏற்றுக்கொள்கிறது
   addServer: சேவையகத்தைச் சேர்
   address: சேவையக முகவரி
@@ -1856,14 +1854,6 @@ server:
   emptyHint: இந்த நிகழ்வின் servers.dat-ல் சேவையகங்கள் எதுவும் இல்லை. தொடங்க ஒன்றைச் சேர்க்கவும்.
   entryCount: '{count} சேவையகம்'
   expectedVersions: ஆதரிக்கப்படும் பதிப்புகள்
-  export: சேவையகத்தை ஏற்றுமதி செய்
-  exportNoFilesHint: சேவையக கோப்புகள் எதுவும் கிடைக்கவில்லை. சில கோப்புகளை உருவாக்க உள்ளூரில் ஒரு முறை சேவையகத்தை இயக்கலாம்.
-  exportOption: சேவையக ஏற்றுமதி விருப்பங்கள்
-  exportSSHAuthenticationFailed: அனைத்து அங்கீகார முறைகளும் தோல்வியடைந்தன. பயனர்பெயர்/கடவுச்சொல் அல்லது தனிப்பட்ட விசையைச் சரிபார்க்கவும்.
-  exportSSHOptions: SSH விருப்பங்கள்
-  exportSSHPrivateKeyPath: SSH தனியார் விசை பாதை
-  exportSSHRemotePath: தொலைதூர சேவையக பாதை
-  exportToFolder: கோப்புறைக்கு ஏற்றுமதி செய்
   filterVersion: பதிலளித்த Minecraft பதிப்பை வடிகட்டவும்
   host: ஹோஸ்ட்
   hostHint: சேவையகத்தின் ஹோஸ்ட் (போர்ட்டுடன்)
@@ -1872,11 +1862,7 @@ server:
   launchClient: அதற்குப் பதிலாக கிளையண்டைத் தொடங்கு
   launchPinned: பின்தொடரப்பட்டது
   launchTargetHint: இந்த நிகழ்வு நேரடியாக பின் செய்யப்பட்ட சேவையகத்துடன் இணைகிறது. கிளையண்டிற்கு மாறவா?
-  maxPlayers: அதிகபட்ச வீரர்கள்
-  motd: சேவையகத்தின் MOTD
   nameHint: மல்டிபிளேயர் பட்டியலில் காட்டப்படும் பெயர்
-  nogui: சேவையக வரைகலை இடைமுகம் இல்லை (No Server Gui)
-  onlineMode: ஆன்லைன் முறை
   pin: சேவையகத்தைப் பின் செய்
   pinAfterSave: சேமித்த பிறகு இயல்புநிலை தொடக்க இலக்காக பின் செய்யவும்
   ping: பிங் (Ping)
@@ -1884,101 +1870,8 @@ server:
   pinnedHeader: 'பின் செய்யப்பட்டது: {name}'
   players: வீரர்கள்
   port: போர்ட்
-  clearLog: பதிவை அழி
-  log: சேவையக பதிவு
-  logWaiting: வெளியீட்டிற்காக காத்திருக்கிறது...
-  remoteActionSuccess: Done.
-  remoteAdmin: தொலை சேவையக நிர்வாகம்
-  remoteAuthMethod: அங்கீகாரம்
-  remoteAuthPassword: கடவுச்சொல்
-  remoteAuthPrivateKey: தனியார் விசை
-  remoteBuildOfflinePackage: ஆஃப்லைன் தொகுப்பை உருவாக்கவும்
-  remoteConnected: இணைக்கப்பட்டது
-  remoteConnection: இணைப்பு
-  remoteDeployment: வரிசைப்படுத்தல்
-  remoteDeploy: வரிசைப்படுத்து
-  remoteDisk: Disk
-  remoteConfigFiles: கட்டமைப்பு கோப்புகள்
-  remoteExtraFiles: கூடுதல் கோப்புகள்
-  remoteForgetCredentials: சேமிக்கப்பட்ட விவரங்களை மறந்துவிடு
-  remoteInstallService: சேவையை நிறுவவும்
-  remoteLoad: ஏற்று
-  remoteLog: தொலை சேவையக பதிவு
-  remoteMemory: நினைவகம்
-  remoteMods: Mods
-  remoteNoWorldSelected: எந்த உலகமும் தேர்ந்தெடுக்கப்படவில்லை
-  remoteJavaRequired: தொலை லினக்ஸ் கணினியில் Java கிடைக்கவில்லை.
-  remoteLinuxRequired: SSH வழியாக லினக்ஸ் இலக்குகள் மட்டுமே ஆதரிக்கப்படுகின்றன.
-  remoteNotConfiguredHint: நிலை, சேவைக் கட்டுப்பாடு மற்றும் பதிவுகளை இயக்க மேலே உள்ள விவரங்களை நிரப்பவும்.
-  remotePathNotWritable: தொலை சேவையக அடைவு எழுதக்கூடியதாக இல்லை.
-  remotePathWritable: அடைவு எழுதக்கூடியது
-  remotePolicyInitialize: ஒரு முறை தொடங்கவும்
-  remotePolicyMirror: மிரர்
-  remotePolicyOverlay: மேலடுக்கு
-  remotePolicyPreserve: பாதுகாக்கவும்
-  remotePreview: மாற்றங்களை முன்னோட்டமிடுங்கள்
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: விவரங்களை நினைவில் கொள்க
-  remoteReconcileReady: இலக்கு இந்த நிகழ்வோடு பொருந்துகிறது மற்றும் கன்சோல் இணைக்கப்பட்டுள்ளது.
-  remoteRestartService: சேவையை மறுதொடக்கம் செய்
-  remoteSavedCredentialsHint: சேமிக்கப்பட்ட விவரங்கள் பயன்பாட்டில் உள்ளன — மாற்ற விரும்பினால் தட்டச்சு செய்க.
-  remoteService: systemd சேவை
-  remoteServiceActive: செயலில் உள்ளது
-  remoteServerInstalled: சேவையக கோப்புகள் நிறுவப்பட்டன
-  remoteServiceName: சேவையின் பெயர்
-  remoteServiceNameHint: systemd --user அலகு பெயர், எ.கா. mc-server
-  remoteSelectedFiles: '{count} சேவையக கோப்புகள் தேர்ந்தெடுக்கப்பட்டன'
-  remoteSelectFiles: கோப்புகளைத் தேர்ந்தெடு
-  remoteStartCommand: தொடக்க கட்டளை
-  remoteStartCommandHint: எ.கா. java -jar server.jar nogui
-  remoteStartService: Start
-  remoteStatus: நிலை
-  remoteSystemdRequired: systemd பயனர் சேவைகள் தொலை கணினியில் கிடைக்கவில்லை.
-  remoteTargetName: இலக்கு பெயர்
-  remoteStopService: Stop
-  remoteStopWatchLog: கண்காணிப்பதை நிறுத்து
-  remoteTestConnection: இணைப்பைச் சோதிக்கவும்
-  remoteTestConnectionSuccess: இணைப்பு வெற்றிகரமாக முடிந்தது.
-  remoteUninstallConfirmMessage: இது systemd அலகை நீக்கும். சேவையக கோப்புகள் பாதிக்கப்படாது.
-  remoteUninstallService: சேவையை நீக்கு
-  remoteRunInstall: நிறுவவும் அல்லது சரிசெய்யவும்
-  remoteWatchLog: நேரலை பதிவைப் பார்க்கவும்
-  remoteWorldAlways: ஒவ்வொரு முறையும் மாற்றவும்
-  remoteWorldDeployment: நிகழ்வு உலக வரிசைப்படுத்தல்
-  remoteWorldDeploymentHint: அனுமதிக்கப்படாவிட்டால் வழக்கமான ஒத்திசைவு உலக தரவை பதிவேற்றாது.
-  remoteWorldFirstInstall: இலக்கில் உலகம் இல்லையென்றால் மட்டுமே தொடங்கவும்
-  remoteWorldNever: ஒருபோதும் உலகத்தைப் பதிவேற்ற வேண்டாம்
-  remoteWorldPresent: இலக்கு உலகம்
-  remoteWorld: World
-  remoteWorldWillDeploy: தேர்ந்தெடுக்கப்பட்ட உலகம் இந்த ஒத்திசைவில் பதிவேற்றப்படும்.
   serverName: சேவையகத்தின் பெயர்
-  serviceInstall: சேவையை நிறுவு
-  serviceManagedLaunch: சேவை நிர்வகிக்கும் தொடக்கம்
-  serviceManager: சேவை மேலாளர்
-  serviceName: சேவையின் பெயர்
-  serviceNameHint: கணினி சேவையின் பெயர்
-  serviceNotInstalled: சேவை நிறுவப்படவில்லை
-  serviceStartCommand: சேவை தொடக்க கட்டளை
-  serviceSystemd: systemd --user
-  serviceWindows: Windows சேவை
-  serviceWindowsCommandHint: Windows சேவை கட்டளை
   serversListTitle: சேவையகங்கள்
-  target: இலக்கு
-  targetLocal: localhost
-  targetLocalHint: இந்த கணினியில் இயக்கவும்
-  targetRemote: தொலை சேவையகம் (SSH)
-  targetRemoteHint: SSH வழியாக தொலை லினக்ஸ் சேவையகத்தை நிர்வகிக்கவும்
   unbindUpstream: இணைப்பை நீக்கு
   unknown: தெரியாத சேவையகம்
   unknownDescription: தெரியாத சேவையகம். புதுப்பிக்கவும்
@@ -1991,7 +1884,6 @@ server:
   useAsUpstreamHint: சேவையகம் தெரிவிக்கும் Minecraft பதிப்பை இந்த நிகழ்வு பின்தொடரும்.
   version: சேவையகத்திற்குத் தேவையான பதிப்பு
   versionHint: பிங் செய்ய வேண்டிய Minecraft பதிப்பு
-  worldPreserve: இலக்கு உலகத்தைப் பாதுகாக்கவும்
 serverStatus:
   nohost: §4ஹோஸ்டைக் கண்டறிய முடியவில்லை!
   ping: பிங் செய்யப்படுகிறது...
@@ -2424,14 +2316,6 @@ tutorial:
     modpackMetaTitle: மோட்பேக் விவரங்கள்
     modpackOptionsDescription: இலக்கு கோப்புறை மற்றும் வடிவங்களைத் தேர்வு செய்யவும்.
     modpackOptionsTitle: ஏற்றுமதி விருப்பங்கள்
-    serverLaunchDescription: தலைப்பிலிருந்து நேரடியாக பிரத்யேக சேவையகத்தைத் தொடங்கவும் அல்லது நிறுத்தவும்.
-    serverLaunchTitle: சேவையகத்தைத் தொடங்கு / நிறுத்து
-    serverPropertiesDescription: போர்ட், சிரமம், MOTD மற்றும் விளையாட்டு விதிகளை உள்ளமைக்கவும்.
-    serverPropertiesTitle: சேவையக கட்டமைப்பு
-    serverServiceDescription: தொடர்ச்சியான இயக்கத்திற்காக கணினி பின்னணி சேவையாக நிர்வகிக்கவும்.
-    serverServiceTitle: கணினி சேவை
-    serverTargetDescription: கணினியில் இயக்குவது அல்லது SSH வழியாக லினக்ஸ் சேவையகத்தை நிர்வகிப்பது ஆகியவற்றில் தேர்வு செய்யவும்.
-    serverTargetTitle: சேவையக இலக்கு
     versionDescription: Minecraft பதிப்பு மற்றும் Forge, Fabric, Quilt அல்லது NeoForge-ஐத் தேர்ந்தெடுக்கவும்.
     versionTitle: Minecraft மற்றும் லோடர் பதிப்பு
   instanceAddDescription: ஏற்கனவே உள்ள மைன்கிராஃப்ட் நிகழ்வை இறக்குமதி செய்ய அல்லது புதிதாக அல்லது மோட்பேக்கிலிருந்து புதிய ஒன்றை உருவாக்க இந்தப் பொத்தானைக் கிளிக் செய்யவும்.

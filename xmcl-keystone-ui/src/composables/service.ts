@@ -54,13 +54,6 @@ export function getDefaultRendererActionName(service: string, method: string, pa
     if (method === 'duplicateInstance') return 'user_action.instance.duplicate'
     if (method === 'deleteInstance') return 'user_action.instance.delete'
   }
-  if (service === 'RemoteServerService') {
-    if (method === 'uploadServer') return 'user_action.remote_server.deploy'
-    if (method === 'installService' || method === 'uninstallService')
-      return 'user_action.remote_server.configure'
-    if (method === 'startService' || method === 'stopService' || method === 'restartService')
-      return 'user_action.remote_server.control'
-  }
   if (service === 'BaseService' && method === 'migrate') {
     return 'user_action.data_root.migrate'
   }
@@ -69,7 +62,6 @@ export function getDefaultRendererActionName(service: string, method: string, pa
     if (method === 'quitAndInstall') return 'user_action.launcher.update_apply'
   }
   if (service === 'InstanceIOService') {
-    if (method === 'exportInstanceAsServer') return 'user_action.instance.export'
     if (method === 'importLauncherData') return 'user_action.instance.import'
   }
   if (service === 'InstanceSavesService') {

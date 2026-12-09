@@ -160,7 +160,7 @@ export interface InstallQuiltOptions {
 
   minecraftVersion: string
 
-  side?: 'client' | 'server'
+  side?: 'client'
 
   base?: string
 }
@@ -203,7 +203,7 @@ export interface InstallForgeOptions {
    */
   java?: string
 
-  side?: 'client' | 'server'
+  side?: 'client'
 
   root?: string
 
@@ -215,7 +215,7 @@ export interface InstallProfileOptions {
 
   version?: string
 
-  side?: 'client' | 'server'
+  side?: 'client'
 
   java?: string
 }
@@ -234,7 +234,7 @@ export interface InstallNeoForgedOptions {
    */
   java?: string
 
-  side?: 'client' | 'server'
+  side?: 'client'
 
   base?: string
 }
@@ -253,7 +253,7 @@ export interface InstallFabricOptions {
    */
   minecraft: string
 
-  side?: 'client' | 'server'
+  side?: 'client'
 
   base?: string
 }
@@ -278,12 +278,12 @@ export interface InstallAssetsForVersionOptions {
 
 export interface InstallDependenciesOptions {
   version: string
-  side?: 'client' | 'server'
+  side?: 'client'
 }
 
 export interface ReinstallOptions {
   version: string
-  side?: 'client' | 'server'
+  side?: 'client'
 }
 
 export interface InstallAssetsOptions {
@@ -294,7 +294,7 @@ export interface InstallAssetsOptions {
 
 export interface InstallMinecraftOptions {
   meta: MinecraftVersion
-  side?: 'client' | 'server'
+  side?: 'client'
   /**
    * Whether to install the Minecraft jar after resolving the version JSON.
    * @default true
@@ -304,7 +304,7 @@ export interface InstallMinecraftOptions {
 
 export interface InstallMinecraftJarOptions {
   version: string
-  side?: 'client' | 'server'
+  side?: 'client'
 }
 
 export interface InstallLibrariesOptions {
@@ -316,7 +316,7 @@ export interface InstallLibrariesOptions {
 export interface DiagnoseOptions {
   /** Version id to inspect. The returned issue is advisory UI state only. */
   version: string
-  side: 'client' | 'server'
+  side: 'client'
 }
 
 export interface MarkVersionInstallationOptions {
@@ -334,9 +334,8 @@ export type VersionInstallRequest =
       runtime: import('@xmcl/instance').PartialRuntimeVersions
       selectedVersion?: string
     }
-  | { type: 'server'; runtime: import('@xmcl/instance').RuntimeVersions; path: string }
-  | { type: 'repair'; version: string; side: 'client' | 'server' }
-  | { type: 'reinstall'; version: string; side?: 'client' | 'server' }
+  | { type: 'repair'; version: string }
+  | { type: 'reinstall'; version: string }
   | {
       type: 'java'
       target?: JavaVersion
@@ -362,7 +361,6 @@ export interface VersionInstallService {
   installInstance(
     request: Extract<VersionInstallRequest, { type: 'instance' }>,
   ): Promise<InstanceVersionInstallResult>
-  install(request: Extract<VersionInstallRequest, { type: 'server' }>): Promise<string>
   install(request: Extract<VersionInstallRequest, { type: 'java' }>): Promise<Java>
   install(
     request: Extract<VersionInstallRequest, { type: 'repair' | 'reinstall' | 'optifine-mod' }>,

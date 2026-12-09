@@ -93,6 +93,18 @@
 
     <div v-roving-tabindex role="group" class="sidebar__section">
       <AppSideBarItem
+        data-testid="nav-connect-server"
+        v-shared-tooltip.right="() => t('server.connectServer')"
+        to="/servers"
+        :active="isServersActive"
+        :aria-label="connectServerAriaLabel"
+      >
+        <v-icon class="sidebar-item__icon" :size="23">
+          dns
+        </v-icon>
+      </AppSideBarItem>
+
+      <AppSideBarItem
         data-testid="nav-multiplayer"
         v-shared-tooltip.right="() => t('multiplayer.togetherName')"
         clickable
@@ -298,6 +310,8 @@ const agentAriaLabel = computed(() => agentConfirmationPending.value ? `${t('age
 const agentTooltip = () => agentAriaLabel.value
 const multiplayerAriaLabel = computed(() => t('multiplayer.togetherName'))
 const isMultiplayerActive = computed(() => route.path === '/multiplayer')
+const connectServerAriaLabel = computed(() => t('server.connectServer'))
+const isServersActive = computed(() => route.path === '/servers')
 const settingsAriaLabel = computed(() => t('setting.name', 2))
 
 function goBack() {

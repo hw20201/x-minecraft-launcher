@@ -1,4 +1,4 @@
-import type { ResolvedVersion, ResolvedServerVersion } from '@xmcl/core'
+import type { ResolvedVersion } from '@xmcl/core'
 import { ServiceKey } from './Service'
 import { SharedState } from '../util/SharedState'
 import { LocalVersions } from '../entities/version'
@@ -31,10 +31,7 @@ export interface VersionService {
    * @param versionFolder The version folder name. It must existed under the `versions` folder.
    */
   refreshVersion(versionFolder: string): Promise<void>
-  refreshServerVersion(versionFolder: string): Promise<void>
   refreshVersions(force?: boolean): Promise<void>
-
-  resolveServerVersion(id: string): Promise<ResolvedServerVersion>
   /**
    * Delete a local version
    * @param version The version id

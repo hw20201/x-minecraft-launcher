@@ -1808,8 +1808,6 @@ localCollection:
   noMatchingMods: Żadne mody nie pasują do Twojego wyszukiwania
   addSelectedMods: Dodaj {count} modów
 server:
-  launch: Uruchom serwer
-  stop: Zatrzymaj serwer
   acceptingMinecraftVersion: Akceptowanie wersji Minecraft
   addServer: Dodaj serwer
   address: Adres serwera
@@ -1822,14 +1820,6 @@ server:
   emptyHint: Brak serwerów w pliku servers.dat tej instancji. Dodaj serwer, aby rozpocząć.
   entryCount: '{count} serwer | {count} serwery | {count} serwerów'
   expectedVersions: Obsługiwane wersje
-  export: Eksportuj serwer
-  exportNoFilesHint: Nie znaleziono plików serwerów. Możesz uruchomić serwer na lokalnym raz, aby wygenerować niektóre pliki.
-  exportOption: Opcje eksportu serwera
-  exportSSHAuthenticationFailed: Wszystkie metody uwierzytelniania nie powiodły się. Sprawdź nazwę użytkownika/hasło lub klucz prywatny.
-  exportSSHOptions: Opcje SSH
-  exportSSHPrivateKeyPath: Ścieżka klucza prywatnego SSH
-  exportSSHRemotePath: Ścieżka zdalnego serwera
-  exportToFolder: Eksportuj do folderu
   filterVersion: Serwer filtrujący odpowiedział na wersję Minecraft
   host: Host
   hostHint: Host (z portem) serwera
@@ -1838,11 +1828,7 @@ server:
   launchClient: Uruchom klienta zamiast tego
   launchPinned: Przypięty
   launchTargetHint: Ta instancja łączy się bezpośrednio z przypiętym serwerem. Przełączyć na klienta?
-  maxPlayers: Maksimum graczy
-  motd: MOTD serwera
   nameHint: Nazwa wyświetlana na liście serwerów
-  nogui: Brak interfejsu graficznego serwera
-  onlineMode: Tryb online
   pin: Przypnij serwer
   pinAfterSave: Przypnij jako domyślny cel uruchomienia po zapisaniu
   ping: Ping
@@ -1850,101 +1836,8 @@ server:
   pinnedHeader: 'Przypięty: {name}'
   players: Gracze
   port: Port
-  clearLog: Wyczyść dziennik
-  log: Dziennik serwera
-  logWaiting: Dane wyjściowe serwera pojawią się tutaj po uruchomieniu.
-  remoteActionSuccess: Done.
-  remoteAdmin: Zdalna administracja serwerem
-  remoteAuthMethod: Uwierzytelnianie
-  remoteAuthPassword: Hasło
-  remoteAuthPrivateKey: Klucz prywatny
-  remoteBuildOfflinePackage: Utwórz pakiet offline
-  remoteConnected: Połączono
-  remoteConnection: Połączenie
-  remoteDeployment: Wdrożenie
-  remoteDeploy: Wdróż
-  remoteDisk: Dysk
-  remoteConfigFiles: Pliki konfiguracyjne
-  remoteExtraFiles: Dodatkowe pliki
-  remoteForgetCredentials: Zapomnij zapisane poświadczenia
-  remoteInstallService: Zainstaluj usługę
-  remoteLoad: Średnie obciążenie
-  remoteLog: Dziennik zdalny
-  remoteMemory: Pamięć
-  remoteMods: Mody
-  remoteNoWorldSelected: Nie wybrano świata instancji
-  remoteJavaRequired: Środowisko Java jest niedostępne na zdalnym serwerze Linux.
-  remoteLinuxRequired: Obsługiwane są wyłącznie zdalne serwery Linux przez SSH.
-  remoteNotConfiguredHint: Uzupełnij dane połączenia powyżej, aby aktywować stan, usługę i podgląd konsoli.
-  remotePathNotWritable: Katalog serwera zdalnego nie posiada uprawnień do zapisu.
-  remotePathWritable: Katalog z prawem do zapisu
-  remotePolicyInitialize: Zainicjuj jednorazowo
-  remotePolicyMirror: Lustro (Mirror)
-  remotePolicyOverlay: Nakładka (Overlay)
-  remotePolicyPreserve: Zachowaj
-  remotePreview: Podgląd zmian
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: Zapamiętaj poświadczenia (pęk kluczy systemowych)
-  remoteReconcileReady: Serwer docelowy odpowiada tej instancji, a konsola jest połączona.
-  remoteRestartService: Uruchom ponownie
-  remoteSavedCredentialsHint: Aktywne zapisane dane logowania — pozostaw puste, aby zachować, lub wpisz nowe.
-  remoteService: Usługa systemd
-  remoteServiceActive: Działa
-  remoteServerInstalled: Pliki serwera zainstalowane
-  remoteServiceName: Nazwa usługi
-  remoteServiceNameHint: Nazwa jednostki systemd --user, np. mc-server
-  remoteSelectedFiles: Wybrano {count} plików serwera
-  remoteSelectFiles: Wybierz pliki
-  remoteStartCommand: Polecenie startowe
-  remoteStartCommandHint: np. java -jar server.jar nogui
-  remoteStartService: Uruchom
-  remoteStatus: Status
-  remoteSystemdRequired: Usługi użytkownika systemd nie są dostępne na zdalnym serwerze.
-  remoteTargetName: Nazwa docelowa
-  remoteStopService: Zatrzymaj
-  remoteStopWatchLog: Zatrzymaj podgląd
-  remoteTestConnection: Testuj połączenie
-  remoteTestConnectionSuccess: Połączenie powiodło się.
-  remoteUninstallConfirmMessage: Wyłącza i usuwa jednostkę systemd na zdalnym hoście. Pliki serwera nie zostaną naruszone.
-  remoteUninstallService: Odinstaluj usługę
-  remoteRunInstall: Zainstaluj lub napraw
-  remoteWatchLog: Śledź dziennik na żywo
-  remoteWorldAlways: Zastępuj przy każdej synchronizacji
-  remoteWorldDeployment: Wdrażanie świata instancji
-  remoteWorldDeploymentHint: Rutynowa synchronizacja nie przesyła świata gry, chyba że zasada na to zezwala.
-  remoteWorldFirstInstall: Zainicjuj tylko wtedy, gdy serwer nie posiada jeszcze świata
-  remoteWorldNever: Nigdy nie przesyłaj świata
-  remoteWorldPresent: Świat docelowy
-  remoteWorld: Świat
-  remoteWorldWillDeploy: Wybrany świat instancji zostanie przesłany podczas synchronizacji.
   serverName: Nazwa serwera
-  serviceInstall: Zainstaluj usługę
-  serviceManagedLaunch: Użyj usługi systemu operacyjnego do uruchamiania i zatrzymywania
-  serviceManager: Usługa systemowa
-  serviceName: Nazwa usługi
-  serviceNameHint: Identyfikator z liter, cyfr, kropek lub myślników
-  serviceNotInstalled: Nie zainstalowano
-  serviceStartCommand: Polecenie uruchomienia
-  serviceSystemd: systemd --user
-  serviceWindows: Usługa Windows
-  serviceWindowsCommandHint: Polecenie Java jest generowane na podstawie tej instancji.
   serversListTitle: Lista serwerów
-  target: Cel serwera
-  targetLocal: localhost
-  targetLocalHint: Zainstaluj i uruchom serwer na tym komputerze.
-  targetRemote: Cel SSH
-  targetRemoteHint: Połącz, zainstaluj, uruchom i monitoruj serwer przez SSH.
   unbindUpstream: Rozłącz powiązanie
   unknown: Nieznany serwer
   unknownDescription: Nieznany serwer. Odśwież
@@ -1957,7 +1850,6 @@ server:
   useAsUpstreamHint: Instancja automatycznie dostosuje wersję gry do wykrytej wersji serwera.
   version: Serwer wymaga wersji
   versionHint: Wersja Minecraft do pingowania
-  worldPreserve: Zachowaj istniejący świat serwera
 serverStatus:
   nohost: §4Nie mogę znaleźć hosta!
   ping: Ping...
@@ -2448,14 +2340,6 @@ tutorial:
     modpackMetaTitle: Szczegóły paczki modów
     modpackOptionsDescription: Wybierz folder docelowy i format (np. paczka modów z Modrinth lub CurseForge).
     modpackOptionsTitle: Opcje eksportu
-    serverLaunchDescription: Włącz lub wyłącz dedykowany serwer tej instancji bezpośrednio z nagłówka.
-    serverLaunchTitle: Uruchom / Zatrzymaj serwer
-    serverPropertiesDescription: Ustaw port, poziom trudności, MOTD, limit graczy i zasady rozgrywki.
-    serverPropertiesTitle: Konfiguracja serwera
-    serverServiceDescription: Zarządzaj serwerem jako usługą systemową (systemd lub usługa Windows) w tle.
-    serverServiceTitle: Usługa systemowa
-    serverTargetDescription: Wybierz uruchamianie lokalne na swoim komputerze lub zdalny serwer Linux przez SSH.
-    serverTargetTitle: Cel serwera
     versionDescription: 'Wybierz wersję gry oraz loader: Forge, Fabric, Quilt lub NeoForge.'
     versionTitle: Wersja Minecrafta i Modloader
   instanceAddDescription: Kliknij ten przycisk, aby zaimportować istniejącą grę Minecraft lub utworzyć nową lub paczkę modów.

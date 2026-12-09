@@ -205,7 +205,6 @@ describe('agent VFS writes', () => {
       launches: 6,
       config: 9,
       gameProcesses: 1,
-      remoteServer: 'alex@example.test',
     })
 
     expect(entries.find(entry => entry.name === 'mods')).toMatchObject({
@@ -213,13 +212,11 @@ describe('agent VFS writes', () => {
       counts: { total: 7, enabled: 5, disabled: 2 },
     })
     expect(entries.find(entry => entry.name === 'instance.json')).toMatchObject({ type: 'file' })
-    expect(entries.find(entry => entry.name === 'remote')).toMatchObject({ type: 'folder' })
     expect(entries.find(entry => entry.name === 'logs')).toMatchObject({ type: 'folder', counts: { total: 2 } })
     expect(entries.find(entry => entry.name === 'crash-reports')).toMatchObject({ type: 'folder', counts: { total: 1 } })
     expect(entries.find(entry => entry.name === 'launches')).toMatchObject({ type: 'folder', counts: { total: 6 } })
     expect(entries.some(entry => entry.name === 'launch-failures')).toBe(false)
     expect(createVfsRootEntries({ artifacts: 2 }).find(entry => entry.name === 'artifacts')).toMatchObject({ type: 'folder', counts: { total: 2 } })
-    expect(createVfsRootEntries({}).some(entry => entry.name === 'remote')).toBe(false)
   })
 
   test('lists only evidence available for one launch', () => {
@@ -362,16 +359,6 @@ describe('agent VFS writes', () => {
     expect(normalizeVfsPath('./config/example.json')).toBe('config/example.json')
     expect(() => normalizeVfsPath('config/../options.txt')).toThrow('Invalid virtual path')
     expect(() => validateVfsText('config/example.json', '{')).toThrow('Invalid JSON')
-  })
-
-  test('validates server files by virtual path', () => {
-    expect(validateVfsText('server/eula.txt', 'eula=true\n')).toBe(10)
-    expect(() => validateVfsText('server/eula.txt', '# comment\neula=true\n')).toThrow('must be exactly')
-    expect(() => validateVfsText('server/server.properties', 'online-mode=yes\n')).toThrow('must be true or false')
-    const uuid = '01234567-89ab-cdef-0123-456789abcdef'
-    expect(() => validateVfsText('server/ops.json', JSON.stringify([{ uuid, name: 'player', level: 5, bypassesPlayerLimit: false }]))).toThrow('level must be')
-    expect(validateVfsText('server/whitelist.json', JSON.stringify([{ uuid, name: 'player' }]))).toBeGreaterThan(0)
-    expect(() => validateVfsText('server/banned-ips.json', JSON.stringify([{ ip: '999.1.1.1', created: 'now', source: 'server', expires: 'forever', reason: 'test' }]))).toThrow('must be an IPv4 or IPv6')
   })
 
   test('validates shader option files by virtual path', () => {

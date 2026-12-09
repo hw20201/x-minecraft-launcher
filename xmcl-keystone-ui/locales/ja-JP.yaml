@@ -1764,8 +1764,6 @@ search:
   noResults: 結果が見つかりません
   pageSize: 1ページあたりの結果数
 server:
-  launch: サーバーを起動
-  stop: サーバーを停止
   acceptingMinecraftVersion: Minecraftバージョンを使用中
   addServer: サーバーを追加
   address: サーバーアドレス
@@ -1778,14 +1776,6 @@ server:
   emptyHint: このインスタンスのservers.datにはまだサーバーがありません。追加してください。
   entryCount: '{count} 件のサーバー'
   expectedVersions: サポートされたバージョン
-  export: エクスポートサーバー
-  exportNoFilesHint: サーバーファイルは見つかりません。 ローカルでサーバーを1回実行して、いくつかのファイルを生成できます。
-  exportOption: サーバーエクスポートオプション
-  exportSSHAuthenticationFailed: すべての認証方法が失敗しました。 ユーザー名/パスワードまたは秘密鍵を確認してください。
-  exportSSHOptions: SSHオプション
-  exportSSHPrivateKeyPath: SSH秘密鍵のパス
-  exportSSHRemotePath: リモートサーバーパス
-  exportToFolder: フォルダーにエクスポートします
   filterVersion: 対応したMinecraftバージョンのサーバーをフィルターします
   host: ホスト
   hostHint: サーバーのホスト(とポート)
@@ -1794,11 +1784,7 @@ server:
   launchClient: 代わりにクライアントを起動
   launchPinned: 固定中
   launchTargetHint: このインスタンスは固定されたサーバーに直接接続します。クライアント起動に戻しますか？
-  maxPlayers: 最大プレイヤー数
-  motd: サーバー MOTD
   nameHint: マルチプレイリストに表示される表示名
-  nogui: サーバーのGUIなし
-  onlineMode: オンラインモード
   pin: サーバーをピン留め
   pinAfterSave: 保存後にデフォルトの起動ターゲットとしてピン留めする
   ping: Ping
@@ -1806,101 +1792,8 @@ server:
   pinnedHeader: 'ピン留め: {name}'
   players: プレイヤー数
   port: ポート
-  clearLog: ログをクリア
-  log: サーバーログ
-  logWaiting: サーバー出力は起動後にここに表示されます。
-  remoteActionSuccess: Done.
-  remoteAdmin: リモートサーバー管理
-  remoteAuthMethod: 認証方式
-  remoteAuthPassword: パスワード
-  remoteAuthPrivateKey: 秘密鍵
-  remoteBuildOfflinePackage: オフラインパッケージの作成
-  remoteConnected: 接続済み
-  remoteConnection: 接続
-  remoteDeployment: デプロイ
-  remoteDeploy: デプロイ
-  remoteDisk: ディスク
-  remoteConfigFiles: 設定ファイル
-  remoteExtraFiles: その他の追加ファイル
-  remoteForgetCredentials: 保存された認証情報を削除
-  remoteInstallService: サービスをインストール
-  remoteLoad: 平均負荷
-  remoteLog: リモートログ
-  remoteMemory: メモリ
-  remoteMods: Mod
-  remoteNoWorldSelected: インスタンスのワールドが選択されていません
-  remoteJavaRequired: リモートのLinuxホストでJavaが見つかりません。
-  remoteLinuxRequired: Linux SSHターゲットのみサポートされています。
-  remoteNotConfiguredHint: 上記の接続情報を入力して保存すると、ステータス、サービス制御、ログ追跡が有効になります。
-  remotePathNotWritable: リモートサーバーディレクトリに書き込み権限がありません。
-  remotePathWritable: ディレクトリ書き込み可能
-  remotePolicyInitialize: 初回のみ初期化
-  remotePolicyMirror: ミラー同期
-  remotePolicyOverlay: 上書き配置
-  remotePolicyPreserve: 現状を維持
-  remotePreview: 変更内容のプレビュー
-  remotePhase:
-    connect: Connecting
-    error: Reconciliation failed
-    idle: Ready to reconcile
-    inspect: Inspecting target
-    install: Installing server
-    logs: Attaching console
-    ready: Desired state applied
-    service: Ensuring systemd service
-    start: Starting server
-    sync: Syncing desired state
-    world: Applying world policy
-  remoteRememberCredentials: 認証情報を記憶する (OSキーチェーン)
-  remoteReconcileReady: ターゲットはこのインスタンスと一致しており、コンソールが接続されています。
-  remoteRestartService: 再起動
-  remoteSavedCredentialsHint: 保存された認証情報を使用中 — 空欄のまま維持、または入力して上書き。
-  remoteService: systemd サービス
-  remoteServiceActive: 実行中
-  remoteServerInstalled: サーバーファイル配置済み
-  remoteServiceName: サービス名
-  remoteServiceNameHint: 'systemd --user のユニット名、例: mc-server'
-  remoteSelectedFiles: '{count} 個のサーバーファイルが選択されています'
-  remoteSelectFiles: ファイルを選択
-  remoteStartCommand: 起動コマンド
-  remoteStartCommandHint: '例: java -jar server.jar nogui'
-  remoteStartService: 開始
-  remoteStatus: ステータス
-  remoteSystemdRequired: リモートLinuxホストでsystemdユーザーサービスが利用できません。
-  remoteTargetName: ターゲット名
-  remoteStopService: 停止
-  remoteStopWatchLog: ログ追跡を停止
-  remoteTestConnection: 接続テスト
-  remoteTestConnectionSuccess: 接続に成功しました。
-  remoteUninstallConfirmMessage: リモートホストのsystemdユニットを無効化して削除します。サーバーファイルはそのまま残ります。
-  remoteUninstallService: サービスをアンインストール
-  remoteRunInstall: インストールまたは修復
-  remoteWatchLog: リアルタイムログを表示
-  remoteWorldAlways: 同期ごとに毎回置き換える
-  remoteWorldDeployment: インスタンスワールドの配置
-  remoteWorldDeploymentHint: このポリシーで明示的に許可されない限り、通常の同期でワールドデータは転送されません。
-  remoteWorldFirstInstall: ターゲットにワールドが存在しない場合のみ初期化
-  remoteWorldNever: ワールドをアップロードしない
-  remoteWorldPresent: ターゲット側ワールド
-  remoteWorld: ワールド
-  remoteWorldWillDeploy: この同期で選択されたワールドがアップロードされます。
   serverName: サーバー名
-  serviceInstall: サービスをインストール
-  serviceManagedLaunch: 起動および停止アクションに OS サービスを使用する
-  serviceManager: システムサービス
-  serviceName: サービス名
-  serviceNameHint: 文字、数字、ドット、ハイフンを含む識別子
-  serviceNotInstalled: 未インストール
-  serviceStartCommand: 起動コマンド
-  serviceSystemd: systemd --user
-  serviceWindows: Windows サービス
-  serviceWindowsCommandHint: Java コマンドはこのインスタンスから生成されます。
   serversListTitle: サーバー一覧
-  target: サーバーのターゲット
-  targetLocal: localhost
-  targetLocalHint: このコンピューターにサーバーをインストールして実行します。
-  targetRemote: SSH ターゲット
-  targetRemoteHint: SSH 経由でサーバーを接続、インストール、起動、監視します。
   unbindUpstream: バインド解除
   unknown: 未知のサーバー
   unknownDescription: 未知のサーバーです。情報を更新してください。
@@ -1913,7 +1806,6 @@ server:
   useAsUpstreamHint: インスタンスはサーバーから報告されたMinecraftバージョンに追従します。
   version: サーバーの要求するバージョン
   versionHint: PingするMinecraftのバージョン
-  worldPreserve: ターゲット側のワールドを保持
 serverStatus:
   nohost: §4ホストが見つかりません!
   ping: Ping...
@@ -2411,14 +2303,6 @@ tutorial:
     modpackMetaTitle: Modパック情報
     modpackOptionsDescription: 出力先フォルダとフォーマット（ModrinthやCurseForge形式）を選択します。
     modpackOptionsTitle: エクスポートオプション
-    serverLaunchDescription: ヘッダーから直接このインスタンスの専用サーバーを起動・停止します。
-    serverLaunchTitle: サーバーの起動 / 停止
-    serverPropertiesDescription: ポート番号、難易度、MOTD、最大プレイヤー数、ゲームルールを設定します。
-    serverPropertiesTitle: サーバープロパティ設定
-    serverServiceDescription: OSの常駐サービス（systemdやWindowsサービス）として登録し常時稼働させます。
-    serverServiceTitle: システムサービス
-    serverTargetDescription: ローカルPCでの実行か、SSH経由のリモートLinuxサーバー管理かを選択します。
-    serverTargetTitle: サーバーの実行先
     versionDescription: MinecraftバージョンとForge、Fabric、Quilt、NeoForgeを選択します。
     versionTitle: Minecraftおよびローダーバージョン
   instanceAddDescription: このボタンを押して既存の起動構成やModpackからインポートするか、新しく作れます。

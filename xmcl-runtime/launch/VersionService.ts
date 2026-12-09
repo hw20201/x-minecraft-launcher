@@ -1,19 +1,13 @@
 import {
   Version,
   isMissingVersionJsonError,
-  type ResolvedServerVersion,
   type ResolvedVersion,
 } from '@xmcl/core'
 import {
   LocalVersions,
   MigrateMinecraftTask,
   VersionServiceKey,
-  filterForgeVersion,
-  findNeoForgedVersion,
   getResolvedVersionHeader,
-  isFabricLoaderLibrary,
-  isForgeLibrary,
-  isQuiltLibrary,
   type VersionService as IVersionService,
   type SharedState,
 } from '@xmcl/runtime-api'
@@ -74,9 +68,7 @@ export class VersionService extends StatefulService<LocalVersions> implements IV
         this.watcher.on('all', (event, file) => {
           if (event === 'unlink' || event === 'add' || event === 'change') {
             const id = basename(dirname(file))
-            if (file.endsWith('server.json')) {
-              this.refreshServerVersion(id)
-            } else {
+            if (!file.endsWith('server.json')) {
               this.refreshVersion(id)
             }
           }
@@ -174,51 +166,6 @@ export class VersionService extends StatefulService<LocalVersions> implements IV
     }
   }
 
-  async resolveServerVersion(id: string): Promise<ResolvedServerVersion> {
-    const result = await Version.parseServer(this.getPath(), id)
-    return result
-  }
-
-  @Singleton((v) => v)
-  async refreshServerVersion(id: string) {
-    try {
-      const profile = await Version.parseServer(this.getPath(), id)
-      let type = 'vanilla' as 'vanilla' | 'forge' | 'fabric' | 'quilt' | 'neoforge'
-      let minecraft = profile.id
-      let version = undefined as string | undefined
-      if (profile.minecraftVersion) {
-        const libs = profile.libraries
-        const resolved = {
-          neoforge: findNeoForgedVersion(profile.minecraftVersion, {
-            libraries: libs,
-            arguments: profile.arguments as any,
-          }),
-          forge: filterForgeVersion(libs.find(isForgeLibrary)?.version ?? ''),
-          fabric: libs.find(isFabricLoaderLibrary)?.version ?? '',
-          quilt: libs.find(isQuiltLibrary)?.version ?? '',
-        }
-        if (Object.values(resolved).every((v) => !v)) {
-          const forgeVersionIndex = profile.arguments?.game.indexOf('--fml.forgeVersion')
-          if (forgeVersionIndex && forgeVersionIndex !== -1) {
-            resolved.forge = profile.arguments!.game[forgeVersionIndex + 1] as string
-          }
-        }
-        const [existed] = Object.entries(resolved).filter(([_, v]) => !!v)
-        type = existed?.[0] as any
-        minecraft = profile.minecraftVersion
-        version = existed?.[1]
-      }
-      this.state.serverProfileAdd({
-        id,
-        type,
-        minecraft,
-        version,
-      })
-    } catch (e) {
-      this.state.serverProfileRemove(id)
-    }
-  }
-
   @Singleton()
   async refreshVersions() {
     const dir = this.getPath('versions')
@@ -259,7 +206,6 @@ export class VersionService extends StatefulService<LocalVersions> implements IV
                 })
               }
 
-              this.refreshServerVersion(versionId)
               return version
             }
           } catch (e) {

@@ -14,7 +14,7 @@ export function useLaunchPreview() {
   const { path } = injection(kInstance)
   const { userProfile } = injection(kUserContext)
   const wrapIfSpace = (s: string) => (s.indexOf(' ') !== -1 ? `"${s}"` : s)
-  const { refresh, refreshing, error } = useRefreshable(async (side: 'client' | 'server') => {
+  const { refresh, refreshing, error } = useRefreshable(async (side: 'client' = 'client') => {
     const options = await generateLaunchOptions(path.value, userProfile.value, '', side, {}, true)
     const args = await generateArguments(options)
     data.preview = args

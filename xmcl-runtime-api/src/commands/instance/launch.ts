@@ -34,8 +34,8 @@ export const LaunchInstanceInputSchema = z.object({
   instance: z.string().min(1),
   /** User id or username. If omitted, falls back to `ctx.resolveUser()`. */
   user: z.string().optional(),
-  /** Optional override for the side. Defaults to `'client'`. */
-  side: z.enum(['client', 'server']).default('client'),
+  /** Launch side. The launcher is a pure client, so only `client` is supported. */
+  side: z.literal('client').default('client'),
   /** Address of a server to auto-join after launch (client only). */
   server: z
     .object({
@@ -77,7 +77,7 @@ export const launchInstanceCommand = defineCommand({
     positionals: ['instance'],
     flags: {
       user: { alias: 'u', description: 'User id or username' },
-      side: { description: 'Launch side (client | server)' },
+      side: { description: 'Launch side (client only)' },
       dry: { type: 'boolean', description: 'Resolve options without launching' },
       modCount: { type: 'number', description: 'Override mod count for auto-memory assignment' },
     },

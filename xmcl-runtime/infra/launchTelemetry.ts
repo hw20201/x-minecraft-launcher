@@ -1,5 +1,5 @@
 export interface MinecraftStartTelemetryInput {
-  side?: 'client' | 'server'
+  side?: 'client'
   minecraft?: string
   forge?: string
   fabricLoader?: string
