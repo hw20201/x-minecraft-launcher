@@ -1,4 +1,5 @@
 import { Settings, SettingSchema, type ReleaseInfo } from '@xmcl/runtime-api'
+import type { Dispatcher } from 'undici'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../constant', () => ({ HAS_DEV_SERVER: false }))
@@ -173,5 +174,26 @@ describe('download source latency probe', () => {
     const fetchMock = vi.fn(async () => ({ status: 200, body: null }) as any)
     await expect(probeLatency('https://fast.example.com', { fetch: fetchMock as any })).resolves.toBeTypeOf('number')
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('forwards the dispatcher to the fetch so the request honors its proxy', async () => {
+    const dispatcher = { dispatch: vi.fn() } as unknown as Dispatcher
+    const fetchMock = vi.fn(async () => ({ status: 200, body: null }) as any)
+    await probeLatency('https://example.com', { fetch: fetchMock as any, dispatcher })
+    expect(fetchMock).toHaveBeenCalledWith('https://example.com', expect.objectContaining({ dispatcher }))
+  })
+
+  it('probes through the launcher network dispatcher', async () => {
+    const dispatcher = { dispatch: vi.fn() } as unknown as Dispatcher
+    const fetchMock = vi.fn(async () => ({ status: 200, body: null }) as any)
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      const { service } = setup()
+      Object.assign(service, { app: { registry: { get: async () => ({ dispatcher }) } } })
+      await expect(service.probeApiSetLatency('https://example.com')).resolves.toBeTypeOf('number')
+      expect(fetchMock).toHaveBeenCalledWith('https://example.com', expect.objectContaining({ dispatcher }))
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

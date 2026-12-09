@@ -268,6 +268,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
     destroyPool(origin) {
       return agent.destroyClient(origin)
     },
+    dispatcher: agent,
   })
 
   // Periodic download-distribution snapshot. Surfaces the "downloads
