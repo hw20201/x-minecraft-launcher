@@ -37,7 +37,8 @@ describe('regular DeskGap Windows release workflow', () => {
   it('adds only a Windows EXE to the existing Electron artifact, using a single pinned runtime tag', () => {
     const buildSteps = build.jobs.build.steps
     expect(build.on.push.paths).toContain('deskgap-app/**')
-    expect(build.jobs.build.strategy?.matrix.os).toEqual(['ubuntu-latest', 'macos-latest', 'windows-latest'])
+    // This fork omits the unavailable macOS hosted runner.
+    expect(build.jobs.build.strategy?.matrix.os).toEqual(['ubuntu-latest', 'windows-latest'])
     for (const step of buildSteps.filter(step => step.name?.includes('DeskGap'))) {
       expect(step.if).toBe("${{ runner.os == 'Windows' }}")
       expect(step['continue-on-error']).toBeUndefined()

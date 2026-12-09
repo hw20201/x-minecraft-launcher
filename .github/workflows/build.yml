@@ -18,13 +18,11 @@ on:
 jobs:
   build:
     runs-on: ${{ matrix.os }}
-    # The macOS hosted runner is not available to this fork's account (it
-    # stays queued until the job is cancelled), so skip it here. Upstream
-    # keeps its full matrix.
-    if: ${{ github.repository == 'voxelum/x-minecraft-launcher' || matrix.os != 'macos-latest' }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS is intentionally omitted in this fork: its hosted runner is
+        # not available to the account and the job hangs until cancelled.
+        os: [ubuntu-latest, windows-latest]
     env:
       # Redirect Electron / electron-builder caches to a workspace-local path
       # so a single `path:` works on Linux, macOS, and Windows.
