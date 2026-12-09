@@ -1,5 +1,9 @@
+import { createServer } from 'http'
+import { mkdtemp, readFile, rm } from 'fs/promises'
+import { tmpdir } from 'os'
+import { join } from 'path'
 import { describe, expect, it } from 'vitest'
-import { resolveMirrorUrl, resolveMirrorUrls } from './download'
+import { downloadFiles, resolveMirrorUrl, resolveMirrorUrls } from './download'
 
 const BMCL = 'https://bmclapi2.bangbang93.com'
 
@@ -28,5 +32,29 @@ describe('mirror url resolution', () => {
       official,
     ])
     expect(resolveMirrorUrls([official], undefined)).toEqual([official])
+  })
+})
+
+describe('download files', () => {
+  it('treats a negative expected size as unknown', async () => {
+    const content = Buffer.from('hello mirror')
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { 'Content-Length': String(content.length) })
+      res.end(content)
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('Expected a TCP address')
+    const dir = await mkdtemp(join(tmpdir(), 'xmcl-server-download-'))
+    try {
+      const path = join(dir, 'library.jar')
+      // -1 is the installer's "unknown size" sentinel: it must not be compared
+      // against the downloaded bytes.
+      await downloadFiles([{ path, urls: [`http://127.0.0.1:${address.port}/library.jar`], size: -1 }])
+      expect((await readFile(path)).equals(content)).toBe(true)
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })

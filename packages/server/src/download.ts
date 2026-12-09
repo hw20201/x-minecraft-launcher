@@ -73,11 +73,19 @@ export async function downloadFiles(files: InstallFile[], options: DownloadOptio
   await Promise.all(workers)
 }
 
+/**
+ * A non-negative size is a real expectation; `-1` is the installer's
+ * "unknown size" sentinel and must never be compared against the bytes on disk.
+ */
+function hasKnownSize(file: InstallFile): file is InstallFile & { size: number } {
+  return typeof file.size === 'number' && file.size >= 0
+}
+
 async function isFileValid(file: InstallFile): Promise<boolean> {
   try {
     const info = await stat(file.path)
     if (!info.isFile()) return false
-    if (file.size !== undefined && info.size !== file.size) return false
+    if (hasKnownSize(file) && info.size !== file.size) return false
     if (file.checksum) {
       return (await checksum(file.path, file.checksum.algorithm)) === file.checksum.value
     }
@@ -101,7 +109,7 @@ async function downloadFile(file: InstallFile, options: DownloadOptions): Promis
       try {
         await pipeline(Readable.fromWeb(response.body as any), createWriteStream(temporary))
         const info = statSync(temporary)
-        if (file.size !== undefined && info.size !== file.size) {
+        if (hasKnownSize(file) && info.size !== file.size) {
           throw new Error(`size mismatch: expected ${file.size}, got ${info.size}`)
         }
         if (file.checksum) {
