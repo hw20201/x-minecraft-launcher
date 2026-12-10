@@ -13,6 +13,7 @@ import { kFlights } from '~/infra'
 import { kSettings } from '~/settings'
 import { BmclDownloadController } from './BmclDownloadController'
 import { DownloadPerformanceWindow } from './DownloadPerformanceWindow'
+import { MirrorConcurrencyGovernor, MirrorStatusHandler } from './MirrorConcurrencyGovernor'
 import { NetworkAgent } from './NetworkAgent'
 import { SpeedMonitor, TrackSpeedHandler } from './TrackSpeedHandler'
 import { kDownloadController, kDownloadOptions, kNetworkInterface } from './networkInterface'
@@ -27,6 +28,24 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
   app.registry.register(kDownloadController, downloadController)
   downloadController.load(join(app.appDataPath, 'download-reputation.json')).catch(() => {})
   app.registryDisposer(() => downloadController.save())
+
+  // Hosts of the configured API sets (mirrors). Mirror-specific tuning keys
+  // off this set instead of hard-coding a particular mirror hostname.
+  // Keys are `URL.host` (hostname + non-default port), so a self-hosted
+  // reverse proxy on another port of the same host is matched exactly.
+  const mirrorHosts = new Set<string>()
+  const toHostKey = (value: string | URL) => new URL(value).host.toLowerCase()
+  const isMirrorOrigin = (origin: string | URL) => {
+    try {
+      return mirrorHosts.has(toHostKey(origin))
+    } catch {
+      return false
+    }
+  }
+
+  // Adaptive per-mirror connection cap: a 429 halves it (down to a floor) and
+  // successes after a quiet window add it back one at a time.
+  const mirrorGovernor = new MirrorConcurrencyGovernor()
 
   let maxConnection = DEFAULT_MAX_HTTP_SOCKETS
   const connectorOptions: buildConnector.BuildOptions = {
@@ -73,7 +92,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
       const hosts: string[] = []
       for (const set of state.apiSets) {
         try {
-          if (set.url) hosts.push(new URL(set.url).hostname)
+          if (set.url) hosts.push(toHostKey(set.url))
         } catch {
           // ignore malformed api-set urls
         }
@@ -88,6 +107,20 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
     state.subscribe('httpProxyEnabledSet', applyProxy)
   })
 
+  // undici keeps the connection cap on a symbol-keyed property that is read
+  // on every dispatch, so replacing it with a getter makes the cap dynamic
+  // without recreating the pool.
+  const patchPoolConnections = (dispatcher: Pool, getLimit: () => number) => {
+    const keys = Reflect.ownKeys(dispatcher)
+    const kConnections = keys.find((k) => typeof k === 'symbol' && k.description === 'connections')
+    if (kConnections) {
+      Object.defineProperty(dispatcher, kConnections, {
+        get: getLimit,
+      })
+    }
+    return dispatcher
+  }
+
   const speedMonitor = new SpeedMonitor()
   const speedMonitorSnapshot = new SpeedMonitor()
   const speedMonitorTelemetry = new SpeedMonitor()
@@ -100,20 +133,42 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
           headersTimeout: 25_000,
           bodyTimeout: 10_000,
           connect,
-          factory: (origin, opts) => new Pool(origin, { ...opts, connections: maxConnection }),
+          factory: (origin, opts) => {
+            const originKey = String(origin)
+            if (isMirrorOrigin(origin)) {
+              // Mirror cap is governed per origin: 429s throttle it, quiet
+              // successes ramp it back up.
+              return patchPoolConnections(
+                new Pool(origin, opts),
+                () => mirrorGovernor.get(originKey),
+              )
+            }
+            return patchPoolConnections(new Pool(origin, opts), () => maxConnection)
+          },
         }).compose(
           (dispatch) => {
             return function Intercept(opts, handler) {
               // Feed both the UI speed monitor and the snapshot monitor
               // (each is sampled independently, so neither resets the
               // other).
-              return dispatch(
-                opts,
-                new TrackSpeedHandler(
-                  new TrackSpeedHandler(handler, speedMonitor),
-                  speedMonitorSnapshot,
-                ),
+              const speedTraced = new TrackSpeedHandler(
+                new TrackSpeedHandler(handler, speedMonitor),
+                speedMonitorSnapshot,
               )
+              const origin = opts.origin
+              if (origin !== undefined && isMirrorOrigin(origin)) {
+                // Observe mirror response statuses to throttle the pool on
+                // 429 and recover it after a quiet period. Non-mirror
+                // origins keep the untouched speed-traced handler.
+                const originKey = String(origin)
+                return dispatch(
+                  opts,
+                  new MirrorStatusHandler(speedTraced, (status) =>
+                    mirrorGovernor.onStatus(originKey, status),
+                  ),
+                )
+              }
+              return dispatch(opts, speedTraced)
             }
           },
           interceptors.retry({
