@@ -4,6 +4,7 @@ import {
   runInstallWorkflow,
   onDownloadMultiple,
   resolveJava as inspectJava,
+  type InstallManifest,
   type InstallWorkflow,
   type JavaRuntimeTrackerEvents,
   type JavaRuntimeManifest,
@@ -24,7 +25,9 @@ import { createHash, randomUUID } from 'crypto'
 import { rmdir } from 'fs/promises'
 import { dirname, join, relative, resolve, sep } from 'path'
 import { type LauncherApp, type PathResolver } from '~/app'
-import { type TaskInstance } from '~/infra'
+import { kGFW, type TaskInstance } from '~/infra'
+import { getApiSets, kSettings, shouldOverrideApiSet } from '~/settings'
+import { resolveApiSetUrls } from '~/util/mirror'
 import {
   getOrCreateJavaRuntimeIdentity,
   writeJavaReplacementJournal,
@@ -413,6 +416,77 @@ export async function withStagedJavaRuntime<T>(
   }
 }
 
+async function getJavaMirrorApiSets(app: LauncherApp) {
+  if (!app.registry?.getIfPresent) return []
+  const settings = await app.registry.getIfPresent(kSettings)
+  if (!settings || settings.apiSetsPreference === 'mojang') return []
+  // Explicit mirror preferences do not depend on the asynchronous region probe.
+  if (shouldOverrideApiSet(settings, false)) return getApiSets(settings)
+  const gfw = await app.registry.getIfPresent(kGFW)
+  return shouldOverrideApiSet(settings, gfw?.inside ?? false) ? getApiSets(settings) : []
+}
+
+function resolveJavaRuntimeUrls(url: string, apiSets: ReturnType<typeof getApiSets>): string[] {
+  if (apiSets.length === 0) return [url]
+  // The shared mapper accepts URL prefixes; restrict Java rewrites to real Mojang origins.
+  const parsed = new URL(url)
+  if (![
+    'https://piston-meta.mojang.com',
+    'https://launchermeta.mojang.com',
+    'https://piston-data.mojang.com',
+    'https://launcher.mojang.com',
+  ].includes(parsed.origin)) return [url]
+  return [...new Set([...resolveApiSetUrls(parsed.href, apiSets).slice(0, -1), url])]
+}
+
+function applyJavaMirrorApiSets(
+  plan: InstallManifest,
+  apiSets: ReturnType<typeof getApiSets>,
+): InstallManifest {
+  if (apiSets.length === 0) return plan
+  return {
+    ...plan,
+    tasks: plan.tasks.map((task) => task.type !== 'files' ? task : {
+      ...task,
+      files: task.files.map((file) => ({
+        ...file,
+        urls: [...new Set(file.urls.flatMap((url) => resolveJavaRuntimeUrls(url, apiSets)))],
+      })),
+    }),
+  }
+}
+
+async function fetchRuntimeManifestBytes(
+  app: LauncherApp,
+  urls: string[],
+  checksumAlgorithm: string,
+  checksumHash: string,
+  vendor: string,
+  version: string,
+  signal: AbortSignal,
+): Promise<Buffer> {
+  let lastError: unknown
+  for (const url of urls) {
+    signal.throwIfAborted()
+    try {
+      const response = await app.fetch(url, { signal })
+      signal.throwIfAborted()
+      if (!response.ok) throw new Error(`Failed to fetch runtime manifest (${response.status})`)
+      const bytes = Buffer.from(await response.arrayBuffer())
+      signal.throwIfAborted()
+      const actualHash = createHash(checksumAlgorithm).update(bytes).digest('hex')
+      if (actualHash.toLowerCase() !== checksumHash.toLowerCase()) {
+        throw new Error(`Runtime manifest checksum mismatch for ${vendor} ${version}`)
+      }
+      return bytes
+    } catch (error) {
+      signal.throwIfAborted()
+      lastError = error
+    }
+  }
+  throw lastError ?? new Error(`Failed to fetch runtime manifest for ${vendor} ${version}`)
+}
+
 /** Install and verify a vendor runtime, journaling replacement details when requested. */
 export async function installJavaRuntime(
   app: LauncherApp,
@@ -427,6 +501,8 @@ export async function installJavaRuntime(
   runtimeUrl?: string,
   replacement?: { javaPath: string; runtimePath: string },
 ): Promise<Java & { replacementIdentity?: string }> {
+  const signal = task.controller.signal
+  signal.throwIfAborted()
   if (!/^[a-z0-9.-]+$/.test(vendor) || !/^[a-zA-Z0-9.+_-]+$/.test(version)) {
     throw new Error('Invalid Java vendor or version')
   }
@@ -435,6 +511,7 @@ export async function installJavaRuntime(
 
   const manifestUrl = `${prismMetatUrl}/${vendor}/${encodeURIComponent(version)}.json`
   const data = await fetchPrismMetadata(app, getPath, manifestUrl)
+  signal.throwIfAborted()
 
   if (metadataSha256) {
     if (!/^[a-f0-9]{64}$/i.test(metadataSha256)) throw new Error('Invalid Prism metadata checksum')
@@ -487,20 +564,19 @@ export async function installJavaRuntime(
       : runtime.name
   const destination = getJavaRuntimeDestination(getPath('jre'), component)
   let replacementIdentity: string | undefined
+  const mirrorApiSets = await getJavaMirrorApiSets(app)
+  signal.throwIfAborted()
   let manifest: JavaRuntimeManifest | undefined
   if (runtime.downloadType === 'manifest') {
-    const manifestResponse = await app.fetch(runtime.url, {})
-
-    if (!manifestResponse.ok)
-      throw new Error(`Failed to fetch runtime manifest (${manifestResponse.status})`)
-
-    const bytes = Buffer.from(await manifestResponse.arrayBuffer())
-    const actualHash = createHash(checksumAlgorithm).update(bytes).digest('hex')
-
-    if (actualHash.toLowerCase() !== runtime.checksum.hash.toLowerCase()) {
-      throw new Error(`Runtime manifest checksum mismatch for ${vendor} ${version}`)
-    }
-
+    const bytes = await fetchRuntimeManifestBytes(
+      app,
+      resolveJavaRuntimeUrls(runtime.url, mirrorApiSets),
+      checksumAlgorithm,
+      checksumHash,
+      vendor,
+      version,
+      signal,
+    )
     manifest = JSON.parse(bytes.toString('utf8')) as JavaRuntimeManifest
 
     if (!manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files)) {
@@ -517,6 +593,7 @@ export async function installJavaRuntime(
     withStagedJavaRuntime(
       destination,
       async (staging) => {
+        signal.throwIfAborted()
         const workflow: InstallWorkflow<void> = manifest
           ? createJavaRuntimeManifestInstallWorkflow(manifest, staging)
           : createJavaArchiveInstallWorkflow({
@@ -528,16 +605,19 @@ export async function installJavaRuntime(
         await runInstallWorkflow(
           workflow,
           async (plan) => {
+            signal.throwIfAborted()
             const progress = onDownloadMultiple(tracker, 'java-runtime.file', { path: destination })
-            await installer.install(plan, { signal: task.controller.signal, tracker: progress })
+            await installer.install(applyJavaMirrorApiSets(plan, mirrorApiSets), { signal, tracker: progress })
           },
           { maxStages: 16 },
         )
+        signal.throwIfAborted()
         let executable = await findJavaExecutable(staging, app.platform)
         if (executable && runtime.downloadType === 'archive') {
           executable = await flattenJavaArchive(staging, executable)
         }
         const inspected = executable && (await inspectJava(executable, { timeout: 5000 }))
+        signal.throwIfAborted()
         if (!executable || !inspected) {
           throw new AnyError(
             'InstallJavaError',
@@ -580,10 +660,13 @@ export async function installJavaRuntime(
             replacementIdentity,
           })
         }
+        signal.throwIfAborted()
       },
       async () => {
+        signal.throwIfAborted()
         const executable = await findJavaExecutable(destination, app.platform)
         const result = executable ? await resolveJava(executable) : undefined
+        signal.throwIfAborted()
         if (!result) {
           throw new AnyError(
             'InstallJavaError',

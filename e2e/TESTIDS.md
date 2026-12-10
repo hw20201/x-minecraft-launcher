@@ -6,7 +6,7 @@ This file is the contract between the launcher UI in `xmcl-keystone-ui/` and the
 
 If the anchor you need is not here, add a `data-testid="…"` attribute to the corresponding Vue component, then re-run `pnpm gen:testids`.
 
-**Total anchors:** 316 (in 331 Vue files)
+**Total anchors:** 319 (in 331 Vue files)
 
 | Test ID | Defined in |
 |---|---|
@@ -133,6 +133,8 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `custom-css-editor-textarea` | [`xmcl-keystone-ui/src/components/CustomCssEditor.vue#L26`](../xmcl-keystone-ui/src/components/CustomCssEditor.vue#L26) |
 | `custom-css-global-toggle` | [`xmcl-keystone-ui/src/components/AppearanceItems.vue#L320`](../xmcl-keystone-ui/src/components/AppearanceItems.vue#L320) |
 | `developer-mode` | [`xmcl-keystone-ui/src/views/SettingGeneral.vue#L72`](../xmcl-keystone-ui/src/views/SettingGeneral.vue#L72) |
+| `download-source-speed-results` | [`xmcl-keystone-ui/src/views/SettingNetwork.vue#L44`](../xmcl-keystone-ui/src/views/SettingNetwork.vue#L44) |
+| `download-source-speed-test` | [`xmcl-keystone-ui/src/views/SettingNetwork.vue#L32`](../xmcl-keystone-ui/src/views/SettingNetwork.vue#L32) |
 | `enter-big-picture-btn` | [`xmcl-keystone-ui/src/views/SettingGeneral.vue#L100`](../xmcl-keystone-ui/src/views/SettingGeneral.vue#L100) |
 | `gamepad-hints-card` | [`xmcl-keystone-ui/src/views/AppGamepadQuickMenu.vue#L7`](../xmcl-keystone-ui/src/views/AppGamepadQuickMenu.vue#L7) |
 | `gamepad-key-guide` | [`xmcl-keystone-ui/src/views/AppGamepadQuickMenu.vue#L13`](../xmcl-keystone-ui/src/views/AppGamepadQuickMenu.vue#L13) |
@@ -196,8 +198,9 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `local-collection-name-input` | [`xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L242`](../xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L242) |
 | `local-collection-new` | [`xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L264`](../xmcl-keystone-ui/src/components/AppLocalCollectionList.vue#L264) |
 | `login-authority` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L25`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L25) |
+| `login-offline-hint` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L112`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L112) |
 | `login-password` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L74`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L74) |
-| `login-submit` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L130`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L130) |
+| `login-submit` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L142`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L142) |
 | `login-username` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L36`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L36)<br>[`xmcl-keystone-ui/src/components/UserLoginForm.vue#L56`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L56) |
 | `market-auto-categorize` | [`xmcl-keystone-ui/src/views/Mod.vue#L85`](../xmcl-keystone-ui/src/views/Mod.vue#L85) |
 | `market-detail-collection-menu` | [`xmcl-keystone-ui/src/components/MarketProjectDetail.vue#L60`](../xmcl-keystone-ui/src/components/MarketProjectDetail.vue#L60) |
@@ -208,7 +211,7 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `market-page-size` | [`xmcl-keystone-ui/src/components/MarketFilterPanel.vue#L81`](../xmcl-keystone-ui/src/components/MarketFilterPanel.vue#L81) |
 | `market-toggle-collapse-all` | [`xmcl-keystone-ui/src/views/Mod.vue#L72`](../xmcl-keystone-ui/src/views/Mod.vue#L72) |
 | `me-user-switcher` | [`xmcl-keystone-ui/src/components/UserAccountSwitcher.vue#L16`](../xmcl-keystone-ui/src/components/UserAccountSwitcher.vue#L16) |
-| `microsoft-error-help` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L181`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L181) |
+| `microsoft-error-help` | [`xmcl-keystone-ui/src/components/UserLoginForm.vue#L193`](../xmcl-keystone-ui/src/components/UserLoginForm.vue#L193) |
 | `minecraft-friends-accepted-list` | [`xmcl-keystone-ui/src/views/AppMinecraftFriendsDialog.vue#L140`](../xmcl-keystone-ui/src/views/AppMinecraftFriendsDialog.vue#L140) |
 | `minecraft-friends-add-button` | [`xmcl-keystone-ui/src/views/AppMinecraftFriendsDialog.vue#L68`](../xmcl-keystone-ui/src/views/AppMinecraftFriendsDialog.vue#L68) |
 | `minecraft-friends-add-input` | [`xmcl-keystone-ui/src/views/AppMinecraftFriendsDialog.vue#L58`](../xmcl-keystone-ui/src/views/AppMinecraftFriendsDialog.vue#L58) |
@@ -258,9 +261,9 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `nav-agent` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L51`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L51)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L200`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L200)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L85`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L85) |
 | `nav-agent-confirmation` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L59`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L59)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L209`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L209)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L94`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L94) |
 | `nav-agent-running` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L68`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L68)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L218`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L218)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L103`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L103) |
-| `nav-connect-server` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115) |
-| `nav-multiplayer` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L108`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L108)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L125`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L125) |
-| `nav-settings` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L121`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L121)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L240`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L240)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L138`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L138) |
+| `nav-connect-server` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L96)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L228)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L115) |
+| `nav-multiplayer` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L108`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L108)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L240`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L240)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L125`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L125) |
+| `nav-settings` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L121`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L121)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L252`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L252)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L138`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L138) |
 | `nav-store` | [`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L40`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L40)<br>[`xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L179`](../xmcl-keystone-ui/src/views/AppSideBarClassic.vue#L179)<br>[`xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L46`](../xmcl-keystone-ui/src/views/AppSideBarNotch.vue#L46) |
 | `p2p-login-close-button` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L30`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L30) |
 | `p2p-login-dialog` | [`xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L9`](../xmcl-keystone-ui/src/views/AppMultiplayerLoginDialog.vue#L9) |
@@ -287,7 +290,7 @@ If the anchor you need is not here, add a `data-testid="…"` attribute to the c
 | `servers-quick-connect` | [`xmcl-keystone-ui/src/views/Servers.vue#L52`](../xmcl-keystone-ui/src/views/Servers.vue#L52) |
 | `settings-check-update` | [`xmcl-keystone-ui/src/views/SettingUpdate.vue#L28`](../xmcl-keystone-ui/src/views/SettingUpdate.vue#L28) |
 | `settings-page` | [`xmcl-keystone-ui/src/views/Setting.vue#L2`](../xmcl-keystone-ui/src/views/Setting.vue#L2) |
-| `settings-proxy-host` | [`xmcl-keystone-ui/src/views/SettingNetwork.vue#L37`](../xmcl-keystone-ui/src/views/SettingNetwork.vue#L37) |
+| `settings-proxy-host` | [`xmcl-keystone-ui/src/views/SettingNetwork.vue#L74`](../xmcl-keystone-ui/src/views/SettingNetwork.vue#L74) |
 | `setup-account` | [`xmcl-keystone-ui/src/views/SetupAccount.vue#L3`](../xmcl-keystone-ui/src/views/SetupAccount.vue#L3) |
 | `setup-account-add` | [`xmcl-keystone-ui/src/views/SetupAccount.vue#L22`](../xmcl-keystone-ui/src/views/SetupAccount.vue#L22) |
 | `setup-account-skip` | [`xmcl-keystone-ui/src/views/SetupAccount.vue#L33`](../xmcl-keystone-ui/src/views/SetupAccount.vue#L33) |

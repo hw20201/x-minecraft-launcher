@@ -28,21 +28,10 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
   downloadController.load(join(app.appDataPath, 'download-reputation.json')).catch(() => {})
   app.registryDisposer(() => downloadController.save())
 
-  // Hosts of the configured API sets (mirrors). Mirror-specific tuning keys
-  // off this set instead of hard-coding a particular mirror hostname.
-  const mirrorHosts = new Set<string>()
-  const isMirrorOrigin = (origin: string | URL) => {
-    try {
-      return mirrorHosts.has(new URL(origin).hostname)
-    } catch {
-      return false
-    }
-  }
-
   let maxConnection = DEFAULT_MAX_HTTP_SOCKETS
   const connectorOptions: buildConnector.BuildOptions = {
     timeout: 25_000,
-    rejectUnauthorized: false,
+    rejectUnauthorized: true,
     requestCert: false,
     autoSelectFamily: true,
     autoSelectFamilyAttemptTimeout: 850,
@@ -51,7 +40,13 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
   const globalProxyHttps = process.env.HTTPS_PROXY || process.env.https_proxy
 
   app.registry.get(kSettings).then((state) => {
-    maxConnection = state.maxSockets > 0 ? state.maxSockets : DEFAULT_MAX_HTTP_SOCKETS
+    const updateMaxConnection = (value: number) => {
+      const next = value > 0 ? value : DEFAULT_MAX_HTTP_SOCKETS
+      if (next === maxConnection) return
+      maxConnection = next
+      agent.refreshPools()
+    }
+    updateMaxConnection(state.maxSockets)
     const applyProxy = () => {
       const proxy = (state.httpProxy || globalProxyHttps || '').trim()
       let url: URL | undefined
@@ -64,6 +59,9 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
           logger.warn('Invalid HTTP proxy address; ignoring the explicit proxy setting')
         }
       }
+      // There is no persisted self-signed-proxy setting. This explicit process
+      // opt-in applies only while a valid proxy route is enabled.
+      agent.setAllowProxySelfSigned(Boolean(url && process.env.XMCL_ALLOW_INSECURE_PROXY === '1'))
       if (!url) agent.setProxyEnabled(false)
       void agent.setProxy(url).catch(() => logger.warn('Failed to update the HTTP proxy client'))
       if (url) agent.setProxyEnabled(true)
@@ -80,35 +78,15 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
           // ignore malformed api-set urls
         }
       }
-      mirrorHosts.clear()
-      for (const host of hosts) mirrorHosts.add(host)
       downloadController.setReassignableHosts(hosts)
     }
     updateReassignableHosts()
     state.subscribe('apiSetsSet', updateReassignableHosts)
 
-    state.subscribe('maxSocketsSet', (val) => {
-      maxConnection = val > 0 ? val : DEFAULT_MAX_HTTP_SOCKETS
-    })
+    state.subscribe('maxSocketsSet', updateMaxConnection)
     state.subscribe('httpProxySet', applyProxy)
     state.subscribe('httpProxyEnabledSet', applyProxy)
   })
-
-  const patchPool = (origin: string, dispatcher: Pool) => {
-    const keys = Reflect.ownKeys(dispatcher)
-    const kConnections = keys.find((k) => typeof k === 'symbol' && k.description === 'connections')
-    if (kConnections) {
-      Object.defineProperty(dispatcher, kConnections, {
-        get: () => {
-          if (isMirrorOrigin(origin)) {
-            return Math.max(32, maxConnection)
-          }
-          return maxConnection
-        },
-      })
-    }
-    return dispatcher
-  }
 
   const speedMonitor = new SpeedMonitor()
   const speedMonitorSnapshot = new SpeedMonitor()
@@ -122,12 +100,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
           headersTimeout: 25_000,
           bodyTimeout: 10_000,
           connect,
-          factory: (origin, opts) => {
-            if (isMirrorOrigin(origin)) {
-              return new Pool(origin, { ...opts, connections: 16 })
-            }
-            return patchPool(origin.toString(), new Pool(origin, opts))
-          },
+          factory: (origin, opts) => new Pool(origin, { ...opts, connections: maxConnection }),
         }).compose(
           (dispatch) => {
             return function Intercept(opts, handler) {

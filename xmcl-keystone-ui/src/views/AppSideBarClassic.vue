@@ -225,6 +225,18 @@
       </v-btn>
 
       <v-btn
+        data-testid="nav-connect-server"
+        v-shared-tooltip.bottom="t('server.connectServer')"
+        icon
+        to="/servers"
+        :active="isServersActive"
+        :aria-label="connectServerAriaLabel"
+        class="non-moveable mr-1"
+      >
+        <v-icon :size="23">dns</v-icon>
+      </v-btn>
+
+      <v-btn
         data-testid="nav-multiplayer"
         v-shared-tooltip.bottom="t('multiplayer.togetherName')"
         icon
