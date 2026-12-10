@@ -115,6 +115,17 @@ describe('download source latency helpers', () => {
       expect(results[2].latency).toBe(45)
     })
 
+    it('reads the message of an IPC-serialized error object', async () => {
+      // Errors crossing the Electron IPC boundary arrive as plain objects.
+      const probe = vi.fn(async () => { throw { message: 'Download source https://x timed out after 5000 ms', name: 'Error' } })
+      const results = await probeApiSetTargets(targets.slice(0, 1), probe)
+      expect(results[0]).toEqual({
+        ...targets[0],
+        latency: null,
+        error: 'Download source https://x timed out after 5000 ms',
+      })
+    })
+
     it('rejects invalid latency values', async () => {
       const probe = vi.fn(async () => Number.NaN)
       const results = await probeApiSetTargets(targets.slice(0, 1), probe)

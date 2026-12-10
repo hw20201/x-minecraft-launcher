@@ -1,5 +1,5 @@
 import { createServer } from 'http'
-import { mkdtemp, readFile, rm } from 'fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
@@ -52,6 +52,36 @@ describe('download files', () => {
       // against the downloaded bytes.
       await downloadFiles([{ path, urls: [`http://127.0.0.1:${address.port}/library.jar`], size: -1 }])
       expect((await readFile(path)).equals(content)).toBe(true)
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('re-downloads a 0-byte cache file when size and checksum are unknown', async () => {
+    const content = Buffer.from('fresh content')
+    let requests = 0
+    const server = createServer((_req, res) => {
+      requests += 1
+      res.writeHead(200, { 'Content-Length': String(content.length) })
+      res.end(content)
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('Expected a TCP address')
+    const dir = await mkdtemp(join(tmpdir(), 'xmcl-server-download-'))
+    try {
+      const path = join(dir, 'library.jar')
+      const url = `http://127.0.0.1:${address.port}/library.jar`
+      // A stale empty file is not a cache hit: download it again.
+      await writeFile(path, '')
+      await downloadFiles([{ path, urls: [url], size: -1 }])
+      expect(requests).toBe(1)
+      expect((await readFile(path)).equals(content)).toBe(true)
+
+      // The same unknown metadata on a non-empty file is trusted: no request.
+      await downloadFiles([{ path, urls: [url] }])
+      expect(requests).toBe(1)
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()))
       await rm(dir, { recursive: true, force: true })

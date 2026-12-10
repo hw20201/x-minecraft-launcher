@@ -89,7 +89,9 @@ async function isFileValid(file: InstallFile): Promise<boolean> {
     if (file.checksum) {
       return (await checksum(file.path, file.checksum.algorithm)) === file.checksum.value
     }
-    return true
+    // Neither an expected size nor a checksum: existence alone is not proof.
+    // A 0-byte leftover (interrupted write, placeholder) must be re-downloaded.
+    return hasKnownSize(file) || info.size > 0
   } catch {
     return false
   }

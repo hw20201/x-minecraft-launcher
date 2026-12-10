@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { projectArgumentsToRemote } from './remote'
+import { renderRemoteFileWrite } from './remoteFile'
 import { renderServiceUnit, renderStartScript } from './service'
 
 describe('projectArgumentsToRemote', () => {
@@ -44,6 +45,33 @@ describe('projectArgumentsToRemote', () => {
     expect(projectArgumentsToRemote(['/local/root/a'], '/local/root/', '/srv/xmcl/')).toEqual([
       '/srv/xmcl/a',
     ])
+  })
+})
+
+describe('renderRemoteFileWrite', () => {
+  it('renders an atomic mktemp + mv write without base64', () => {
+    const script = renderRemoteFileWrite('/srv/xmcl/server/start.sh', '755')
+    expect(script).toContain('mkdir -p "$dir"')
+    expect(script).toContain('mktemp "$dir/.xmcl-write.XXXXXX"')
+    expect(script).toContain(`trap 'rm -f "$tmp"' EXIT`)
+    expect(script).toContain('cat > "$tmp"')
+    expect(script).toContain('chmod 755 "$tmp"')
+    expect(script).toContain(`mv -f "$tmp" '/srv/xmcl/server/start.sh'`)
+    expect(script).not.toContain('base64')
+  })
+
+  it('quotes paths with spaces and single quotes', () => {
+    const script = renderRemoteFileWrite("/srv/it's a dir/file name.txt")
+    expect(script).toContain(`dir='/srv/it'\\''s a dir'`)
+    expect(script).toContain(`mv -f "$tmp" '/srv/it'\\''s a dir/file name.txt'`)
+  })
+
+  it('accepts only 3- or 4-digit octal modes', () => {
+    expect(renderRemoteFileWrite('/tmp/x', '755')).toContain('chmod 755 "$tmp"')
+    expect(renderRemoteFileWrite('/tmp/x', '0755')).toContain('chmod 0755 "$tmp"')
+    expect(renderRemoteFileWrite('/tmp/x')).not.toContain('chmod')
+    expect(() => renderRemoteFileWrite('/tmp/x', '7; rm -rf /')).toThrow('Invalid file mode: 7; rm -rf /')
+    expect(() => renderRemoteFileWrite('/tmp/x', 'rwx')).toThrow('Invalid file mode: rwx')
   })
 })
 

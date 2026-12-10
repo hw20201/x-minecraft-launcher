@@ -239,8 +239,11 @@ export class BmclDownloadController implements DownloadController {
   /**
    * Declare which hosts are re-assignable CDN endpoints (i.e. re-issuing
    * the request can land on a different mirror). Typically the configured
-   * API-set hosts. Replaces the previous set, so a removed api set stops
-   * being treated as a re-assignable mirror.
+   * API-set hosts. Entries are `URL.host` keys (hostname plus a non-default
+   * port, lowercased), so a self-hosted reverse proxy on a custom port is
+   * matched exactly instead of colliding with the bare hostname. Replaces
+   * the previous set, so a removed api set stops being treated as a
+   * re-assignable mirror.
    */
   setReassignableHosts(hosts: Iterable<string>): void {
     this.reassignableHosts = new Set(hosts)
@@ -639,7 +642,10 @@ export class BmclDownloadController implements DownloadController {
 
   isReassignable(origin: string): boolean {
     try {
-      return this.reassignableHosts.has(new URL(origin).hostname)
+      // Match on `host` (hostname + non-default port), not `hostname`: a
+      // mirror served by a reverse proxy on another port of the same host
+      // must not be confused with the bare hostname.
+      return this.reassignableHosts.has(new URL(origin).host.toLowerCase())
     } catch {
       return false
     }

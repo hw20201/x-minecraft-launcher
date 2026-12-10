@@ -90,12 +90,24 @@ const { launch, launching } = injection(kInstanceLaunch)
 
 const address = ref('')
 
+// parseServerAddress only fails on empty input (it falls back to `{ host: trimmed }`),
+// so validate its output to tell a malformed address apart from an empty one.
+function isValidServerAddress(parsed: { host: string; port?: number }) {
+  if (!parsed.host || /\s/.test(parsed.host)) return false
+  if (parsed.port !== undefined && (!Number.isInteger(parsed.port) || parsed.port < 1 || parsed.port > 65535)) return false
+  return true
+}
+
 async function connect() {
+  if (launching.value) return
   const raw = address.value.trim()
-  if (!raw) return
-  const parsed = parseServerAddress(raw)
-  if (!parsed) {
+  if (!raw) {
     notify({ level: 'error', title: t('server.hostRequired') })
+    return
+  }
+  const parsed = parseServerAddress(raw)
+  if (!parsed || !isValidServerAddress(parsed)) {
+    notify({ level: 'error', title: t('server.invalidAddress', { address: raw }) })
     return
   }
   try {

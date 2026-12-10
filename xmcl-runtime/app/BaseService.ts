@@ -60,13 +60,27 @@ export interface ProbeLatencyOptions {
   dispatcher?: Dispatcher
 }
 
+/** HTTP statuses that mean the source is unusable even though it answered. */
+const UNREACHABLE_HTTP_STATUS = new Set([401, 403, 407, 429])
+
+/** Whether an HTTP status should be treated as an unreachable download source. */
+function isUnreachableStatus(status: number): boolean {
+  return status >= 500 || UNREACHABLE_HTTP_STATUS.has(status)
+}
+
 /**
  * Measure the time in milliseconds until the response headers of `url` arrive.
  *
- * Any HTTP response (even a 404) counts as reachable: only the round trip to the
- * headers matters, so the body is cancelled/aborted immediately after the
- * response resolves. Only `http:`/`https:` urls are accepted. A timeout or a
- * network error rejects with a message that names the source.
+ * Only `http:`/`https:` urls are accepted. A status that means the source is
+ * unreachable (>= 500, or 401/403/407/429) rejects with a message naming the
+ * source and the HTTP status. Every other status counts as reachable, 404
+ * included: the official probe target `https://launchermeta.mojang.com`
+ * returns 404 for its root path, so a 404 must not fail the official source.
+ *
+ * Only the round trip to the headers matters, so the body is cancelled right
+ * after the response resolves to release the socket. The request is never
+ * aborted on the success path: abort is reserved for the timeout branch. A
+ * timeout or a network error rejects with a message that names the source.
  */
 export async function probeLatency(url: string, options: ProbeLatencyOptions = {}): Promise<number> {
   const timeout = options.timeout ?? API_SET_LATENCY_TIMEOUT
@@ -91,8 +105,9 @@ export async function probeLatency(url: string, options: ProbeLatencyOptions = {
   }, timeout)
 
   const start = now()
+  let response: Response
   try {
-    const response = await fetchImpl(url, {
+    response = await fetchImpl(url, {
       method: 'GET',
       signal: controller.signal,
       redirect: 'follow',
@@ -100,16 +115,6 @@ export async function probeLatency(url: string, options: ProbeLatencyOptions = {
       // undici's fetch accepts a dispatcher even though RequestInit does not type it.
       ...(options.dispatcher ? { dispatcher: options.dispatcher } : {}),
     } as RequestInit & { dispatcher?: Dispatcher })
-    const elapsed = now() - start
-    const latency = Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0
-    // Only the time to the headers matters. Drop the body and release the socket.
-    controller.abort()
-    try {
-      await response.body?.cancel()
-    } catch {
-      // The body may already be closed or aborted.
-    }
-    return latency
   } catch (error) {
     if (timedOut) {
       throw new Error(`Download source ${url} timed out after ${timeout} ms`)
@@ -119,6 +124,20 @@ export async function probeLatency(url: string, options: ProbeLatencyOptions = {
   } finally {
     clearTimeout(timer)
   }
+
+  const elapsed = now() - start
+  const latency = Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0
+  // Only the time to the headers matters. Drop the body and release the socket
+  // without aborting the request (abort is reserved for the timeout branch).
+  try {
+    await response.body?.cancel()
+  } catch {
+    // The body may already be closed.
+  }
+  if (isUnreachableStatus(response.status)) {
+    throw new Error(`Download source ${url} responded with HTTP ${response.status}`)
+  }
+  return latency
 }
 
 @ExposeServiceKey(BaseServiceKey)

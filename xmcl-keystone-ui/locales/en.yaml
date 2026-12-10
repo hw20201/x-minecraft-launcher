@@ -1932,6 +1932,7 @@ server:
   host: Host
   hostHint: The host (with port) of the server
   hostRequired: Please enter the server ip address
+  invalidAddress: 'Invalid server address: {address}. Use a host like mc.hypixel.net or host:port.'
   ipAddress: IP Address
   launchClient: Launch client instead
   launchPinned: Pinned

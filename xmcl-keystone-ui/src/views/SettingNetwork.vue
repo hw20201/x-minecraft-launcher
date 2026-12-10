@@ -159,15 +159,19 @@ const apiSetItems = computed(() =>
 const probingApiSets = ref(false)
 const probeResults = ref<ApiSetProbeResult[]>([])
 const rankedProbeResults = computed(() => rankProbeResults(probeResults.value))
+// Increments per probe run so a stale batch can never overwrite newer results.
+let probeRun = 0
 
 async function probeAllApiSets() {
   if (probingApiSets.value) return
   probingApiSets.value = true
+  const run = ++probeRun
   try {
     const targets = getApiSetProbeTargets(apiSets.value, t('setting.apiSets.official'))
-    probeResults.value = await probeApiSetTargets(targets, (url) => probeApiSetLatency(url))
+    const results = await probeApiSetTargets(targets, (url) => probeApiSetLatency(url))
+    if (run === probeRun) probeResults.value = results
   } finally {
-    probingApiSets.value = false
+    if (run === probeRun) probingApiSets.value = false
   }
 }
 const { show } = useDialog('migration')

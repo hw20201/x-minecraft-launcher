@@ -146,7 +146,27 @@ describe('download source latency probe', () => {
     expect(latency).toBe(45)
     expect(fetchMock).toHaveBeenCalledWith('https://example.com', expect.objectContaining({ method: 'GET' }))
     expect(cancel).toHaveBeenCalledTimes(1)
-    expect(signal?.aborted).toBe(true)
+    // The success path releases the body instead of aborting the request.
+    expect(signal?.aborted).toBe(false)
+  })
+
+  it.each([502, 429, 403])('rejects HTTP %i as an unreachable download source', async (status) => {
+    const cancel = vi.fn(async () => {})
+    const fetchMock = vi.fn(async () => ({ status, body: { cancel } }) as any)
+    await expect(probeLatency('https://example.com', { fetch: fetchMock as any }))
+      .rejects.toThrow(`Download source https://example.com responded with HTTP ${status}`)
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats HTTP 404 as reachable and still cancels the body', async () => {
+    const cancel = vi.fn(async () => {})
+    const fetchMock = vi.fn(async () => ({ status: 404, body: { cancel } }) as any)
+    const clock = [10, 42]
+    await expect(probeLatency('https://example.com', {
+      fetch: fetchMock as any,
+      now: () => clock.shift() ?? 42,
+    })).resolves.toBe(32)
+    expect(cancel).toHaveBeenCalledTimes(1)
   })
 
   it('times out with a clear message when the request hangs', async () => {

@@ -77,6 +77,22 @@ flatpak install flathub app.xmcl.voxelum
 
 
 
+## This fork
+
+This repository is [hw20201](https://github.com/hw20201)'s fork of XMCL
+(upstream: [Voxelum/x-minecraft-launcher](https://github.com/Voxelum/x-minecraft-launcher)).
+On top of upstream it adds:
+
+- Remote dedicated-server deployment over SSH, including Forge/NeoForge server
+  install and `systemd --user` unit management (`packages/server`).
+- Download-source latency testing in the network settings, routed through the
+  launcher's configured HTTP proxy.
+- Mirror-specialized connection pooling for the configured API sets.
+- Fork-specific CI/release adjustments (draft-only releases, fork build matrix).
+
+New capabilities are kept in separate modules/plugins where possible so that
+syncing with upstream stays cheap.
+
 ## Features
 
 

@@ -72,6 +72,31 @@ describe('BmclDownloadController', () => {
     expect(c.isReassignable('https://other.test')).toBe(true)
   })
 
+  it('matches a reassignable host by host (port-sensitive), not hostname', () => {
+    const c = make()
+    c.setReassignableHosts(['cdn.test:8443'])
+    // Same host, explicit port: matched.
+    expect(c.isReassignable('https://cdn.test:8443')).toBe(true)
+    expect(c.isReassignable('https://cdn.test:8443/some/path')).toBe(true)
+    // Same hostname, different (default) port: NOT the configured mirror.
+    expect(c.isReassignable('https://cdn.test')).toBe(false)
+    expect(c.isReassignable('https://cdn.test:443')).toBe(false)
+    expect(c.isReassignable('https://cdn.test:9443')).toBe(false)
+  })
+
+  it('matches a reassignable host case-insensitively', () => {
+    const c = make()
+    c.setReassignableHosts(['cdn.test:8443'])
+    expect(c.isReassignable('https://CDN.TEST:8443')).toBe(true)
+    expect(c.isReassignable('HTTPS://Cdn.Test:8443')).toBe(true)
+  })
+
+  it('rejects malformed origins instead of throwing', () => {
+    const c = make()
+    c.setReassignableHosts(['cdn.test'])
+    expect(c.isReassignable('not a url')).toBe(false)
+  })
+
   it('does not abort on the threshold until enough global samples exist', () => {
     const c = make()
     // One completed sample only — below minGlobalSamples (2).

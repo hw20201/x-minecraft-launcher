@@ -79,6 +79,25 @@ export function rankProbeResults(results: readonly ApiSetProbeResult[]): ApiSetP
 }
 
 /**
+ * Turn a rejected probe into a readable message. Errors crossing the Electron
+ * IPC boundary are plain objects rather than `Error` instances, so their
+ * `message` field must be read explicitly instead of stringifying the object.
+ */
+export function describeProbeError(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (error && typeof error === 'object') {
+    const message = (error as { message?: unknown }).message
+    if (typeof message === 'string' && message) return message
+    try {
+      return JSON.stringify(error)
+    } catch {
+      // Circular or otherwise unserializable; fall through to String().
+    }
+  }
+  return String(error)
+}
+
+/**
  * Probe every target in parallel, converting a rejection into a failed result
  * instead of failing the whole batch. Results keep the target order.
  */
@@ -97,7 +116,7 @@ export async function probeApiSetTargets(
       return {
         ...target,
         latency: null,
-        error: error instanceof Error ? error.message : String(error),
+        error: describeProbeError(error),
       }
     }
   }))

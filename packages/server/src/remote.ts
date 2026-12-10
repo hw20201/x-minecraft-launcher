@@ -1,4 +1,4 @@
-import { execFile } from 'child_process'
+import { execFile, spawn } from 'child_process'
 import { mkdtemp, rm } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join, posix } from 'path'
@@ -6,6 +6,7 @@ import { promisify } from 'util'
 import { generateArgumentsServer } from '@xmcl/core'
 import type { ServerContext } from './context'
 import { buildServerOptions, type StartOptions } from './launch'
+import { renderRemoteFileWrite, shQuote } from './remoteFile'
 import { normalizeServiceName, renderServiceUnit, renderStartScript } from './service'
 
 const exec = promisify(execFile)
@@ -22,10 +23,6 @@ export interface RemoteDeployOptions extends RemoteTarget {
   delete?: boolean
 }
 
-function shQuote(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`
-}
-
 function assertRemotePath(path: string): string {
   if (!path || path.includes('\0') || path.includes('\n')) {
     throw new Error(`Invalid remote path: ${path}`)
@@ -40,6 +37,49 @@ async function ssh(target: string, command: string): Promise<string> {
   const { stdout } = await exec('ssh', ['-o', 'BatchMode=yes', target, command])
   return stdout
 }
+
+/**
+ * Run a command over ssh and stream `input` through stdin. The payload never
+ * appears in argv, so it is not limited by ARG_MAX and cannot be corrupted by
+ * shell quoting. stderr is kept for the rejection message.
+ */
+function sshWithInput(target: string, command: string, input: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('ssh', ['-o', 'BatchMode=yes', target, command])
+    const stdout: Buffer[] = []
+    const stderr: Buffer[] = []
+    let settled = false
+    child.stdout.on('data', (chunk: Buffer) => stdout.push(chunk))
+    child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk))
+    child.on('error', (error) => {
+      if (settled) return
+      settled = true
+      reject(error)
+    })
+    child.on('close', (code) => {
+      if (settled) return
+      settled = true
+      if (code === 0) {
+        resolve(Buffer.concat(stdout).toString('utf8'))
+        return
+      }
+      const message = Buffer.concat(stderr).toString('utf8').trim()
+      reject(new Error(`ssh ${target} exited with code ${code}${message ? `: ${message}` : ''}`))
+    })
+    // ssh may exit before consuming all of stdin (auth failure, remote error);
+    // the resulting EPIPE must not surface as an uncaught exception.
+    child.stdin.on('error', () => undefined)
+    child.stdin.end(input)
+  })
+}
+
+/**
+ * systemd --user talks to a session bus; an ssh command has no login session,
+ * so provide the runtime dir and bus address when the remote shell lacks them.
+ */
+const SYSTEMCTL_USER_ENV =
+  'export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"; ' +
+  'export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"; '
 
 /**
  * Pack the whole instance root and upload it through the system ssh/scp
@@ -93,14 +133,9 @@ export function projectArgumentsToRemote(args: string[], localRoot: string, remo
   })
 }
 
-/** Write a file on the remote host through base64 so no shell quoting can corrupt it. */
+/** Write a file on the remote host atomically, streaming the content over ssh stdin. */
 async function writeRemoteFile(target: string, path: string, content: string, mode?: string): Promise<void> {
-  const encoded = Buffer.from(content, 'utf8').toString('base64')
-  const chmod = mode ? ` && chmod ${mode} ${shQuote(path)}` : ''
-  await ssh(
-    target,
-    `mkdir -p ${shQuote(posix.dirname(path))} && printf %s ${shQuote(encoded)} | base64 -d > ${shQuote(path)}${chmod}`,
-  )
+  await sshWithInput(target, renderRemoteFileWrite(path, mode), content)
 }
 
 export interface RemoteInstallOptions extends RemoteTarget {
@@ -135,18 +170,22 @@ export async function remoteInstallService(
     workingDirectory: serverDir,
     execStart: scriptPath,
   })
-  // $HOME must expand on the remote host, so this path is deliberately not
-  // single-quoted; the unit name itself is already restricted to safe bytes.
-  const unitPath = `$HOME/.config/systemd/user/${name}.service`
-  const encodedUnit = Buffer.from(unit, 'utf8').toString('base64')
-  await ssh(
-    options.target,
-    `mkdir -p "$HOME/.config/systemd/user" && printf %s ${shQuote(encodedUnit)} | base64 -d > "${unitPath}"`,
-  )
+  // $HOME must expand on the remote host: read it over ssh, validate it is an
+  // absolute path, then build the unit path locally (never interpolate it into
+  // a shell string).
+  const home = (await ssh(options.target, 'printf %s "$HOME"')).trim()
+  if (!home || !home.startsWith('/') || home.includes('\0') || home.includes('\n')) {
+    throw new Error(`Invalid remote home directory: ${home}`)
+  }
+  const unitPath = posix.join(home, '.config/systemd/user', `${name}.service`)
+  await writeRemoteFile(options.target, unitPath, unit)
   ctx.log(`installed unit ${name} on ${options.target}: ${unitPath}`)
 
   try {
-    await ssh(options.target, `systemctl --user daemon-reload && systemctl --user enable ${shQuote(name)}`)
+    await ssh(
+      options.target,
+      `${SYSTEMCTL_USER_ENV}systemctl --user daemon-reload && systemctl --user enable ${shQuote(name)}`,
+    )
     ctx.log(`enabled ${name}; start it with: systemctl --user start ${name} (on the remote host)`)
   } catch (error) {
     ctx.warn(`unit was written but enabling it failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -167,6 +206,7 @@ export async function remoteUninstallService(
   const name = normalizeServiceName(options.name)
   await ssh(
     options.target,
+    SYSTEMCTL_USER_ENV +
     `systemctl --user disable --now ${shQuote(name)} >/dev/null 2>&1 || true; ` +
     `rm -f "$HOME/.config/systemd/user/${name}.service"; ` +
     'systemctl --user daemon-reload >/dev/null 2>&1 || true',
@@ -181,8 +221,8 @@ export async function remoteService(
   const name = options.name ?? 'xmcl-minecraft'
   if (!/^[a-zA-Z0-9_.@-]+$/.test(name)) throw new Error(`Invalid service name: ${name}`)
   const command = options.action === 'status' || options.action === 'logs'
-    ? `systemctl --user status ${shQuote(name)} --no-pager -n 40`
-    : `systemctl --user ${options.action} ${shQuote(name)}`
+    ? `${SYSTEMCTL_USER_ENV}systemctl --user status ${shQuote(name)} --no-pager -n 40`
+    : `${SYSTEMCTL_USER_ENV}systemctl --user ${options.action} ${shQuote(name)}`
   try {
     return await ssh(options.target, command)
   } catch (error: any) {
