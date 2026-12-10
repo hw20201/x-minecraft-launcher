@@ -20,7 +20,11 @@ async function generateDocs() {
   const packagesRoot = join(projectRoot, 'packages')
   const docsDir = join(projectRoot, 'docs')
 
-  const modules = await readdir(packagesRoot)
+  // Only directories are packages; stray files (e.g. packageJson.test.ts)
+  // must be skipped or readFile(<file>/package.json) throws ENOTDIR.
+  const modules = (await readdir(packagesRoot, { withFileTypes: true }))
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
   // read all package.json and filter out all private packages
   const packages = await Promise.all(
     modules.map(async (f) => JSON.parse(
