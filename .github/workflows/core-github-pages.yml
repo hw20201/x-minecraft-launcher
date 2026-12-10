@@ -14,6 +14,10 @@ on:
 jobs:
   page-deploy:
     runs-on: ubuntu-latest
+    # Fork has no PAT_GITHUB_TOKEN secret (upstream secrets do not carry
+    # over to a fork), so deploy with the built-in token instead.
+    permissions:
+      contents: write
 
     strategy:
       matrix:
@@ -41,10 +45,7 @@ jobs:
         target_branch: gh-pages
         build_dir: docs/
       env:
-        GH_PAT: ${{ secrets.PAT_GITHUB_TOKEN }}
-    - name: Notify the xmcl-page
-      uses: benc-uk/workflow-dispatch@v1
-      with:
-        token: ${{ secrets.PAT_GITHUB_TOKEN }}
-        repo: Voxelum/xmcl-page
-        workflow: deploy.yaml
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    # "Notify the xmcl-page" step removed: it dispatches a workflow in the
+    # upstream Voxelum/xmcl-page repo, which the built-in token cannot do.
+    # Docs still deploy to this fork's own gh-pages branch.
