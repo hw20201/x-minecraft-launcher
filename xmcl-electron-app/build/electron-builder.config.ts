@@ -103,8 +103,20 @@ export const config = {
           'ia32',
         ],
       },
+      {
+        target: 'nsis',
+        arch: ['x64'],
+      },
       'appx',
     ],
+  },
+  nsis: {
+    oneClick: false,
+    perMachine: false,
+    selectPerMachineByDefault: false,
+    allowToChangeInstallationDirectory: true,
+    createDesktopShortcut: true,
+    createStartMenuShortcut: true,
   },
   linux: {
     executableName: 'xmcl',

@@ -200,6 +200,51 @@
             </div>
           </div>
         </div>
+        <v-divider class="my-6 opacity-20" />
+
+        <!-- Open-source acknowledgments -->
+        <div>
+          <h3
+            :id="acknowledgmentsHeadingId"
+            class="text-subtitle-1 font-weight-bold text-center mb-4"
+          >
+            {{ t('setting.aboutAcknowledgments') }}
+          </h3>
+          <p class="text-body-2 opacity-80 text-center mb-4">
+            {{ t('setting.aboutUpstreamThanks') }}
+          </p>
+          <div
+            v-roving-tabindex
+            role="group"
+            :aria-labelledby="acknowledgmentsHeadingId"
+            class="d-flex flex-wrap justify-center gap-3"
+          >
+            <a
+              href="https://github.com/Voxelum/x-minecraft-launcher"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('setting.aboutUpstreamProject') }}
+            </a>
+            <a
+              href="https://github.com/Voxelum/x-minecraft-launcher/blob/master/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('setting.aboutUpstreamCredits') }}
+            </a>
+            <a
+              href="https://pkg.go.dev/tailscale.com/tsnet"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('setting.aboutTsnetDocs') }}
+            </a>
+          </div>
+          <p class="text-caption opacity-70 text-center mt-4 mb-0">
+            {{ t('setting.aboutTsnetAcknowledgment') }}
+          </p>
+        </div>
       </div>
     </SettingCard>
   </section>
@@ -226,6 +271,7 @@ const flights = injection(kFlights)
 
 const contributorsHeadingId = useId()
 const sponsorsHeadingId = useId()
+const acknowledgmentsHeadingId = useId()
 
 const debugInfo = computed(() => {
   return JSON.stringify({ ...env.value, flights }, null, 2)
