@@ -91,15 +91,48 @@
       class="px-4 pt-2 pb-4 flex items-center justify-between gap-2"
     >
       <span class="text-xs text-gray-500">{{ t('server.launchTargetHint') }}</span>
+      <div class="flex items-center gap-1">
+        <v-btn
+          size="x-small"
+          variant="text"
+          color="primary"
+          prepend-icon="lan"
+          :disabled="privateRelay?.active"
+          :loading="privateConnecting"
+          data-testid="launch-private-route"
+          @click="openPrivateRoute"
+        >
+          {{ t('server.privateRoute') }}
+        </v-btn>
+        <v-btn
+          size="x-small"
+          variant="text"
+          color="grey"
+          prepend-icon="rocket_launch"
+          data-testid="launch-target-client"
+          @click="unpin"
+        >
+          {{ t('server.launchClient') }}
+        </v-btn>
+      </div>
+    </div>
+
+    <div
+      v-if="privateRelay?.active && !privateRelay.connecting"
+      class="px-4 pb-3 flex items-center justify-between gap-2"
+    >
+      <span class="text-xs text-green-500">
+        {{ t('server.privateRouteActive', { host: privateRelay.host, port: privateRelay.port }) }}
+      </span>
       <v-btn
         size="x-small"
         variant="text"
-        color="grey"
-        prepend-icon="rocket_launch"
-        data-testid="launch-target-client"
-        @click="unpin"
+        color="error"
+        :disabled="privateConnecting"
+        data-testid="stop-private-route"
+        @click="stopPrivateRoute"
       >
-        {{ t('server.launchClient') }}
+        {{ t('server.privateRouteStop') }}
       </v-btn>
     </div>
   </SettingCard>
@@ -136,6 +169,64 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+
+  <v-dialog v-model="privateRouteDialog" width="480" :persistent="privateConnecting">
+    <v-card>
+      <v-card-item>
+        <template #prepend>
+          <v-avatar color="primary" variant="tonal">
+            <v-icon>lan</v-icon>
+          </v-avatar>
+        </template>
+        <v-card-title class="text-base font-medium">
+          {{ t('server.privateRouteTitle') }}
+        </v-card-title>
+      </v-card-item>
+      <v-card-text class="pt-0">
+        <p class="mb-4 text-sm opacity-80">{{ t('server.privateRouteHint') }}</p>
+        <v-text-field
+          v-model="privateHost"
+          :label="t('server.privateRouteHost')"
+          :disabled="privateConnecting"
+          autocomplete="off"
+          data-testid="private-route-host"
+        />
+        <v-text-field
+          v-model="privatePort"
+          type="number"
+          min="1"
+          max="65535"
+          :label="t('server.port')"
+          :disabled="privateConnecting"
+          data-testid="private-route-port"
+        />
+        <p v-if="privateAuthRequired" class="mb-2 text-sm text-primary">
+          {{ t('server.privateRouteAuth') }}
+        </p>
+        <p v-if="privateError" class="text-sm text-error" role="alert">
+          {{ privateError }}
+        </p>
+      </v-card-text>
+      <v-card-actions class="px-4 pb-4">
+        <v-btn variant="text" @click="cancelPrivateRoute">
+          {{ privateConnecting ? t('shared.cancel') : t('shared.close') }}
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          color="primary"
+          variant="flat"
+          rounded="pill"
+          prepend-icon="lan"
+          :loading="privateConnecting"
+          :disabled="!privateHost.trim() || !isValidPort"
+          data-testid="connect-private-route"
+          @click="connectPrivateRoute"
+        >
+          {{ privateConnecting ? t('server.privateRouteWaiting') : t('server.privateRouteConnect') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -146,6 +237,7 @@ import { useService } from '@/composables'
 import { useDialog } from '@/composables/dialog'
 import { useSimpleDialog } from '@/composables/dialog'
 import { kInstance } from '@/composables/instance'
+import { kInstanceLaunch } from '@/composables/instanceLaunch'
 import { kInstanceServerInfo } from '@/composables/instanceServerInfo'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
@@ -154,12 +246,87 @@ import useSWRV from 'swrv'
 
 const { t } = useI18n()
 const { instance } = injection(kInstance)
+const { launch } = injection(kInstanceLaunch)
 const { servers, removeServer } = injection(kInstanceServerInfo)
 const { editInstance } = useService(InstanceServiceKey)
 const { isLinked: isServersListLinked, link: linkServersList, unlink: unlinkServersList } = useService(InstanceServerInfoServiceKey)
 const { show: showEditDialog } = useDialog('instance-server-edit')
 
 const { path } = injection(kInstance)
+const privateRouteDialog = ref(false)
+const privateHost = ref('')
+const privatePort = ref('25565')
+const privateConnecting = ref(false)
+const privateAuthRequired = ref(false)
+const privateError = ref('')
+const privateRelay = ref<Awaited<ReturnType<typeof tailscaleRelay.status>> | undefined>(undefined)
+const isValidPort = computed(() => {
+  const port = Number(privatePort.value)
+  return Number.isInteger(port) && port >= 1 && port <= 65535
+})
+
+function openPrivateRoute() {
+  const server = instance.value?.server
+  if (!server?.host || privateConnecting.value) return
+  privateHost.value = server.host
+  privatePort.value = String(server.port ?? 25565)
+  privateAuthRequired.value = false
+  privateError.value = ''
+  privateRouteDialog.value = true
+}
+
+async function connectPrivateRoute() {
+  if (privateConnecting.value || !isValidPort.value) return
+  privateConnecting.value = true
+  privateAuthRequired.value = false
+  privateError.value = ''
+  try {
+    const relay = await tailscaleRelay.start({ host: privateHost.value.trim(), port: Number(privatePort.value) })
+    privateRelay.value = relay
+    privateRouteDialog.value = false
+    await launch('client', { server: { host: '127.0.0.1', port: relay.localPort } })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (!/connection was stopped/i.test(message)) {
+      privateError.value = message
+      privateRouteDialog.value = true
+    }
+  } finally {
+    privateConnecting.value = false
+  }
+}
+
+async function cancelPrivateRoute() {
+  if (privateConnecting.value) {
+    await tailscaleRelay.stop().catch(() => undefined)
+  }
+  privateRouteDialog.value = false
+  privateAuthRequired.value = false
+  privateError.value = ''
+}
+
+async function stopPrivateRoute() {
+  await tailscaleRelay.stop()
+  privateRelay.value = undefined
+}
+
+const removeAuthListener = tailscaleRelay.onAuthRequired(() => {
+  privateAuthRequired.value = true
+})
+const removeStateListener = tailscaleRelay.onState((status) => {
+  privateRelay.value = status.active ? status : undefined
+  if (status.error) privateError.value = status.error
+})
+onMounted(() => {
+  tailscaleRelay.status().then((status) => {
+    privateRelay.value = status.active ? status : undefined
+  }).catch(() => undefined)
+})
+onUnmounted(() => {
+  removeAuthListener()
+  removeStateListener()
+})
+
 const { data: isServersListLinkedCache, mutate: mutateServersLinked } = useSWRV(
   computed(() => `${path.value}/servers.dat/linked`),
   (key) => isServersListLinked(key.substring(0, key.indexOf('/servers.dat'))),

@@ -1,0 +1,234 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net"
+	"net/url"
+	"os"
+	"os/signal"
+	"regexp"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"tailscale.com/tsnet"
+)
+
+type event struct {
+	Type    string `json:"type"`
+	URL     string `json:"url,omitempty"`
+	Message string `json:"message,omitempty"`
+	Port    int    `json:"port,omitempty"`
+}
+
+var (
+	outputMu      sync.Mutex
+	domainLabel   = regexp.MustCompile(`^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
+	tailscaleIPv4 = mustParseCIDR("100.64.0.0/10")
+	tailscaleIPv6 = mustParseCIDR("fd7a:115c:a1e0::/48")
+)
+
+func mustParseCIDR(cidr string) *net.IPNet {
+	_, network, err := net.ParseCIDR(cidr)
+	if err != nil {
+		panic(err)
+	}
+	return network
+}
+
+func emit(value event) {
+	outputMu.Lock()
+	defer outputMu.Unlock()
+	_ = json.NewEncoder(os.Stdout).Encode(value)
+}
+
+func validTargetHost(host string) bool {
+	if host == "" || len(host) > 253 || strings.ContainsAny(host, " \t\r\n/\\\x00") {
+		return false
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return tailscaleIPv4.Contains(ip) || tailscaleIPv6.Contains(ip)
+	}
+	host = strings.TrimSuffix(host, ".")
+	if host == "" || !strings.HasSuffix(strings.ToLower(host), ".ts.net") {
+		return false
+	}
+	for _, label := range strings.Split(host, ".") {
+		if !domainLabel.MatchString(label) {
+			return false
+		}
+	}
+	return true
+}
+
+func validAuthURL(raw string) bool {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	return parsed.Scheme == "https" &&
+		strings.EqualFold(parsed.Hostname(), "login.tailscale.com") &&
+		parsed.Port() == "" && parsed.User == nil && parsed.Fragment == ""
+}
+
+func run(ctx context.Context, host string, port int, stateDir string) error {
+	if !validTargetHost(host) {
+		return errors.New("invalid target host")
+	}
+	if port < 1 || port > 65535 {
+		return errors.New("invalid target port")
+	}
+	if stateDir == "" {
+		return errors.New("state directory is required")
+	}
+	if err := os.MkdirAll(stateDir, 0o700); err != nil {
+		return fmt.Errorf("create state directory: %w", err)
+	}
+	if err := os.Chmod(stateDir, 0o700); err != nil {
+		return fmt.Errorf("secure state directory: %w", err)
+	}
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return fmt.Errorf("listen on loopback: %w", err)
+	}
+	defer listener.Close()
+	localPort := listener.Addr().(*net.TCPAddr).Port
+
+	var authOnce sync.Once
+	node := &tsnet.Server{
+		Hostname: "xmcl-relay",
+		Dir:      stateDir,
+		UserLogf: func(format string, args ...any) {
+			message := fmt.Sprintf(format, args...)
+			const marker = "https://login.tailscale.com/"
+			index := strings.Index(message, marker)
+			if index < 0 {
+				return
+			}
+			authURL := strings.Fields(message[index:])[0]
+			if !validAuthURL(authURL) {
+				return
+			}
+			authOnce.Do(func() { emit(event{Type: "auth_required", URL: authURL}) })
+		},
+	}
+	if err := node.Start(); err != nil {
+		return fmt.Errorf("start Tailscale node: %w", err)
+	}
+	defer node.Close()
+
+	upDone := make(chan error, 1)
+	go func() {
+		_, err := node.Up(ctx)
+		upDone <- err
+	}()
+	go func() {
+		<-ctx.Done()
+		_ = listener.Close()
+	}()
+
+	select {
+	case err := <-upDone:
+		if err != nil {
+			return fmt.Errorf("connect to Tailscale: %w", err)
+		}
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+
+	emit(event{Type: "ready", Port: localPort})
+	remoteAddress := net.JoinHostPort(host, fmt.Sprint(port))
+	for {
+		local, err := listener.Accept()
+		if err != nil {
+			if ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
+				return nil
+			}
+			return fmt.Errorf("accept loopback connection: %w", err)
+		}
+		go proxy(ctx, node, local, remoteAddress)
+	}
+}
+
+func proxy(ctx context.Context, node *tsnet.Server, local net.Conn, target string) {
+	defer local.Close()
+	dialCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	remote, err := node.Dial(dialCtx, "tcp", target)
+	if err != nil {
+		return
+	}
+	proxyConnections(ctx, local, remote)
+}
+
+func proxyConnections(ctx context.Context, local, remote net.Conn) {
+	defer local.Close()
+	defer remote.Close()
+	stopWatcher := make(chan struct{})
+	watcherStopped := make(chan struct{})
+	go func() {
+		defer close(watcherStopped)
+		select {
+		case <-ctx.Done():
+			_ = local.Close()
+			_ = remote.Close()
+		case <-stopWatcher:
+		}
+	}()
+	defer func() {
+		close(stopWatcher)
+		<-watcherStopped
+	}()
+
+	copied := make(chan error, 2)
+	copyAndHalfClose := func(dst, src net.Conn) {
+		_, copyErr := io.Copy(dst, src)
+		if copyErr == nil {
+			if halfCloser, ok := dst.(interface{ CloseWrite() error }); ok {
+				copyErr = halfCloser.CloseWrite()
+			} else {
+				copyErr = dst.Close()
+			}
+		}
+		if copyErr != nil {
+			_ = local.Close()
+			_ = remote.Close()
+		}
+		copied <- copyErr
+	}
+	go func() {
+		copyAndHalfClose(remote, local)
+	}()
+	go func() {
+		copyAndHalfClose(local, remote)
+	}()
+	if err := <-copied; err != nil {
+		_ = local.Close()
+		_ = remote.Close()
+	}
+	<-copied
+}
+
+func main() {
+	var host string
+	var stateDir string
+	var port int
+	flag.StringVar(&host, "target-host", "", "single Tailscale/Minecraft target host")
+	flag.IntVar(&port, "target-port", 25565, "single Minecraft target TCP port")
+	flag.StringVar(&stateDir, "state-dir", "", "persistent per-user Tailscale state directory")
+	flag.Parse()
+
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if err := run(ctx, host, port, stateDir); err != nil && !errors.Is(err, context.Canceled) {
+		emit(event{Type: "error", Message: err.Error()})
+		os.Exit(1)
+	}
+}

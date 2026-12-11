@@ -161,6 +161,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Set up Go for Tailscale relay
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: xmcl-electron-app/sidecar/tailscale-relay/go.mod
+
       - name: Setup Linux
         if: ${{ runner.os == 'Linux' }}
         run: |

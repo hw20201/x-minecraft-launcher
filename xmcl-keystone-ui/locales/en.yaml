@@ -1945,6 +1945,15 @@ server:
   pinnedHeader: 'pinned: {name}'
   players: Players
   port: Port
+  privateRoute: Private route
+  privateRouteActive: 'Private route active: {host}:{port}'
+  privateRouteAuth: Sign in to Tailscale in your browser and allow this device to access the tailnet.
+  privateRouteConnect: Connect private line
+  privateRouteHint: Enter the server's Tailscale IP address or *.ts.net host and its Minecraft port.
+  privateRouteHost: Tailscale host or IP address
+  privateRouteStop: Stop private route
+  privateRouteTitle: Connect through Tailscale
+  privateRouteWaiting: Waiting for Tailscale sign-in…
   serverName: Server name
   serversListTitle: Server List
   unbindUpstream: Unbind
@@ -1975,13 +1984,19 @@ setting:
   multiplayerTransport: Together transport
   multiplayerTransportDescription: Choose the WebRTC implementation used by Together. Changing transport disconnects active peers.
   about: About
+  aboutAcknowledgments: 🌍 Credits & acknowledgments
   aboutBmclDescription: BMCL API provides convenient downloads for users in Chinese Mainland
-  aboutContributors: 🧑‍💻 Contributors 🧑‍💻
+  aboutContributors: 🧑‍💻 Upstream contributors 🧑‍💻
   aboutDenoDescription: XMCL leverages Deno Deploy's hassle-free platform for serverless JavaScript applications
   aboutLauncherNotice: NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
   aboutLicense: MIT LICENSE
-  aboutLicenseInfo: Free code signing on Windows provided by SignPath.io, certificate by SignPath Foundation
-  aboutSponsors: 😇 Sponsors 😇
+  aboutLicenseInfo: The upstream XMCL APPX release is signed via the SignPath Foundation program; this fork's NSIS installer is unsigned.
+  aboutSponsors: 😇 Upstream support & services 😇
+  aboutTsnetAcknowledgment: The relay uses Tailscale's tsnet Go package. This fork is an independent project and is not affiliated with or endorsed by Tailscale.
+  aboutTsnetDocs: Tailscale tsnet package
+  aboutUpstreamCredits: Upstream README & credits
+  aboutUpstreamProject: XMCL upstream repository
+  aboutUpstreamThanks: This community fork is built on the open-source XMCL launcher. Thank you to its upstream maintainers and contributors.
   advancedJavaOptions: Advanced Java Options
   advancedSettings: Advanced Settings
   advancedSettingsHint: Danger zone - reset or manage launcher data
@@ -2494,6 +2509,7 @@ unauthenticatedWarning:
   cancel: Cancel
   description: You are not logged into any account. The game will launch in demo mode. To access full features, please sign in.
   login: Sign In
+  offlineAccount: Add Offline Account
   playAnyway: Play Anyway
   title: Not Logged In
 universalDrop:

@@ -834,6 +834,7 @@ unauthenticatedWarning:
   description: 当前未登录任何账号，游戏将以演示模式启动。如需完整功能，请先登录。
   cancel: 取消
   login: 登录
+  offlineAccount: 添加离线账号
   playAnyway: 仍要启动
 launch:
   cancel: 中止
@@ -1935,6 +1936,15 @@ server:
   pings: 延迟
   players: 玩家
   port: 端口
+  privateRoute: 私有线路
+  privateRouteActive: 已连接私有线路：{host}:{port}
+  privateRouteAuth: 请在浏览器中登录 Tailscale，并允许此设备访问你的 Tailnet。
+  privateRouteConnect: 连接私有线路
+  privateRouteHint: 输入服务器的 Tailscale IP 地址或 *.ts.net 主机名，以及 Minecraft 端口。
+  privateRouteHost: Tailscale 主机名或 IP 地址
+  privateRouteStop: 停止私有线路
+  privateRouteTitle: 通过 Tailscale 连接
+  privateRouteWaiting: 等待完成 Tailscale 登录…
   serverName: 服务器名称
   serversListTitle: 服务器列表
   unbindUpstream: 解绑
@@ -1979,12 +1989,18 @@ setting:
     loadConfirmMessage: 加载已保存的主题将替换当前主题，请先备份。
     loadTheme: 加载主题
   about: 关于
+  aboutAcknowledgments: 🌍 开源致谢
   aboutBmclDescription: BMCL API 为中国地区用户提供便捷的下载服务
-  aboutContributors: 🧑‍💻 贡献者 🧑‍💻
+  aboutContributors: 🧑‍💻 上游贡献者 🧑‍💻
   aboutDenoDescription: XMCL 使用 Deno Deploy 提供的无服务器 JavaScript 应用平台
   aboutLicense: MIT 许可证
-  aboutLicenseInfo: 感谢 SignPath.io 提供免费的 Windows 代码签名
-  aboutSponsors: 😇 赞助商 😇
+  aboutLicenseInfo: 上游 XMCL 的 APPX 发布包使用 SignPath Foundation 计划签名；本 Fork 的 NSIS 安装包未签名。
+  aboutSponsors: 😇 上游支持与服务 😇
+  aboutTsnetAcknowledgment: 中继使用 Tailscale 的 tsnet Go 库。此 Fork 为独立项目，与 Tailscale 无隶属关系，也不代表其背书。
+  aboutTsnetDocs: Tailscale tsnet 文档
+  aboutUpstreamCredits: 上游 README 与鸣谢
+  aboutUpstreamProject: XMCL 上游仓库
+  aboutUpstreamThanks: 本社区分支基于 XMCL 开源启动器构建，感谢上游维护者与贡献者。
   advancedJavaOptions: 高级 Java 选项
   advancedSettings: 高级设置
   advancedSettingsHint: 危险区域 - 重置或管理启动器数据

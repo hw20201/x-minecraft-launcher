@@ -12,7 +12,7 @@ import { InstalledAppManifest, Settings } from '@xmcl/runtime-api'
 import { Client, LauncherAppController, MicrosoftAuthTelemetryEvent } from '@xmcl/runtime/app'
 import { Logger } from '@xmcl/runtime/infra'
 import { kSettings } from '@xmcl/runtime/settings'
-import { BrowserWindow, Event, HandlerDetails, Session, Tray, WebContents, app, dialog, ipcMain, nativeTheme, protocol, shell } from 'electron'
+import { BrowserWindow, Event, HandlerDetails, Session, Tray, WebContents, app as electronApp, dialog, ipcMain, nativeTheme, protocol, shell } from 'electron'
 import ElectronLauncherApp from './ElectronLauncherApp'
 import { plugins } from './controllers'
 import defaultApp from './defaultApp'
@@ -23,6 +23,7 @@ import { getLoginSuccessHTML } from './utils/login'
 import { createWindowTracker } from './utils/windowSizeTracker'
 import { MultiplayerNetworkDiagnosticsController } from './MultiplayerNetworkDiagnosticsController'
 import { BrowserRtcController } from './BrowserRtcController'
+import { TailscaleRelayController } from './TailscaleRelayController'
 
 export class ElectronController implements LauncherAppController {
   protected windowsVersion?: { major: number; minor: number; build: number }
@@ -55,6 +56,10 @@ export class ElectronController implements LauncherAppController {
   private migrated: { from: string; to: string } | undefined
 
   private readonly multiplayerNetworkDiagnostics: MultiplayerNetworkDiagnosticsController
+
+  private readonly tailscaleRelay: TailscaleRelayController
+
+  private disposingForQuit = false
 
   readonly browserRtc = new BrowserRtcController()
 
@@ -115,6 +120,15 @@ export class ElectronController implements LauncherAppController {
 
   constructor(protected app: ElectronLauncherApp) {
     this.multiplayerNetworkDiagnostics = new MultiplayerNetworkDiagnosticsController(ipcMain)
+    this.tailscaleRelay = new TailscaleRelayController(ipcMain, app.appDataPath)
+    electronApp.on('before-quit', (event) => {
+      if (this.disposingForQuit) return
+      event.preventDefault()
+      this.disposingForQuit = true
+      void this.tailscaleRelay.dispose()
+        .catch((error: unknown) => console.warn('[XMCL Tailscale relay] Shutdown cleanup failed:', error))
+        .finally(() => electronApp.quit())
+    })
     plugins.forEach(p => p.call(this))
 
     if (app.platform.os === 'windows') {
@@ -225,7 +239,7 @@ export class ElectronController implements LauncherAppController {
     // The migration runs from `LauncherApp.setup()`, which races with the
     // engine becoming ready. Creating a BrowserWindow before the app is ready
     // throws, so wait for readiness before showing the progress window.
-    await app.whenReady()
+    await electronApp.whenReady()
     const restoredSession = this.app.session.getSession(defaultApp.url)
     const browser = new BrowserWindow({
       title: 'XMCL Launcher Migrate',
@@ -357,6 +371,7 @@ export class ElectronController implements LauncherAppController {
     })
 
     this.multiplayerNetworkDiagnostics.attach(browser.webContents)
+    this.tailscaleRelay.attach(browser.webContents)
     this.browserRtc.attach(browser.webContents)
 
     if (man.ratio) {
@@ -381,6 +396,7 @@ export class ElectronController implements LauncherAppController {
     const webContentsId = browser.webContents.id
     browser.on('closed', () => {
       this.multiplayerNetworkDiagnostics.detach(webContentsId)
+      this.tailscaleRelay.detach(webContentsId)
       this.browserRtc.detach(webContentsId)
       this.mainWin = undefined
     })
@@ -511,7 +527,7 @@ export class ElectronController implements LauncherAppController {
 
   async openMicrosoftLogin(authorizationUrl: string, redirectUri: string, signal?: AbortSignal, authAttemptId?: string): Promise<string> {
     const redirect = new URL(redirectUri)
-    await app.whenReady()
+    await electronApp.whenReady()
     return new Promise<string>((resolve, reject) => {
       let settled = false
       const startedAt = Date.now()

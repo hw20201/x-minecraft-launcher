@@ -3,6 +3,20 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { config } from './electron-builder.config'
 
+describe('Windows installer packaging', () => {
+  it('uses an interactive x64 NSIS installer with per-user as the default', () => {
+    expect(config.win.target).toContainEqual({ target: 'nsis', arch: ['x64'] })
+    expect(config.nsis).toMatchObject({
+      oneClick: false,
+      perMachine: false,
+      selectPerMachineByDefault: false,
+      allowToChangeInstallationDirectory: true,
+      createDesktopShortcut: true,
+      createStartMenuShortcut: true,
+    })
+  })
+})
+
 describe('macOS packaging', () => {
   it('declares local network access for XMCL and its Minecraft subprocesses', () => {
     expect(config.mac.extendInfo.NSLocalNetworkUsageDescription).toBe(

@@ -1,0 +1,21 @@
+export const tailscaleRelayChannels = {
+  start: 'tailscale-relay:start',
+  stop: 'tailscale-relay:stop',
+  status: 'tailscale-relay:status',
+  authRequired: 'tailscale-relay:auth-required',
+  state: 'tailscale-relay:state',
+} as const
+
+export interface TailscaleRelayTarget {
+  host: string
+  port: number
+}
+
+export interface TailscaleRelayStatus {
+  active: boolean
+  connecting: boolean
+  host?: string
+  port?: number
+  localPort?: number
+  error?: string
+}
