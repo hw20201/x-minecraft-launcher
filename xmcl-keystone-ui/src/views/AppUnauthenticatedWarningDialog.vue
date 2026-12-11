@@ -71,6 +71,16 @@
           {{ t('unauthenticatedWarning.login') }}
         </v-btn>
         <v-btn
+          data-testid="unauthenticated-warning-offline"
+          color="primary"
+          variant="tonal"
+          rounded="pill"
+          prepend-icon="person_add"
+          @click="onOfflineLogin"
+        >
+          {{ t('unauthenticatedWarning.offlineAccount') }}
+        </v-btn>
+        <v-btn
           color="warning"
           variant="flat"
           rounded="pill"
@@ -93,14 +103,18 @@ export interface UnauthenticatedWarningParameter {
   onPlay?: () => void
   /**
    * Invoked when the user cancels. The launch flow is aborted.
-   */
+  */
   onCancel?: () => void
 }
 </script>
 
 <script lang="ts" setup>
+import { until } from '@vueuse/core'
+import { AUTHORITY_DEV } from '@xmcl/runtime-api'
 import { useDialog } from '@/composables/dialog'
 import { kLaunchButton } from '@/composables/launchButton'
+import { useAccountSystemHistory } from '@/composables/login'
+import { shouldShowUnauthenticatedWarning } from '@/composables/unauthenticatedWarning'
 import { kUserContext } from '@/composables/user'
 import { useUserMenuControl } from '@/composables/userMenu'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
@@ -111,15 +125,17 @@ const { isShown, hide, show, parameter } = useDialog<UnauthenticatedWarningParam
   AppUnauthenticatedWarningDialogKey,
 )
 const userMenu = useUserMenuControl()
-const { users } = injection(kUserContext)
+const { users, isValidating } = injection(kUserContext)
+const { authority: loginAuthority } = useAccountSystemHistory()
 const { usePreclickListener } = injection(kLaunchButton)
 
 // Intercept the launch flow when no account is signed in. Rejecting from the
 // preclick listener cancels the launch chain (the launch button swallows the
 // rejection); resolving lets it continue (used when the user picks "Play
 // Anyway").
-usePreclickListener(() => {
-  if (users.value.length > 0) return
+usePreclickListener(async () => {
+  if (isValidating.value) await until(isValidating).toBe(false)
+  if (!shouldShowUnauthenticatedWarning(users.value, isValidating.value)) return
   return new Promise<void>((resolve, reject) => {
     show({
       onPlay: resolve,
@@ -138,11 +154,15 @@ const onCancel = () => {
   hide()
 }
 
-const onLogin = () => {
+const openLogin = (authority?: string) => {
   parameter.value?.onCancel?.()
   hide()
+  if (authority) loginAuthority.value = authority
   userMenu.show('login')
 }
+
+const onLogin = () => openLogin()
+const onOfflineLogin = () => openLogin(AUTHORITY_DEV)
 
 const openDiscord = () => window.open('https://discord.gg/W5XVwYY7GQ', 'browser')
 const openGithub = () => window.open('https://github.com/Voxelum/x-minecraft-launcher', 'browser')

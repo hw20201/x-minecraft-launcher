@@ -86,6 +86,10 @@ export function useAllowThirdparty() {
   return allowThirdParty
 }
 
+export function isAuthorityVisible(authority: string, allowThirdParty: boolean) {
+  return allowThirdParty || authority === AUTHORITY_MICROSOFT || authority === AUTHORITY_DEV
+}
+
 export function useAuthorityItems(authorities: Ref<AuthorityMetadata[] | undefined>) {
   const { t } = useI18n()
   const thirdParty = useAllowThirdparty()
@@ -93,7 +97,7 @@ export function useAuthorityItems(authorities: Ref<AuthorityMetadata[] | undefin
     if (!authorities.value) return []
     const result = [] as AuthorityItem[]
     for (const v of authorities.value) {
-      if (!thirdParty.value && v.authority !== AUTHORITY_MICROSOFT) continue
+      if (!isAuthorityVisible(v.authority, thirdParty.value)) continue
       if (v.authority === AUTHORITY_MICROSOFT) {
         result.push({
           value: AUTHORITY_MICROSOFT,

@@ -834,6 +834,7 @@ unauthenticatedWarning:
   description: 当前未登录任何账号，游戏将以演示模式启动。如需完整功能，请先登录。
   cancel: 取消
   login: 登录
+  offlineAccount: 添加离线账号
   playAnyway: 仍要启动
 launch:
   cancel: 中止

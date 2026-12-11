@@ -2611,6 +2611,7 @@ unauthenticatedWarning:
   cancel: Cancel
   description: You are not logged into any account. The game will launch in demo mode. To access full features, please sign in.
   login: Sign In
+  offlineAccount: Add Offline Account
   playAnyway: Play Anyway
   title: Not Logged In
 universalDrop:
