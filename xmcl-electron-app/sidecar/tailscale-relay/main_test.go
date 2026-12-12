@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net"
 	"strings"
 	"testing"
@@ -59,6 +60,64 @@ func TestValidAuthURL(t *testing.T) {
 				t.Fatalf("validAuthURL(%q) = %v, want %v", test.url, got, test.want)
 			}
 		})
+	}
+}
+
+func TestWaitForTargetRetriesUntilReachable(t *testing.T) {
+	attempts := 0
+	var remote net.Conn
+	err := waitForTarget(context.Background(), func(context.Context, string, string) (net.Conn, error) {
+		attempts++
+		if attempts < 3 {
+			return nil, errors.New("connection refused")
+		}
+		local, peer := net.Pipe()
+		remote = peer
+		return local, nil
+	}, "server.tailnet.ts.net:25565", 2*time.Second)
+	if remote != nil {
+		defer remote.Close()
+	}
+	if err != nil {
+		t.Fatalf("waitForTarget returned an error: %v", err)
+	}
+	if attempts != 3 {
+		t.Fatalf("waitForTarget made %d attempts, want 3", attempts)
+	}
+}
+
+func TestWaitForTargetReportsUnreachableTargetAfterTimeout(t *testing.T) {
+	err := waitForTarget(context.Background(), func(context.Context, string, string) (net.Conn, error) {
+		return nil, errors.New("connection refused")
+	}, "server.tailnet.ts.net:25565", 40*time.Millisecond)
+	if !errors.Is(err, errTargetUnreachable) {
+		t.Fatalf("waitForTarget error = %v, want errTargetUnreachable", err)
+	}
+	if targetReadyTimeout != 12*time.Second {
+		t.Fatalf("targetReadyTimeout = %s, want 12s", targetReadyTimeout)
+	}
+}
+
+func TestWaitForTargetStopsWhenCancelled(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	started := make(chan struct{})
+	done := make(chan error, 1)
+	go func() {
+		done <- waitForTarget(ctx, func(ctx context.Context, _, _ string) (net.Conn, error) {
+			close(started)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}, "server.tailnet.ts.net:25565", targetReadyTimeout)
+	}()
+	<-started
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("waitForTarget error = %v, want context.Canceled", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("waitForTarget did not stop after its context was cancelled")
 	}
 }
 

@@ -1944,6 +1944,7 @@ server:
   privateRouteHost: Tailscale 主机名或 IP 地址
   privateRouteStop: 停止私有线路
   privateRouteTitle: 通过 Tailscale 连接
+  privateRouteTargetUnreachable: 12 秒内未能连接到 Minecraft 服务器。请检查服务器是否正在运行、地址和端口是否正确，以及服务器是否已在 Tailscale Tailnet 中共享。
   privateRouteWaiting: 等待完成 Tailscale 登录…
   serverName: 服务器名称
   serversListTitle: 服务器列表

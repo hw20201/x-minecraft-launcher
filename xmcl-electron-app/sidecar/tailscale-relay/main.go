@@ -27,11 +27,18 @@ type event struct {
 	Port    int    `json:"port,omitempty"`
 }
 
+const (
+	targetReadyTimeout        = 12 * time.Second
+	targetProbeInterval       = 500 * time.Millisecond
+	targetProbeAttemptTimeout = 2 * time.Second
+)
+
 var (
-	outputMu      sync.Mutex
-	domainLabel   = regexp.MustCompile(`^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
-	tailscaleIPv4 = mustParseCIDR("100.64.0.0/10")
-	tailscaleIPv6 = mustParseCIDR("fd7a:115c:a1e0::/48")
+	outputMu             sync.Mutex
+	domainLabel          = regexp.MustCompile(`^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
+	tailscaleIPv4        = mustParseCIDR("100.64.0.0/10")
+	tailscaleIPv6        = mustParseCIDR("fd7a:115c:a1e0::/48")
+	errTargetUnreachable = errors.New("tailscale_target_unreachable")
 )
 
 func mustParseCIDR(cidr string) *net.IPNet {
@@ -75,6 +82,40 @@ func validAuthURL(raw string) bool {
 	return parsed.Scheme == "https" &&
 		strings.EqualFold(parsed.Hostname(), "login.tailscale.com") &&
 		parsed.Port() == "" && parsed.User == nil && parsed.Fragment == ""
+}
+
+func waitForTarget(ctx context.Context, dial func(context.Context, string, string) (net.Conn, error), target string, timeout time.Duration) error {
+	deadlineCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	var lastErr error
+	for {
+		attemptCtx, attemptCancel := context.WithTimeout(deadlineCtx, targetProbeAttemptTimeout)
+		conn, err := dial(attemptCtx, "tcp", target)
+		attemptCancel()
+		if err == nil {
+			if conn == nil {
+				return errors.New("Tailscale dial returned no connection")
+			}
+			_ = conn.Close()
+			return nil
+		}
+		if conn != nil {
+			_ = conn.Close()
+		}
+		lastErr = err
+
+		timer := time.NewTimer(targetProbeInterval)
+		select {
+		case <-deadlineCtx.Done():
+			timer.Stop()
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			return fmt.Errorf("%w: %v", errTargetUnreachable, lastErr)
+		case <-timer.C:
+		}
+	}
 }
 
 func run(ctx context.Context, host string, port int, stateDir string) error {
@@ -143,8 +184,12 @@ func run(ctx context.Context, host string, port int, stateDir string) error {
 		return ctx.Err()
 	}
 
-	emit(event{Type: "ready", Port: localPort})
 	remoteAddress := net.JoinHostPort(host, fmt.Sprint(port))
+	if err := waitForTarget(ctx, node.Dial, remoteAddress, targetReadyTimeout); err != nil {
+		return err
+	}
+
+	emit(event{Type: "ready", Port: localPort})
 	for {
 		local, err := listener.Accept()
 		if err != nil {
@@ -228,7 +273,11 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	if err := run(ctx, host, port, stateDir); err != nil && !errors.Is(err, context.Canceled) {
-		emit(event{Type: "error", Message: err.Error()})
+		message := err.Error()
+		if errors.Is(err, errTargetUnreachable) {
+			message = errTargetUnreachable.Error()
+		}
+		emit(event{Type: "error", Message: message})
 		os.Exit(1)
 	}
 }

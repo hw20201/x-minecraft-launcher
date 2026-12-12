@@ -275,6 +275,12 @@ function openPrivateRoute() {
   privateRouteDialog.value = true
 }
 
+function formatPrivateRouteError(message: string) {
+  return message === 'tailscale_target_unreachable'
+    ? t('server.privateRouteTargetUnreachable')
+    : message
+}
+
 async function connectPrivateRoute() {
   if (privateConnecting.value || !isValidPort.value) return
   privateConnecting.value = true
@@ -288,7 +294,7 @@ async function connectPrivateRoute() {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (!/connection was stopped/i.test(message)) {
-      privateError.value = message
+      privateError.value = formatPrivateRouteError(message)
       privateRouteDialog.value = true
     }
   } finally {
@@ -315,7 +321,7 @@ const removeAuthListener = tailscaleRelay.onAuthRequired(() => {
 })
 const removeStateListener = tailscaleRelay.onState((status) => {
   privateRelay.value = status.active ? status : undefined
-  if (status.error) privateError.value = status.error
+  if (status.error) privateError.value = formatPrivateRouteError(status.error)
 })
 onMounted(() => {
   tailscaleRelay.status().then((status) => {
